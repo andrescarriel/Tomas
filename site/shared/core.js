@@ -26,11 +26,30 @@
 
   /* ---------- sonido (Web Audio, se activa tras el primer toque) ---------- */
   let ac = null, muted = store.get('muted', false);
+  /* Safari de iPad solo desbloquea el audio en gestos "completos" (touchend/click), no al empezar el toque.
+     Además, con el iPad en silencio calla Web Audio salvo que haya un <audio> sonando o la sesión sea "playback". */
+  let hush = null;
+  function silentLoop() {
+    if (hush) return hush;
+    try {
+      const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8820, true); v.setUint32(28, 17640, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+      hush = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))); hush.loop = true; hush.setAttribute('playsinline', '');
+    } catch (e) { hush = null; }
+    return hush;
+  }
   function unlock() {
     if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) { try { ac = new C(); } catch (e) { ac = null; } } }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (ac && ac.state !== 'running') {
+      ac.resume().catch(() => {});
+      try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch (e) {}
+    }
+    const h = !muted && silentLoop(); if (h && h.paused) h.play().catch(() => {});
   }
-  document.addEventListener('pointerdown', unlock, { passive: true });
+  for (const ev of ['touchend', 'pointerup', 'click', 'keydown', 'pointerdown']) document.addEventListener(ev, unlock, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hush) hush.pause(); stopSpeech(); } });
   function tone(f, d, type, when, vol, slide) {
     if (muted || !ac) return;
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
@@ -95,7 +114,7 @@
     if (hs) for (const p of parts) { const seg = segment(p); if (!seg) { hs = null; break; } hs.push(...seg); }
     if (!hs) return systemVoice(text);
     const my = vseq;
-    Promise.all(hs.map(loadBuf)).then(bufs => {
+    Promise.all([ac.state === 'running' ? 0 : ac.resume().catch(() => {}), ...hs.map(loadBuf)]).then(([, ...bufs]) => {
       let i = 0;
       const next = () => { if (my !== vseq || muted || i >= bufs.length) return; const src = ac.createBufferSource(); src.buffer = bufs[i++]; src.connect(ac.destination); src.onended = next; vsrc = src; src.start(); };
       next();
@@ -288,7 +307,7 @@
   $('b-home').onclick = () => { WE.sfx('tap'); if (location.hash) location.hash = ''; showHome(); };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
   $('b-mission').onclick = () => missionCard();
-  $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) stopSpeech(); else { unlock(); WE.sfx('tap'); } };
+  $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) { stopSpeech(); if (hush) hush.pause(); } else { unlock(); WE.sfx('tap'); } };
   $('bubble').onclick = () => { unlock(); speak(lastSay); };
   setMuteIcon();
   window.addEventListener('hashchange', route);
@@ -304,11 +323,14 @@
         p.real ? el('p', null, el('b', null, 'Fenómeno real: '), p.real) : null, p.model ? el('p', null, el('b', null, 'Lo que simplificamos: '), p.model) : null,
         p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text)));
     }
+    $('snd-state').textContent = soundState();
     $('home').hidden = true; $('grown').hidden = false; window.scrollTo(0, 0);
   };
   gate.addEventListener('pointerdown', () => { gate.classList.add('holding'); hold = setTimeout(openGrown, 2000); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) gate.addEventListener(ev, () => { gate.classList.remove('holding'); clearTimeout(hold); });
   gate.addEventListener('keydown', e => { if (e.key === 'Enter') openGrown(); });
+  const soundState = () => 'Estado del sonido: ' + (muted ? 'silenciado con el botón 🔊' : !ac ? 'sin iniciar' : ac.state === 'running' ? 'activo' : 'bloqueado (' + ac.state + ')') + ' · frases grabadas disponibles: ' + vkeys.length + '.';
+  $('b-snd').onclick = () => { unlock(); WE.sfx('star'); speak('¡Vamos a probar! Toca Lluvia.'); setTimeout(() => { $('snd-state').textContent = soundState(); }, 600); };
   $('b-grown-close').onclick = () => showHome();
   $('b-wipe').onclick = () => {
     try { Object.keys(localStorage).filter(k => k.startsWith('we.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}

@@ -12,9 +12,12 @@
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 4 `1796763476-90d8` (anteriores recuperables: `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 5 `1796764844-c252`; el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - Comprobado en el visor de artefactos (emulador de la sesión, Chromium): el portal lista los 4 juegos y `arena` abre sin errores.
 - Narración grabada: 138 frases en `site/audio/` (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
+
+## Feedback
+- 2026-12-08 · iPad real: no se oían instrucciones ni otros sonidos. Cambio: el audio ahora se desbloquea en `touchend`/`click` (antes solo `pointerdown`), sesión de audio `playback` + bucle silencioso para el modo silencio, y botón "Probar sonido y voz" con estado en la zona de adultos. **Pendiente de confirmar en el iPad.**
 
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
