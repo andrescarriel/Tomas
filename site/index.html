@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mundo Explorador</title>
+<meta name="claude:search" content="Portal de juegos educativos en español para niños de 5 a 7 años, pensado para iPad. Se elige un juego y se experimenta tocando y arrastrando: rampas y camiones, el ciclo del agua y un constructor de puentes. Escenas ilustradas en canvas con botones grandes, narración opcional y tres niveles. Laboratorio de ciencia interactivo, juegos de descubrimiento, kids science games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/core.css">
+</head>
+<body>
+<main id="home">
+  <header class="hero">
+    <h1>Mundo Explorador</h1>
+    <p>¿Qué quieres descubrir hoy?</p>
+  </header>
+  <nav id="chips" class="chips" aria-label="Categorías"></nav>
+  <section id="grid" class="grid" aria-label="Juegos"></section>
+</main>
+
+<div id="play" hidden>
+  <header class="bar">
+    <button id="b-home" class="ib" aria-label="Volver al inicio">🏠</button>
+    <h2 id="g-title"></h2>
+    <div id="levels" class="levels" role="group" aria-label="Nivel"></div>
+    <span id="stars" class="stars" aria-label="Descubrimientos"></span>
+    <button id="b-mission" class="ib" aria-label="Misión en casa">🎒</button>
+    <button id="b-reset" class="ib" aria-label="Empezar de nuevo">↺</button>
+    <button id="b-mute" class="ib" aria-label="Sonido">🔊</button>
+  </header>
+  <button id="bubble" class="bubble" aria-live="polite" aria-label="Escuchar de nuevo"><span id="bubble-t"></span><i>👂</i></button>
+  <div id="stage" class="stage"></div>
+  <div id="ask" class="ask" hidden></div>
+  <div id="controls" class="controls"></div>
+</div>
+
+<div id="card" class="overlay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="card-h">
+    <div id="card-i" class="card-i"></div>
+    <p id="card-k" class="card-k"></p>
+    <h3 id="card-h"></h3>
+    <p id="card-p"></p>
+    <button id="card-b" class="btn go">¡Seguir!</button>
+  </div>
+</div>
+<script src="shared/core.js"></script>
+</body>
+</html>

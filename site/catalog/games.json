@@ -1,0 +1,44 @@
+[
+  {
+    "id": "rampas",
+    "title": "Rampas y ruedas",
+    "category": "ciencia",
+    "question": "¿Hasta dónde llega el camión?",
+    "concept": "Altura (energía) y fricción determinan la distancia",
+    "ages": "5-8",
+    "discoveries": 4,
+    "status": "live",
+    "mission": {
+      "title": "Tu propia rampa",
+      "text": "Apoya un libro grande sobre otros libros y suelta un carrito. ¿Llega más lejos en el piso o en la alfombra?"
+    }
+  },
+  {
+    "id": "agua",
+    "title": "El viaje del agua",
+    "category": "mundo",
+    "question": "¿De dónde viene la lluvia?",
+    "concept": "Ciclo del agua: evaporación, condensación, precipitación, escorrentía",
+    "ages": "5-8",
+    "discoveries": 6,
+    "status": "live",
+    "mission": {
+      "title": "El vaso al sol",
+      "text": "Pon un vaso con agua al sol y marca hasta dónde llega. Mira mañana: ¿a dónde se fue el agua?"
+    }
+  },
+  {
+    "id": "puentes",
+    "title": "Constructor de puentes",
+    "category": "crear",
+    "question": "¿Cómo cruza el camión el río?",
+    "concept": "Apoyos, luz entre apoyos y triángulos en estructuras",
+    "ages": "5-9",
+    "discoveries": 4,
+    "status": "live",
+    "mission": {
+      "title": "Puente de papel",
+      "text": "Pon una hoja entre dos libros: ¿aguanta una moneda? Ahora dóblala como un acordeón y prueba otra vez."
+    }
+  }
+]

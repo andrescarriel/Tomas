@@ -1,0 +1,32 @@
+# Mundo Explorador
+
+Plataforma de juegos educativos web (iPad Safari primero, español) para un niño de 5 años, creciendo hasta ~10.
+Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maximizar tiempo de pantalla.
+
+## Principios (detalle: `docs/learning-principles.md`)
+- Aprender haciendo: PREGUNTA → PREDICCIÓN → EXPERIMENTO → OBSERVACIÓN → DESCUBRIMIENTO → NUEVO RETO. Nada de cuestionarios.
+- El error es una pista, nunca un castigo. Sin vidas, sin cronómetros, sin puntuaciones de creatividad.
+- Poco texto, pictogramas, narración opcional, botones ≥ 56 px. 3 niveles: Explorador / Inventor / Científico.
+- Cada juego: un modelo científico simplificado pero honesto (`docs/scientific-sources.md`) + una misión en el mundo real.
+
+## Arquitectura (detalle: `docs/architecture.md`)
+- Estático, sin build ni dependencias: `site/index.html` + `site/shared/core.{js,css}` (portal, rutas por `#id`, audio, voz, escena canvas, tarjetas).
+- Un juego = `site/games/<id>/game.js` (`WE.register(id, { mount(api) })`) + `thumb.svg` + entrada en `site/catalog/games.json`.
+- Sin IA, servidores ni analytics en ejecución. `localStorage` solo para silencio, nivel y descubrimientos.
+
+## Dónde está cada cosa
+- Juegos y catálogo: `site/games/`, `site/catalog/games.json` · Componentes: `docs/architecture.md`
+- Skills propias: `.claude/skills/` (índice en `docs/skills.md`) · Decisiones: `docs/decisions.md`
+- Estado y próximos pasos: `state/BUILD_STATUS.md` (léelo al empezar; actualízalo al terminar)
+
+## Flujo para un juego nuevo o un cambio
+1. Skill `educational-game-design` (ficha breve) → `game-science-validation`.
+2. `node scripts/new-game.mjs <id> "<Título>" <categoría> "<Pregunta>"` → editar solo `site/games/<id>/`.
+3. `node scripts/check.mjs && node tests/smoke.mjs` (+ recorrido en `tests/play.mjs`). Skill `ipad-game-testing`.
+4. Publicar con skill `game-deployment` (`docs/deployment.md`). Actualizar `state/BUILD_STATUS.md`.
+
+## Reglas
+- Privacidad: nunca nombre real, fecha de nacimiento ni datos personales del niño en código, textos, URLs o metadatos.
+- Solo arte, sonido y personajes originales. Sin scripts de terceros sin revisar. Sin dependencias nuevas sin anotarlo en `docs/decisions.md`.
+- Lee solo los archivos del juego que tocas + `core.js` si necesitas la API. Ediciones localizadas, no regenerar archivos.
+- No declarar "probado en iPad" por pasar en Chromium: decir exactamente qué se probó.

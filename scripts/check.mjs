@@ -1,0 +1,18 @@
+// Valida catálogo ↔ archivos y reglas básicas: node scripts/check.mjs
+import { readFile, access } from 'node:fs/promises';
+const root = new URL('../site/', import.meta.url), errs = [];
+const cat = JSON.parse(await readFile(new URL('catalog/games.json', root), 'utf8'));
+const ids = new Set();
+for (const g of cat) {
+  if (ids.has(g.id)) errs.push(`${g.id}: id duplicado`); ids.add(g.id);
+  for (const k of ['id', 'title', 'category', 'question', 'discoveries', 'status', 'mission']) if (g[k] == null) errs.push(`${g.id}: falta "${k}"`);
+  for (const f of ['game.js', 'thumb.svg']) await access(new URL(`games/${g.id}/${f}`, root)).catch(() => errs.push(`${g.id}: falta ${f}`));
+  const src = await readFile(new URL(`games/${g.id}/game.js`, root), 'utf8').catch(() => '');
+  if (!src.includes(`WE.register('${g.id}'`)) errs.push(`${g.id}: game.js no registra ese id`);
+  const found = new Set([...src.matchAll(/api\.discover\('([^']+)'/g)].map(m => m[1])).size;
+  if (g.status === 'live' && found !== g.discoveries) errs.push(`${g.id}: catálogo dice ${g.discoveries} descubrimientos, el código tiene ${found}`);
+  if (g.status === 'live' && JSON.stringify(g).includes('PENDIENTE')) errs.push(`${g.id}: quedan campos PENDIENTE`);
+  if (/https?:\/\//.test(src)) errs.push(`${g.id}: el juego no debe cargar nada externo`);
+}
+if (errs.length) { console.error('FALLÓ\n- ' + errs.join('\n- ')); process.exit(1); }
+console.log(`OK: ${cat.length} juegos en el catálogo, archivos y descubrimientos coherentes.`);
