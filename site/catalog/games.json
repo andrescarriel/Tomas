@@ -1,5 +1,39 @@
 [
  {
+  "id": "saltarin",
+  "title": "El camión saltarín",
+  "category": "jugar",
+  "question": "¿Cuántas estrellas puedes atrapar?",
+  "concept": "Juego de pura diversión: ritmo, anticipación y coordinación. Sin vidas, sin reloj y sin forma de perder",
+  "ages": "4-8",
+  "discoveries": 3,
+  "status": "live",
+  "mission": {
+   "title": "Pista de cojines",
+   "text": "Armen una pista con cojines en el suelo. Hay que saltar cada cojín sin pisarlo. ¿Quién inventa la pista más divertida?"
+  },
+  "isNew": true,
+  "levels": [
+   [
+    "🌳",
+    "Campo"
+   ],
+   [
+    "🏜️",
+    "Desierto"
+   ],
+   [
+    "🌙",
+    "Luna"
+   ]
+  ],
+  "parents": {
+   "real": "Este juego es sobre todo para divertirse. Practica coordinación ojo-mano, ritmo y anticipar lo que viene. El único dato científico es que en la Luna la gravedad es más débil, por eso los saltos son más altos y lentos.",
+   "model": "No se puede perder: las rocas solo hacen rebotar al camión y los charcos salpican. Cada pista dura unos 30 segundos y termina en una meta, para que haya pausas naturales. En la Luna se usa una gravedad de 0,4 veces la terrestre para que sea jugable; la real es de 0,17.",
+   "sources": "Gravedad lunar: ver la ficha de El mundo de la gravedad."
+  }
+ },
+ {
   "id": "emociones",
   "title": "El planeta de las emociones",
   "category": "emociones",
@@ -12,7 +46,6 @@
    "title": "El espejo de las caras",
    "text": "Frente a un espejo, hagan una cara por turnos. El otro adivina la emoción y cuenta una vez que se sintió así."
   },
-  "isNew": true,
   "levels": [
    [
     "🙂",
@@ -46,7 +79,6 @@
    "title": "El robot humano",
    "text": "Un adulto es el robot y solo obedece: un paso adelante, gira, un paso atrás. Dale instrucciones para llegar hasta la puerta. ¿Qué pasa si falta un paso?"
   },
-  "isNew": true,
   "parents": {
    "real": "Una computadora ejecuta las instrucciones exactamente en el orden en que se le dan y no adivina la intención. Programar es descomponer un problema en pasos (secuencia), y casi todo el trabajo real consiste en encontrar y corregir errores (depurar). Los bucles repiten pasos sin tener que escribirlos de nuevo.",
    "model": "El robot se mueve por casillas con flechas absolutas (arriba, abajo, izquierda, derecha). Los robots reales usan sensores y lenguajes más ricos, pero la idea de secuencia, error y repetición es la misma. En Explorador se ve el camino previsto; en Inventor y Científico hay que imaginarlo antes de probar.",

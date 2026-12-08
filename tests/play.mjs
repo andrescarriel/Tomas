@@ -142,6 +142,14 @@ for (let i = 0; i < 5; i++) await arrow('Derecha').tap();
 await probar(); await page.waitForTimeout(2800); await closeCards();
 expect(cards.includes('Repetir ahorra pasos'), 'robot: →×5 debía resolver el mapa y descubrir el bucle');
 
+// Saltarín: arrancar, saltar varias veces (con voltereta) y llegar a la meta sin poder perder
+await open('saltarin', 0);
+await world(500, 300);
+for (let i = 0; i < 26; i++) { await world(500, 300); await page.waitForTimeout(250); await world(500, 300); await page.waitForTimeout(1000); }
+await page.waitForTimeout(2500); expect(/meta/.test(await bubble()), 'saltarin: debía llegar a la meta → ' + await bubble()); await closeCards();
+expect(cards.includes('¡A la meta!') && cards.includes('¡Voltereta!'), 'saltarin: faltaron descubrimientos de meta y voltereta');
+await page.locator('#controls').getByRole('button', { name: /Otra/ }).tap();
+
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }

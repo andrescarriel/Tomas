@@ -197,7 +197,7 @@
   };
 
   /* ---------- portal y navegación ---------- */
-  const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica y números', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones' };
+  const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica y números', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones', jugar: 'Solo jugar' };
   const LEVELS = [['🧭', 'Explorador'], ['🔧', 'Inventor'], ['🔬', 'Científico']];
   let catalog = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '';
   const levelsOf = g => g.levels || LEVELS, levelKey = g => g.levels ? 'level.' + g.id : 'level';

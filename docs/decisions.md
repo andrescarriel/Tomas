@@ -11,3 +11,5 @@
 | 2026-12-08 | Skills externas: ninguna instalada (ver `skills.md`) | Las necesidades están cubiertas por skills propias más cortas. |
 | 2026-12-08 | Sin Graphify ni índices automáticos | Repositorio pequeño: CLAUDE.md + catálogo + BUILD_STATUS bastan. Reconsiderar a partir de ~20 juegos. |
 | 2026-12-08 | Narración pregrabada con ElevenLabs (MP3 mono 64 kbps en `site/audio/`, reproducidos con Web Audio); voz del sistema como respaldo | Voz consistente y apta para quien aún no lee, sin costo al jugar. Las frases se detectan de los textos del código (`scripts/gen-voice.mjs`); los textos compuestos se arman con trozos grabados. |
+
+- 2026-12-08 · Categoría `jugar` («Solo jugar»): juegos de diversión sin objetivo didáctico fuerte, a pedido del adulto. Siguen sin vidas, cronómetros ni recompensas compulsivas, y terminan en pausas naturales.

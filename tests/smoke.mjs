@@ -37,7 +37,7 @@ for (const vp of [{ name: 'landscape', width: 1024, height: 768 }, { name: 'port
     ok(small.length === 0, `${tag}: botones < 48px: ${small.join(', ')}`);
     // toques repartidos por la escena y por todos los controles
     for (const [fx, fy] of [[0.6, 0.85], [0.3, 0.55], [0.5, 0.55], [0.7, 0.55], [0.5, 0.8], [0.12, 0.16], [0.5, 0.3]]) await page.touchscreen.tap(box.x + box.width * fx, box.y + box.height * fy);
-    for (const b of await page.locator('#controls button:visible').all()) { await b.tap().catch(() => {}); await answer(); }
+    for (const b of await page.locator('#controls button:visible').all()) { await b.tap({ timeout: 2500 }).catch(() => {}); await answer(); }
     await page.waitForTimeout(1800);
     const dismiss = page.locator('#card:not([hidden]) #card-b'); let n = 0;
     while (await dismiss.count() && n++ < 6) { await dismiss.tap(); await page.waitForTimeout(150); }

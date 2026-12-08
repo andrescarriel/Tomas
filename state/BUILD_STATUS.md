@@ -23,6 +23,8 @@
 - `emociones` (Caras / Qué siente / Respira, 6 descubrimientos, sin respuestas incorrectas) y `robot` (programar con flechas, depurar, repetir ×n; 4 descubrimientos; modo libre al terminar los mapas). Fuentes citadas de memoria, no consultadas en línea.
 - Nadie ha escuchado aún las 62 frases nuevas.
 
+- `saltarin` (categoría nueva «Solo jugar»): carrera con saltos y volteretas, sin vidas ni reloj; pedido del adulto de algo más divertido y menos educativo. Meta cada ~30 s como pausa natural.
+
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
 - Que un niño de 5 años entienda cada juego en < 30 s sin ayuda.

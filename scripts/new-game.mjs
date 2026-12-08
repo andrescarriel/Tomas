@@ -1,7 +1,7 @@
 // Crea el esqueleto de un juego: node scripts/new-game.mjs <id> "<Título>" <categoría> "<Pregunta>"
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 const [id, title, category, question] = process.argv.slice(2);
-const CATS = ['ciencia', 'mundo', 'crear', 'logica', 'emociones', 'convivir', 'pensar', 'vida', 'historias', 'misiones'];
+const CATS = ['ciencia', 'mundo', 'crear', 'logica', 'emociones', 'convivir', 'pensar', 'vida', 'historias', 'misiones', 'jugar'];
 if (!id || !title || !question || !CATS.includes(category) || !/^[a-z][a-z0-9-]*$/.test(id)) {
   console.error('Uso: node scripts/new-game.mjs <id-en-minusculas> "<Título>" <' + CATS.join('|') + '> "<Pregunta>"'); process.exit(1);
 }

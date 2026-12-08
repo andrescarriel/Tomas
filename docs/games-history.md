@@ -34,3 +34,7 @@ Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué ll
 - Audio reempaquetado: un MP3 por juego para no chocar con el límite de archivos del enlace.
 - Feedback: el adulto confirma que el sonido ya se oye en el iPad.
 - Pendiente: observar si entiende "mantén el dedo" en Respira y si las flechas absolutas del robot le resultan claras.
+
+## 2026-12-08 · saltarin
+- Pedido: "algo más divertido y quizás no tan educativo, así lo mantiene jugando". Se creó El camión saltarín en la categoría nueva `jugar`.
+- Decisión: mantener las reglas de la plataforma (sin vidas, reloj, rachas ni recompensas aleatorias); la diversión viene del movimiento, no de mecánicas de enganche.
