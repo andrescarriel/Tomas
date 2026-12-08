@@ -41,3 +41,6 @@ Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué ll
 
 ## 2026-12-08 · nave
 - Pedido: "otro tipo Mario bros o uno de nave que vuele y vaya avanzando si picas y no se cae". Se creó La nave saltaestrellas (original, categoría `jugar`). Queda pendiente el de plataformas.
+
+## 2026-12-08 · carreritas
+- Pedido: "otro juego de carreritas pero que tenga como darse vueltas y meterse en distintos lugares". Se creó Carreritas locas (vista superior, auto sigue al dedo, trompos, pista con rivales y ciudad con túnel/lavadero/pintura/garaje/lodo, modo noche).

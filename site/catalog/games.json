@@ -1,5 +1,39 @@
 [
  {
+  "id": "carreritas",
+  "title": "Carreritas locas",
+  "category": "jugar",
+  "question": "¿En cuántos lugares te puedes meter?",
+  "concept": "Juego de pura diversión visto desde arriba: conducir siguiendo el dedo, girar y explorar lugares. Sin vidas, sin reloj y sin forma de perder",
+  "ages": "4-8",
+  "discoveries": 3,
+  "status": "live",
+  "mission": {
+   "title": "Ciudad de cinta",
+   "text": "Con cinta adhesiva de papel, armen calles en el suelo para los autos de juguete. Agreguen un túnel con una caja y un lavadero con un trapo."
+  },
+  "isNew": true,
+  "levels": [
+   [
+    "🏁",
+    "Pista"
+   ],
+   [
+    "🏙️",
+    "Ciudad"
+   ],
+   [
+    "🌙",
+    "Noche"
+   ]
+  ],
+  "parents": {
+   "real": "Este juego es sobre todo para divertirse. Practica orientación espacial, control del dedo y explorar causa y efecto (el lodo ensucia, el lavadero limpia).",
+   "model": "No se puede perder: chocar con otro auto solo hace girar a los dos. En la pista se cuentan vueltas sin límite de tiempo. No pretende enseñar física.",
+   "sources": "Sin contenido científico que verificar."
+  }
+ },
+ {
   "id": "nave",
   "title": "La nave saltaestrellas",
   "category": "jugar",
@@ -46,7 +80,6 @@
    "title": "Pista de cojines",
    "text": "Armen una pista con cojines en el suelo. Hay que saltar cada cojín sin pisarlo. ¿Quién inventa la pista más divertida?"
   },
-  "isNew": true,
   "levels": [
    [
     "🌳",

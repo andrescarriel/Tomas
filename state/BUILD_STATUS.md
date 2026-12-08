@@ -27,6 +27,8 @@
 
 - `nave` (Solo jugar): nave que sube al mantener el dedo; anillos, estrellas, rocas que se rompen; 3 mundos. Publicado como v9 `1796768810`→ver historial. Pendiente pedido: juego de plataformas original.
 
+- `carreritas` (Solo jugar): vista superior, el auto sigue al dedo; trompos, pista con rivales y vueltas, ciudad con túnel/lavadero/pintura/garaje turbo/lodo, modo noche con faros. Publicado como v10.
+
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
 - Que un niño de 5 años entienda cada juego en < 30 s sin ayuda.

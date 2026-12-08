@@ -157,6 +157,15 @@ await open('nave', 1);
 await page.waitForTimeout(1500); expect(/planeta/.test(await bubble()), 'nave: debía llegar al planeta → ' + await bubble()); await closeCards();
 expect(cards.includes('¡Aterrizaje!'), 'nave: faltó el descubrimiento de aterrizaje');
 
+// Carreritas (Ciudad): arrastrar el dedo por lodo → lavadero → garaje → pintura → túnel ⇒ "Explorador de la ciudad"
+await open('carreritas', 1);
+{ const b = await page.locator('#stage canvas').boundingBox(), P = (x, y) => [b.x + b.width * x / 1000, b.y + b.height * y / 600];
+  await page.mouse.move(...P(500, 330)); await page.mouse.down();
+  for (const [x, y] of [[500, 350], [200, 130], [500, 100], [800, 130], [910, 480]]) { await page.mouse.move(...P(x, y), { steps: 4 }); await page.waitForTimeout(3200); }
+  await page.mouse.up(); }
+await page.waitForTimeout(2200); await closeCards();
+expect(cards.includes('Explorador de la ciudad'), 'carreritas: visitar los 5 lugares debía dar el descubrimiento → ' + await bubble());
+
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
