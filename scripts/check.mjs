@@ -17,6 +17,7 @@ for (const g of cat) {
 }
 // narración: cada entrada del manifiesto tiene su archivo
 const man = JSON.parse(await readFile(new URL('audio/manifest.json', root), 'utf8').catch(() => '{}'));
-for (const h of Object.values(man)) await access(new URL(`audio/${h}.mp3`, root)).catch(() => errs.push(`audio: falta ${h}.mp3`));
+const { stat } = await import('node:fs/promises');
+for (const [t, [g, a, n]] of Object.entries(man)) { const st = await stat(new URL(`audio/${g}.mp3`, root)).catch(() => null); if (!st || a + n > st.size) errs.push(`audio: "${t}" no cabe en ${g}.mp3`); }
 if (errs.length) { console.error('FALLÓ\n- ' + errs.join('\n- ')); process.exit(1); }
 console.log(`OK: ${cat.length} juegos en el catálogo, archivos y descubrimientos coherentes; ${Object.keys(man).length} frases narradas.`);

@@ -1,135 +1,188 @@
 [
-  {
-    "id": "gravedad",
-    "title": "El mundo de la gravedad",
-    "category": "ciencia",
-    "question": "¿Por qué caen las cosas?",
-    "concept": "La gravedad atrae todo hacia la Tierra; pesado y liviano caen igual si el aire no estorba; cambia en otros mundos; una órbita es caer alrededor de un planeta",
-    "ages": "5-8",
-    "discoveries": 12,
-    "status": "live",
-    "isNew": true,
-    "levels": [
-      [
-        "🍎",
-        "Caer"
-      ],
-      [
-        "🦘",
-        "Saltar"
-      ],
-      [
-        "🎈",
-        "Flotar"
-      ],
-      [
-        "🛰️",
-        "Órbita"
-      ]
-    ],
-    "mission": {
-      "title": "La moneda y el papel",
-      "text": "Suelta a la vez una moneda y una hoja de papel. Ahora arruga la hoja en una bolita y prueba otra vez. ¿Qué cambió?"
-    },
-    "parents": {
-      "real": "Todos los objetos caen con la misma aceleración si el aire no interviene: en la misión Apolo 15 un astronauta soltó un martillo y una pluma en la Luna y llegaron juntos al suelo. La gravedad en la superficie de la Luna es cerca de una sexta parte de la terrestre, en Marte algo más de un tercio y en Júpiter unas dos veces y media. Un satélite en órbita está cayendo continuamente alrededor del planeta.",
-      "model": "Caída con una resistencia del aire inventada para la pluma. La altura del salto se calcula con el mismo impulso en cada mundo. Júpiter no tiene suelo firme: el juego lo dice. Apagar la gravedad es un elemento ficticio (y en una estación espacial real sí hay gravedad: se flota porque todo cae junto). El planeta, la montaña y las velocidades de la órbita no están a escala.",
-      "sources": "NASA Science, The Apollo 15 Hammer-Feather Drop (consultada el 8 de diciembre de 2026 por resumen de búsqueda). Gravedades de Marte y Júpiter y el experimento mental del cañón de Newton: física estándar, sin fuente consultada."
-    }
+ {
+  "id": "emociones",
+  "title": "El planeta de las emociones",
+  "category": "emociones",
+  "question": "¿Qué nos dicen las emociones?",
+  "concept": "Cinco emociones básicas y sus pistas en la cara; ante lo mismo cada persona puede sentir algo distinto; se pueden sentir dos emociones a la vez; respirar lento ayuda a calmarse",
+  "ages": "5-8",
+  "discoveries": 6,
+  "status": "live",
+  "mission": {
+   "title": "El espejo de las caras",
+   "text": "Frente a un espejo, hagan una cara por turnos. El otro adivina la emoción y cuenta una vez que se sintió así."
   },
-  {
-    "id": "arena",
-    "title": "El laboratorio de la arena",
-    "category": "mundo",
-    "question": "¿Cómo se forma la arena?",
-    "concept": "Las rocas se rompen (meteorización), los fragmentos viajan (transporte) y se desgastan; la arena tiene orígenes distintos: roca, volcán, conchas y coral",
-    "ages": "5-8",
-    "discoveries": 10,
-    "status": "live",
-    "missionAuto": false,
-    "levels": [
-      [
-        "⛰️",
-        "Montaña"
-      ],
-      [
-        "🌊",
-        "Viaje"
-      ],
-      [
-        "🔍",
-        "Lupa"
-      ],
-      [
-        "🏖️",
-        "Tu playa"
-      ]
-    ],
-    "mission": {
-      "title": "Para conversar en familia",
-      "text": "¿De dónde crees que vino la arena de la última playa que visitamos?"
-    },
-    "parents": {
-      "real": "La arena se forma cuando las rocas se rompen y erosionan durante miles e incluso millones de años. El agua que se congela en las grietas las abre. Los ríos cargan más material cuanto más rápido corren y lo sueltan donde frenan. La arena negra viene de material volcánico; parte de la arena blanca viene de conchas, coral y de peces loro que trituran coral.",
-      "model": "Simulación ilustrativa y muy acelerada: segundos en lugar de miles o millones de años (no existe una duración única). Los tamaños, velocidades y umbrales de corriente son inventados. Solo se muestran lluvia, hielo, río, olas y viento; en la realidad también actúan la química, las plantas y los glaciares. No todo fragmento termina en una playa.",
-      "sources": "NOAA Ocean Service, How does sand form? · National Park Service, Coastal Sediments (Parent Material, Sand Colors) y Hoodoos, Bryce Canyon (hielo en grietas) · USGS, Geology of Joshua Tree National Park (transporte y depósito). Consultadas el 8 de diciembre de 2026 mediante resúmenes de búsqueda."
-    }
-  },
-  {
-    "id": "rampas",
-    "title": "Rampas y ruedas",
-    "category": "ciencia",
-    "question": "¿Hasta dónde llega el camión?",
-    "concept": "Altura (energía) y fricción determinan la distancia",
-    "ages": "5-8",
-    "discoveries": 4,
-    "status": "live",
-    "mission": {
-      "title": "Tu propia rampa",
-      "text": "Apoya un libro grande sobre otros libros y suelta un carrito. ¿Llega más lejos en el piso o en la alfombra?"
-    },
-    "parents": {
-      "real": "Al bajar, la altura se convierte en velocidad; la fricción del suelo frena. Con fricción constante, la distancia de frenado es proporcional a la altura.",
-      "model": "Distancia = altura × un número por suelo (3, 2, 1), elegido para caer en banderas enteras. No es un experimento de precisión.",
-      "sources": "Física escolar (energía y fricción). No contrastado con una fuente externa."
-    }
-  },
-  {
-    "id": "agua",
-    "title": "El viaje del agua",
-    "category": "mundo",
-    "question": "¿De dónde viene la lluvia?",
-    "concept": "Ciclo del agua: evaporación, condensación, precipitación, escorrentía",
-    "ages": "5-8",
-    "discoveries": 6,
-    "status": "live",
-    "mission": {
-      "title": "El vaso al sol",
-      "text": "Pon un vaso con agua al sol y marca hasta dónde llega. Mira mañana: ¿a dónde se fue el agua?"
-    },
-    "parents": {
-      "real": "El sol evapora agua; el vapor (invisible) se condensa en gotitas y forma nubes; llueve o nieva; los ríos devuelven el agua al mar. El agua total de la Tierra casi no cambia.",
-      "model": "60 gotas que nunca se pierden. El vapor se dibuja para poder verlo. No hay agua subterránea ni plantas. Todo ocurre mucho más rápido que en la realidad.",
-      "sources": "Ciencias de la Tierra escolares (ciclo del agua). No contrastado con una fuente externa."
-    }
-  },
-  {
-    "id": "puentes",
-    "title": "Constructor de puentes",
-    "category": "crear",
-    "question": "¿Cómo cruza el camión el río?",
-    "concept": "Apoyos, luz entre apoyos y triángulos en estructuras",
-    "ages": "5-9",
-    "discoveries": 4,
-    "status": "live",
-    "mission": {
-      "title": "Puente de papel",
-      "text": "Pon una hoja entre dos libros: ¿aguanta una moneda? Ahora dóblala como un acordeón y prueba otra vez."
-    },
-    "parents": {
-      "real": "Una viga se dobla más cuanto más largo es el tramo sin apoyo; los pilares llevan el peso al suelo; los triángulos no se deforman y reparten la carga.",
-      "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
-      "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
-    }
+  "isNew": true,
+  "levels": [
+   [
+    "🙂",
+    "Caras"
+   ],
+   [
+    "🎭",
+    "Qué siente"
+   ],
+   [
+    "🎈",
+    "Respira"
+   ]
+  ],
+  "parents": {
+   "real": "Las emociones son respuestas del cuerpo y la mente que nos informan de algo importante: la alegría, de algo que nos gusta; el miedo, de un posible peligro; el enojo, de algo que sentimos injusto; la tristeza, de una pérdida. Ninguna es mala. Respirar lento, alargando la exhalación, activa la parte del sistema nervioso que calma el cuerpo.",
+   "model": "El juego usa cinco emociones con una cara típica para cada una. Es una simplificación: la investigación actual discute si esas expresiones son universales, y en la vida real una cara da pistas, no certezas. Por eso el juego nunca marca una respuesta como incorrecta e invita a preguntar cómo se siente el otro.",
+   "sources": "Harvard Center on the Developing Child (autorregulación); CASEL (aprendizaje socioemocional); Barrett et al. 2019, Psychological Science in the Public Interest (límites de leer emociones en la cara). Resumidas desde conocimiento general; no consultadas en línea en esta sesión."
   }
+ },
+ {
+  "id": "robot",
+  "title": "El robot confundido",
+  "category": "logica",
+  "question": "¿Cómo se le dan instrucciones a un robot?",
+  "concept": "Un programa es una lista ordenada de pasos; el robot los sigue literalmente; depurar es encontrar y cambiar el paso que falla; repetir (bucle) ahorra instrucciones",
+  "ages": "5-9",
+  "discoveries": 4,
+  "status": "live",
+  "mission": {
+   "title": "El robot humano",
+   "text": "Un adulto es el robot y solo obedece: un paso adelante, gira, un paso atrás. Dale instrucciones para llegar hasta la puerta. ¿Qué pasa si falta un paso?"
+  },
+  "isNew": true,
+  "parents": {
+   "real": "Una computadora ejecuta las instrucciones exactamente en el orden en que se le dan y no adivina la intención. Programar es descomponer un problema en pasos (secuencia), y casi todo el trabajo real consiste en encontrar y corregir errores (depurar). Los bucles repiten pasos sin tener que escribirlos de nuevo.",
+   "model": "El robot se mueve por casillas con flechas absolutas (arriba, abajo, izquierda, derecha). Los robots reales usan sensores y lenguajes más ricos, pero la idea de secuencia, error y repetición es la misma. En Explorador se ve el camino previsto; en Inventor y Científico hay que imaginarlo antes de probar.",
+   "sources": "Papert, Mindstorms (1980, tortuga Logo); Bers, Coding as a Playground (pensamiento computacional en la primera infancia); currículo CS Unplugged. Resumidas desde conocimiento general; no consultadas en línea en esta sesión."
+  }
+ },
+ {
+  "id": "gravedad",
+  "title": "El mundo de la gravedad",
+  "category": "ciencia",
+  "question": "¿Por qué caen las cosas?",
+  "concept": "La gravedad atrae todo hacia la Tierra; pesado y liviano caen igual si el aire no estorba; cambia en otros mundos; una órbita es caer alrededor de un planeta",
+  "ages": "5-8",
+  "discoveries": 12,
+  "status": "live",
+  "levels": [
+   [
+    "🍎",
+    "Caer"
+   ],
+   [
+    "🦘",
+    "Saltar"
+   ],
+   [
+    "🎈",
+    "Flotar"
+   ],
+   [
+    "🛰️",
+    "Órbita"
+   ]
+  ],
+  "mission": {
+   "title": "La moneda y el papel",
+   "text": "Suelta a la vez una moneda y una hoja de papel. Ahora arruga la hoja en una bolita y prueba otra vez. ¿Qué cambió?"
+  },
+  "parents": {
+   "real": "Todos los objetos caen con la misma aceleración si el aire no interviene: en la misión Apolo 15 un astronauta soltó un martillo y una pluma en la Luna y llegaron juntos al suelo. La gravedad en la superficie de la Luna es cerca de una sexta parte de la terrestre, en Marte algo más de un tercio y en Júpiter unas dos veces y media. Un satélite en órbita está cayendo continuamente alrededor del planeta.",
+   "model": "Caída con una resistencia del aire inventada para la pluma. La altura del salto se calcula con el mismo impulso en cada mundo. Júpiter no tiene suelo firme: el juego lo dice. Apagar la gravedad es un elemento ficticio (y en una estación espacial real sí hay gravedad: se flota porque todo cae junto). El planeta, la montaña y las velocidades de la órbita no están a escala.",
+   "sources": "NASA Science, The Apollo 15 Hammer-Feather Drop (consultada el 8 de diciembre de 2026 por resumen de búsqueda). Gravedades de Marte y Júpiter y el experimento mental del cañón de Newton: física estándar, sin fuente consultada."
+  }
+ },
+ {
+  "id": "arena",
+  "title": "El laboratorio de la arena",
+  "category": "mundo",
+  "question": "¿Cómo se forma la arena?",
+  "concept": "Las rocas se rompen (meteorización), los fragmentos viajan (transporte) y se desgastan; la arena tiene orígenes distintos: roca, volcán, conchas y coral",
+  "ages": "5-8",
+  "discoveries": 10,
+  "status": "live",
+  "missionAuto": false,
+  "levels": [
+   [
+    "⛰️",
+    "Montaña"
+   ],
+   [
+    "🌊",
+    "Viaje"
+   ],
+   [
+    "🔍",
+    "Lupa"
+   ],
+   [
+    "🏖️",
+    "Tu playa"
+   ]
+  ],
+  "mission": {
+   "title": "Para conversar en familia",
+   "text": "¿De dónde crees que vino la arena de la última playa que visitamos?"
+  },
+  "parents": {
+   "real": "La arena se forma cuando las rocas se rompen y erosionan durante miles e incluso millones de años. El agua que se congela en las grietas las abre. Los ríos cargan más material cuanto más rápido corren y lo sueltan donde frenan. La arena negra viene de material volcánico; parte de la arena blanca viene de conchas, coral y de peces loro que trituran coral.",
+   "model": "Simulación ilustrativa y muy acelerada: segundos en lugar de miles o millones de años (no existe una duración única). Los tamaños, velocidades y umbrales de corriente son inventados. Solo se muestran lluvia, hielo, río, olas y viento; en la realidad también actúan la química, las plantas y los glaciares. No todo fragmento termina en una playa.",
+   "sources": "NOAA Ocean Service, How does sand form? · National Park Service, Coastal Sediments (Parent Material, Sand Colors) y Hoodoos, Bryce Canyon (hielo en grietas) · USGS, Geology of Joshua Tree National Park (transporte y depósito). Consultadas el 8 de diciembre de 2026 mediante resúmenes de búsqueda."
+  }
+ },
+ {
+  "id": "rampas",
+  "title": "Rampas y ruedas",
+  "category": "ciencia",
+  "question": "¿Hasta dónde llega el camión?",
+  "concept": "Altura (energía) y fricción determinan la distancia",
+  "ages": "5-8",
+  "discoveries": 4,
+  "status": "live",
+  "mission": {
+   "title": "Tu propia rampa",
+   "text": "Apoya un libro grande sobre otros libros y suelta un carrito. ¿Llega más lejos en el piso o en la alfombra?"
+  },
+  "parents": {
+   "real": "Al bajar, la altura se convierte en velocidad; la fricción del suelo frena. Con fricción constante, la distancia de frenado es proporcional a la altura.",
+   "model": "Distancia = altura × un número por suelo (3, 2, 1), elegido para caer en banderas enteras. No es un experimento de precisión.",
+   "sources": "Física escolar (energía y fricción). No contrastado con una fuente externa."
+  }
+ },
+ {
+  "id": "agua",
+  "title": "El viaje del agua",
+  "category": "mundo",
+  "question": "¿De dónde viene la lluvia?",
+  "concept": "Ciclo del agua: evaporación, condensación, precipitación, escorrentía",
+  "ages": "5-8",
+  "discoveries": 6,
+  "status": "live",
+  "mission": {
+   "title": "El vaso al sol",
+   "text": "Pon un vaso con agua al sol y marca hasta dónde llega. Mira mañana: ¿a dónde se fue el agua?"
+  },
+  "parents": {
+   "real": "El sol evapora agua; el vapor (invisible) se condensa en gotitas y forma nubes; llueve o nieva; los ríos devuelven el agua al mar. El agua total de la Tierra casi no cambia.",
+   "model": "60 gotas que nunca se pierden. El vapor se dibuja para poder verlo. No hay agua subterránea ni plantas. Todo ocurre mucho más rápido que en la realidad.",
+   "sources": "Ciencias de la Tierra escolares (ciclo del agua). No contrastado con una fuente externa."
+  }
+ },
+ {
+  "id": "puentes",
+  "title": "Constructor de puentes",
+  "category": "crear",
+  "question": "¿Cómo cruza el camión el río?",
+  "concept": "Apoyos, luz entre apoyos y triángulos en estructuras",
+  "ages": "5-9",
+  "discoveries": 4,
+  "status": "live",
+  "mission": {
+   "title": "Puente de papel",
+   "text": "Pon una hoja entre dos libros: ¿aguanta una moneda? Ahora dóblala como un acordeón y prueba otra vez."
+  },
+  "parents": {
+   "real": "Una viga se dobla más cuanto más largo es el tramo sin apoyo; los pilares llevan el peso al suelo; los triángulos no se deforman y reparten la carga.",
+   "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
+   "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
+  }
+ }
 ]

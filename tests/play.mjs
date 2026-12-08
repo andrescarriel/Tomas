@@ -7,7 +7,7 @@ const srv = await serve(8124), base = 'http://127.0.0.1:8124/';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); const fails = [];
-let audioHits = 0; page.on('response', r => { if (/\/audio\/[0-9a-f]{8}\.mp3$/.test(r.url())) { if (r.ok()) audioHits++; else fails.push('audio no cargó: ' + r.url()); } });
+let audioHits = 0; page.on('response', r => { if (/\/audio\/[a-z-]+\.mp3$/.test(r.url())) { if (r.ok()) audioHits++; else fails.push('audio no cargó: ' + r.url()); } });
 page.on('pageerror', e => fails.push('error JS: ' + e.message));
 const bubble = () => page.locator('#bubble-t').textContent();
 const cards = [];
@@ -108,7 +108,41 @@ await open('gravedad', 3); await page.getByRole('button', { name: /Da la vuelta/
 for (const [f, ms] of [[/Suave/, 2500], [/Medio/, 3500], [/Fuerte/, 6500], [/Fortísimo/, 6000]]) { await page.locator('#controls').getByRole('button', { name: f }).tap(); await page.locator('#controls').getByRole('button', { name: /Lanzar/ }).tap(); await page.waitForTimeout(ms); await closeCards(); }
 for (const t of ['Más fuerza, más lejos', '¡Está en órbita!', 'Demasiado rápido']) expect(cards.includes(t), 'gravedad/órbita: faltó "' + t + '"');
 
+// Emociones: cara de alegría con botones; elegir dos emociones en una historia; tres respiraciones
+await open('emociones', 0);
+for (let i = 0; i < 3; i++) await page.locator('#controls').getByRole('button', { name: /Ojos/ }).tap();
+await page.locator('#controls').getByRole('button', { name: /Boca/ }).tap(); await page.waitForTimeout(500);
+expect(/Parece alegría/.test(await bubble()), 'emociones: ojos felices + sonrisa debía leerse como alegría → ' + await bubble()); await closeCards();
+expect(cards.includes('La cara habla'), 'emociones: faltó "La cara habla"');
+await open('emociones', 1);
+await page.locator('#controls').getByRole('button', { name: /Tristeza/ }).tap(); await page.waitForTimeout(300);
+expect(/Muchos se sentirían así/.test(await bubble()), 'emociones: tristeza por el helado es habitual → ' + await bubble());
+await page.locator('#controls').getByRole('button', { name: /Alegría/ }).tap(); await page.waitForTimeout(300);
+expect(/No todos sentimos lo mismo/.test(await bubble()), 'emociones: ninguna respuesta se marca como mala → ' + await bubble()); await closeCards();
+expect(cards.includes('Dos emociones a la vez'), 'emociones: faltó "Dos emociones a la vez"');
+await open('emociones', 2);
+{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width * .7, y = b.y + b.height * .5;
+  for (let i = 0; i < 3; i++) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(3300); await page.mouse.up(); await page.waitForTimeout(4400); } }
+await closeCards(); expect(cards.includes('Respirar para calmarse'), 'emociones: tres respiraciones debían calmar a Pipo');
+await page.getByRole('button', { name: /abrazo/ }).tap(); await page.waitForTimeout(300);
+expect(/Buena idea/.test(await bubble()), 'emociones: cualquier opción final es válida → ' + await bubble());
+
+// Robot: chocar con el borde (depurar), luego programa correcto; en Científico, una sola flecha repetida ×5
+await open('robot', 0);
+const arrow = n => page.locator('#controls').getByRole('button', { name: n });
+const probar = () => page.locator('#controls').getByRole('button', { name: /Probar/ }).tap();
+await arrow('Izquierda').tap(); await probar(); await page.waitForTimeout(600);
+expect(/chocó/.test(await bubble()), 'robot: salir del tablero debía chocar → ' + await bubble()); await closeCards(); await page.waitForTimeout(1800);
+await page.locator('#controls').getByRole('button', { name: /Borrar/ }).tap();
+for (let i = 0; i < 3; i++) await arrow('Derecha').tap();
+await probar(); await page.waitForTimeout(2200); await closeCards();
+expect(cards.includes('Cazar el error') && cards.includes('Paso a paso'), 'robot: faltaron descubrimientos de error y orden');
+await open('robot', 2);
+for (let i = 0; i < 5; i++) await arrow('Derecha').tap();
+await probar(); await page.waitForTimeout(2800); await closeCards();
+expect(cards.includes('Repetir ahorra pasos'), 'robot: →×5 debía resolver el mapa y descubrir el bucle');
+
 await browser.close(); srv.close();
-if (audioHits < 20) fails.push('se esperaba narración grabada; audios cargados: ' + audioHits);
+if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
-console.log('OK: recorridos completos, ' + audioHits + ' audios de narración cargados. Descubrimientos: ' + cards.length);
+console.log('OK: recorridos completos, ' + audioHits + ' paquetes de narración cargados. Descubrimientos: ' + cards.length);

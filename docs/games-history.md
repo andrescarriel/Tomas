@@ -28,3 +28,9 @@ Ver `docs/roadmap.md` (62 temas del dueño y orden). Lista anterior, ya superada
 4. Imanes · ¿Cómo crecen las plantas? · Diseña tu planeta · Aventura con personajes inventados · Diseña una ciudad · ¿Qué pasa cuando comemos? · Fabrica un vehículo.
 
 Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué llueve?
+
+## 2026-12-08 · emociones y robot
+- Pedido: "Más juegos". Se construyeron El planeta de las emociones (n.º 21) y El robot confundido (n.º 47).
+- Audio reempaquetado: un MP3 por juego para no chocar con el límite de archivos del enlace.
+- Feedback: el adulto confirma que el sonido ya se oye en el iPad.
+- Pendiente: observar si entiende "mantén el dedo" en Respira y si las flechas absolutas del robot le resultan claras.

@@ -87,9 +87,11 @@
     while (rest) { const k = vkeys.find(k => rest.startsWith(k)); if (!k) return null; out.push(voice[k]); rest = rest.slice(k.length).trim(); }
     return out;
   }
-  function loadBuf(h) {
-    return vbuf[h] || (vbuf[h] = fetch('audio/' + h + '.mp3').then(r => { if (!r.ok) throw new Error('audio'); return r.arrayBuffer(); })
-      .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).catch(e => { delete vbuf[h]; throw e; }));
+  const vpack = {};
+  function loadBuf(e) { // e = [paquete, inicio, longitud]: recorta la frase del paquete del juego y la decodifica (con caché)
+    const id = e.join(':');
+    return vbuf[id] || (vbuf[id] = (vpack[e[0]] || (vpack[e[0]] = fetch('audio/' + e[0] + '.mp3').then(r => { if (!r.ok) throw new Error('audio'); return r.arrayBuffer(); })))
+      .then(a => new Promise((ok, no) => ac.decodeAudioData(a.slice(e[1], e[1] + e[2]), ok, no))).catch(err => { delete vbuf[id]; delete vpack[e[0]]; throw err; }));
   }
   function stopSpeech() {
     vseq++; if (vsrc) { vsrc.onended = null; try { vsrc.stop(); } catch (e) {} vsrc = null; }
