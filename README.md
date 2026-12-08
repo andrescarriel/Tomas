@@ -4,6 +4,7 @@ Juegos educativos interactivos en español para iPad (Safari). Sin instalación,
 
 | Juego | Pregunta | Categoría |
 |---|---|---|
+| El laboratorio de la arena | ¿Cómo se forma la arena? | Explorar el mundo |
 | Rampas y ruedas | ¿Hasta dónde llega el camión? | Laboratorio |
 | El viaje del agua | ¿De dónde viene la lluvia? | Explorar el mundo |
 | Constructor de puentes | ¿Cómo cruza el camión el río? | Taller creativo |

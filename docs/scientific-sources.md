@@ -2,6 +2,18 @@
 
 Formato: qué es cierto · qué simplificamos · concepto erróneo que evitamos. Estado de verificación al final.
 
+## arena
+Clasificación: **simulación ilustrativa acelerada** (no experimento preciso).
+- **Cierto (con fuente):** la arena se forma cuando las rocas se rompen por meteorización y erosión "durante miles e incluso millones de años"; la arena negra viene de material volcánico erosionado (lava, basalto); el pez loro tritura esqueletos de coral y los excreta como arena blanca [NOAA]. Cuarzo y feldespato del granito son minerales típicos de la arena de roca [NPS]. El agua se expande ~9 % al congelarse y parte la roca desde las grietas [NPS Bryce Canyon]. Cuanto más rápido corre un río más sedimento carga, y lo suelta cuando frena [USGS Joshua Tree].
+- **Simplificado:** segundos en vez de miles/millones de años (no hay una duración única: el reloj "Tiempo acelerado" está siempre visible); tres tamaños de partícula con umbrales de corriente inventados; solo lluvia, hielo, río, olas y viento (faltan meteorización química, raíces, glaciares); granos de la lupa dibujados, no fotografías.
+- **Evitado:** "toda la arena es igual" (etapa Lupa); "todo fragmento acaba en la playa" (etapa Viaje: sedimento en el remanso; Tu playa: granos que quedan en el río); "la roca se rompe de golpe" (grietas que crecen con el tiempo).
+- **Fuentes** (consultadas 2026-12-08 por resúmenes de búsqueda; las páginas no pudieron abrirse completas por la red del entorno):
+  - https://oceanservice.noaa.gov/facts/sand.html
+  - https://www.nps.gov/articles/coastal-sediments-parent-material.htm · https://www.nps.gov/articles/coastal-sediments-sand-colors.htm
+  - https://www.nps.gov/brca/learn/nature/hoodoos.htm
+  - https://www.usgs.gov/geology-and-ecology-of-national-parks/geology-joshua-tree-national-park
+- **Sin fuente consultada:** que los fragmentos se redondean al rodar (abrasión; conocimiento geológico estándar) y que el cuarzo persiste por su dureza.
+
 ## rampas
 - **Cierto:** al bajar, la altura se convierte en velocidad (v² ∝ h). Con fricción constante en el plano, la distancia de frenado es d = h/μ: proporcional a la altura e inversa a la fricción. Arena > pasto > pista en resistencia a la rodadura.
 - **Simplificado:** d = h × K con K = 3 / 2 / 1 (valores elegidos para caer en banderas enteras, no medidos). Sin fricción en la rampa ni aire.
@@ -19,4 +31,4 @@ Formato: qué es cierto · qué simplificamos · concepto erróneo que evitamos.
 - **Evitado:** "más material siempre es mejor" (Inventor limita pilares: importa *dónde*).
 
 ## Estado de verificación
-Los hechos anteriores son física y ciencias de la Tierra de nivel escolar, redactados desde el conocimiento del modelo; **no se contrastaron con fuentes externas en la sesión de creación**. Antes de añadir afirmaciones menos básicas, usar la skill `game-science-validation` y anotar aquí la fuente consultada (NASA Climate Kids, USGS Water Science School, NOAA SciJinks, Exploratorium, libros de texto).
+Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nivel escolar, redactados desde el conocimiento del modelo; **no se contrastaron con fuentes externas en la sesión de creación**. Antes de añadir afirmaciones menos básicas, usar la skill `game-science-validation` y anotar aquí la fuente consultada (NASA Climate Kids, USGS Water Science School, NOAA SciJinks, Exploratorium, libros de texto).

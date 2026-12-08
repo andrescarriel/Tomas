@@ -4,12 +4,13 @@
 
 ## Hecho
 - Portal + núcleo compartido (`site/shared/core.js`): rutas, audio, voz, escena táctil, predicciones, descubrimientos, misiones.
-- Juegos en vivo: `rampas`, `agua`, `puentes` (3 niveles cada uno).
-- Pruebas: `tests/smoke.mjs` (78 comprobaciones) y `tests/play.mjs` (recorridos completos) en verde en Chromium con emulación táctil 1024×768 y 768×1024.
+- Juegos en vivo: `arena` (Juego 001, 4 etapas), `rampas`, `agua`, `puentes` (3 niveles cada uno). Historial y backlog: `docs/games-history.md`.
+- Zona para adultos (fichas por juego + borrar progreso), insignia ¡Nuevo!, niveles propios por juego.
+- Pruebas: `tests/smoke.mjs` (116 comprobaciones, incluye peticiones externas y zona de adultos) y `tests/play.mjs` (recorridos completos) en verde en Chromium con emulación táctil 1024×768 y 768×1024.
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión inicial `1796760907-8cae` (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 2 `1796761514-188d` (anterior recuperable: `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - No se verificó la carga dentro del visor de artefactos (rutas relativas, `fetch` del catálogo): confirmar al abrir el enlace.
 
 ## Sin probar (requiere una persona)
@@ -22,5 +23,8 @@
 3. Extraer a `core.js` lo que se repita en el 4.º juego (estrella, agua con olas).
 4. Decidir hosting propio si se quiere icono en la pantalla de inicio.
 
-## Pendiente de aclarar con el dueño
-- El encargo original llegó cortado en la sección 23 ("Volver al…"): faltan los requisitos posteriores.
+## Bloqueos y límites del entorno
+- Sin WebKit: el entorno solo trae Chromium y no se debe instalar otro navegador. Pruebas = Chromium con emulación táctil.
+- Red limitada: NOAA/NPS/USGS no se pueden abrir; la ciencia de `arena` se verificó con resúmenes de búsqueda.
+- Voz: no hay credencial de servicio de voz en este entorno; la narración usa la voz del sistema.
+- Hosting público propio (GitHub Pages/Cloudflare) requiere autorización del dueño; hoy se publica como artefacto privado.

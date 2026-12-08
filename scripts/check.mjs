@@ -9,7 +9,8 @@ for (const g of cat) {
   for (const f of ['game.js', 'thumb.svg']) await access(new URL(`games/${g.id}/${f}`, root)).catch(() => errs.push(`${g.id}: falta ${f}`));
   const src = await readFile(new URL(`games/${g.id}/game.js`, root), 'utf8').catch(() => '');
   if (!src.includes(`WE.register('${g.id}'`)) errs.push(`${g.id}: game.js no registra ese id`);
-  const found = new Set([...src.matchAll(/api\.discover\('([^']+)'/g)].map(m => m[1])).size;
+  // ids literales en api.discover('x') / disc('x'), más los declarados como datos: id: 'x', title: ...
+  const found = new Set([...src.matchAll(/(?:api\.discover|disc)\('([^']+)'/g), ...src.matchAll(/\bid: '([^']+)', col:/g)].map(m => m[1])).size;
   if (g.status === 'live' && found !== g.discoveries) errs.push(`${g.id}: catálogo dice ${g.discoveries} descubrimientos, el código tiene ${found}`);
   if (g.status === 'live' && JSON.stringify(g).includes('PENDIENTE')) errs.push(`${g.id}: quedan campos PENDIENTE`);
   if (/https?:\/\//.test(src)) errs.push(`${g.id}: el juego no debe cargar nada externo`);

@@ -148,7 +148,8 @@
   /* ---------- portal y navegación ---------- */
   const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica', historias: 'Historias', misiones: 'Misiones' };
   const LEVELS = [['🧭', 'Explorador'], ['🔧', 'Inventor'], ['🔬', 'Científico']];
-  let catalog = [], cat = 'todos', cur = null, inst = null, level = store.get('level', 0), token = 0, lastSay = '';
+  let catalog = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '';
+  const levelsOf = g => g.levels || LEVELS, levelKey = g => g.levels ? 'level.' + g.id : 'level';
 
   const found = id => store.get('disc.' + id, []);
 
@@ -159,6 +160,7 @@
     for (const g of catalog.filter(g => cat === 'todos' || g.category === cat)) {
       const n = found(g.id).length;
       grid.append(el('button', { cls: 'game', on: { click() { WE.sfx('pop'); location.hash = g.id; } } },
+        g.isNew && !store.get('seen.' + g.id, false) ? el('mark', null, '¡Nuevo!') : null,
         el('img', { src: 'games/' + g.id + '/thumb.svg', alt: '' }),
         el('div', null, el('b', null, g.title), el('span', null, g.question), el('em', { 'aria-label': n + ' de ' + g.discoveries + ' descubrimientos' }, '★'.repeat(n) + '☆'.repeat(Math.max(0, g.discoveries - n))))));
     }
@@ -199,10 +201,13 @@
         d.push(id); store.set('disc.' + game.id, d); setStars();
         showCard({ icon, kicker: '¡Descubrimiento!', title, text, then: () => {
           if (then && alive()) then();
-          if (d.length >= 2 && !store.get('mis.' + game.id, false)) { store.set('mis.' + game.id, true); missionCard(); }
+          if (game.missionAuto !== false && d.length >= 2 && !store.get('mis.' + game.id, false)) { store.set('mis.' + game.id, true); missionCard(); }
         } });
         return true;
       },
+      /* tarjeta libre (resúmenes finales) */
+      card(icon, kicker, title, text, then) { if (alive()) showCard({ icon, kicker, title, text, then, sfx: 'good' }); },
+      mission() { if (alive()) missionCard(); },
       /* pregunta con botones grandes (predicciones). Devuelve una promesa con el valor elegido */
       ask(text, options) {
         return new Promise(res => {
@@ -231,12 +236,13 @@
   function mount() {
     unmount();
     const lv = $('levels'); lv.textContent = '';
-    LEVELS.forEach((L, i) => lv.append(el('button', { 'aria-pressed': String(i === level), 'aria-label': 'Nivel ' + L[1], on: { click() { level = i; store.set('level', i); WE.sfx('tap'); mount(); } } }, el('i', null, L[0]), el('b', null, L[1]))));
+    level = Math.min(store.get(levelKey(cur), 0), levelsOf(cur).length - 1);
+    levelsOf(cur).forEach((L, i) => lv.append(el('button', { 'aria-pressed': String(i === level), 'aria-label': 'Nivel ' + L[1], on: { click() { store.set(levelKey(cur), i); WE.sfx('tap'); mount(); } } }, el('i', null, L[0]), el('b', null, L[1]))));
     $('g-title').textContent = cur.title; setStars();
     inst = WE.games[cur.id].mount(makeApi()) || {};
   }
   function openGame(g) {
-    cur = g; $('home').hidden = true; $('play').hidden = false; document.title = g.title + ' · Mundo Explorador';
+    cur = g; store.set('seen.' + g.id, true); $('grown').hidden = true; $('home').hidden = true; $('play').hidden = false; document.title = g.title + ' · Mundo Explorador';
     if (WE.games[g.id]) return mount();
     $('bubble-t').textContent = 'Cargando…';
     const s = el('script', { src: 'games/' + g.id + '/game.js' });
@@ -244,7 +250,7 @@
     s.onerror = () => { $('bubble-t').textContent = 'No se pudo cargar el juego. Vuelve al inicio e inténtalo otra vez.'; };
     document.head.append(s);
   }
-  function showHome() { unmount(); cur = null; queue.length = 0; cardOpen = false; $('card').hidden = true; $('play').hidden = true; $('home').hidden = false; document.title = 'Mundo Explorador'; renderHome(); }
+  function showHome() { $('grown').hidden = true; $('b-wipe').textContent = 'Borrar progreso guardado en este iPad'; unmount(); cur = null; queue.length = 0; cardOpen = false; $('card').hidden = true; $('play').hidden = true; $('home').hidden = false; document.title = 'Mundo Explorador'; renderHome(); }
   function route() { const g = catalog.find(g => g.id === location.hash.slice(1)); if (g) openGame(g); else showHome(); }
 
   $('b-home').onclick = () => { WE.sfx('tap'); if (location.hash) location.hash = ''; showHome(); };
@@ -254,6 +260,28 @@
   $('bubble').onclick = () => { unlock(); speak(lastSay); };
   setMuteIcon();
   window.addEventListener('hashchange', route);
+
+  /* ---------- zona para adultos (separada de la interfaz infantil; se abre manteniendo presionado 2 s) ---------- */
+  let hold = 0;
+  const gate = $('b-grown');
+  const openGrown = () => {
+    const box = $('grown-list'); box.textContent = '';
+    for (const g of catalog) {
+      const p = g.parents || {};
+      box.append(el('article', null, el('h3', null, g.title + ' · ' + (g.ages || '') + ' años'), el('p', null, el('b', null, 'Aprende: '), g.concept),
+        p.real ? el('p', null, el('b', null, 'Fenómeno real: '), p.real) : null, p.model ? el('p', null, el('b', null, 'Lo que simplificamos: '), p.model) : null,
+        p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text)));
+    }
+    $('home').hidden = true; $('grown').hidden = false; window.scrollTo(0, 0);
+  };
+  gate.addEventListener('pointerdown', () => { gate.classList.add('holding'); hold = setTimeout(openGrown, 2000); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) gate.addEventListener(ev, () => { gate.classList.remove('holding'); clearTimeout(hold); });
+  gate.addEventListener('keydown', e => { if (e.key === 'Enter') openGrown(); });
+  $('b-grown-close').onclick = () => showHome();
+  $('b-wipe').onclick = () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith('we.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    muted = false; setMuteIcon(); $('b-wipe').textContent = 'Progreso borrado ✓';
+  };
 
   fetch('catalog/games.json').then(r => r.json()).then(list => { catalog = list.filter(g => g.status === 'live'); route(); })
     .catch(() => { $('grid').textContent = 'No se pudo cargar la lista de juegos. Recarga la página.'; });

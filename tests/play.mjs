@@ -54,6 +54,36 @@ await page.getByRole('button', { name: /Viento/ }).tap();
 for (let i = 0; i < 30 && !cards.includes('El agua vuelve al mar'); i++) { await page.waitForTimeout(1000); await closeCards(); }
 for (const t of ['El agua sube', 'Así nace una nube', '¡Llueve!', 'El agua vuelve al mar']) expect(cards.includes(t), 'agua: faltó "' + t + '"');
 
+// Arena · Montaña: lluvia + hielo → se rompe, viaja, se desgasta
+await open('arena', 0);
+await page.getByRole('button', { name: /Se rompe/ }).tap(); await page.getByRole('button', { name: /Lluvia/ }).tap(); await page.getByRole('button', { name: /Hielo/ }).tap();
+for (let i = 0; i < 25 && !cards.includes('Cada vez más pequeños'); i++) { await page.waitForTimeout(1000); await closeCards(); }
+for (const t of ['Las rocas se rompen', 'El río se los lleva', 'Cada vez más pequeños']) expect(cards.includes(t), 'arena/montaña: faltó "' + t + '"');
+// Arena · Viaje: lenta → sedimento; media → lo pequeño viaja; fuerte → mueve piedras grandes
+await open('arena', 1);
+await page.getByRole('button', { name: /granito/ }).tap();
+for (let i = 0; i < 20 && !cards.includes('Se quedan en el camino'); i++) { await page.waitForTimeout(1000); await closeCards(); }
+await page.getByRole('button', { name: /Media/ }).tap();
+for (let i = 0; i < 20 && !cards.includes('Lo pequeño viaja más'); i++) { await page.waitForTimeout(1000); await closeCards(); }
+await page.getByRole('button', { name: /Fuerte/ }).tap();
+for (let i = 0; i < 20 && !cards.includes('Corriente fuerte'); i++) { await page.waitForTimeout(1000); await closeCards(); }
+for (const t of ['Se quedan en el camino', 'Lo pequeño viaja más', 'Corriente fuerte']) expect(cards.includes(t), 'arena/viaje: faltó "' + t + '"');
+// Arena · Lupa: botones (alternativa a arrastrar) y arrastre real
+await open('arena', 2);
+await page.getByRole('button', { name: /No, diferente/ }).tap();
+for (const n of [/Roca/, /Volcán/]) { await page.locator('#controls').getByRole('button', { name: n }).tap(); await page.waitForTimeout(2600); await closeCards(); }
+{ const b = await page.locator('#stage canvas').boundingBox(), P = (x, y) => [b.x + b.width * x / 1000, b.y + b.height * y / 600];
+  await page.mouse.move(...P(500, 420)); await page.mouse.down(); await page.mouse.move(...P(700, 430), { steps: 5 }); await page.mouse.move(...P(820, 430), { steps: 5 }); await page.mouse.up(); }
+await page.waitForTimeout(2600); await closeCards();
+for (const t of ['Arena de roca', 'Arena de volcán', 'Arena de conchas y coral']) expect(cards.includes(t), 'arena/lupa: faltó "' + t + '"');
+// Arena · Tu playa: dos orígenes + lluvia → mezcla; Terminar → 3 resúmenes + pregunta familiar
+await open('arena', 3);
+await page.getByRole('button', { name: /Arrecife/ }).tap(); await page.getByRole('button', { name: /Lluvia/ }).tap(); await page.getByRole('button', { name: /Viento/ }).tap();
+for (let i = 0; i < 25 && !cards.includes('Tu playa es una mezcla'); i++) { await page.waitForTimeout(1000); await closeCards(); }
+expect(cards.includes('Tu playa es una mezcla'), 'arena/playa: faltó la mezcla');
+await page.getByRole('button', { name: /Terminar/ }).tap(); await page.waitForTimeout(300); await closeCards();
+for (const t of ['Los pedazos viajan', 'Cada arena es distinta', 'Para conversar en familia']) expect(cards.includes(t), 'arena/final: faltó "' + t + '"');
+
 await browser.close(); srv.close();
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
 console.log('OK: recorridos completos. Descubrimientos vistos: ' + cards.join(' · '));

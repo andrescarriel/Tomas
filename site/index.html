@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mundo Explorador</title>
-<meta name="claude:search" content="Portal de juegos educativos en español para niños de 5 a 7 años, pensado para iPad. Se elige un juego y se experimenta tocando y arrastrando: rampas y camiones, el ciclo del agua y un constructor de puentes. Escenas ilustradas en canvas con botones grandes, narración opcional y tres niveles. Laboratorio de ciencia interactivo, juegos de descubrimiento, kids science games.">
+<meta name="claude:search" content="Portal de juegos educativos en español para niños de 5 a 7 años, pensado para iPad. Se elige un juego y se experimenta tocando y arrastrando: cómo se forma la arena, rampas y camiones, el ciclo del agua y un constructor de puentes. Escenas ilustradas en canvas con botones grandes, narración opcional y tres niveles. Laboratorio de ciencia interactivo, juegos de descubrimiento, kids science games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/core.css">
@@ -17,6 +17,15 @@
   </header>
   <nav id="chips" class="chips" aria-label="Categorías"></nav>
   <section id="grid" class="grid" aria-label="Juegos"></section>
+  <button id="b-grown" class="grown-gate">Para adultos: mantén presionado 2 segundos</button>
+</main>
+
+<main id="grown" hidden>
+  <header class="hero"><h1>Para adultos</h1>
+    <p>Qué enseña cada juego, qué es real y qué está simplificado.</p></header>
+  <p class="note">Sin anuncios, compras, cuentas ni rastreadores. No se envía ningún dato fuera de este dispositivo: solo se guardan aquí el silencio, el nivel elegido y los descubrimientos. Las simulaciones aceleran y simplifican procesos reales.</p>
+  <div class="grown-actions"><button id="b-grown-close" class="btn">Volver a los juegos</button><button id="b-wipe" class="btn">Borrar progreso guardado en este iPad</button></div>
+  <div id="grown-list" class="grown-list"></div>
 </main>
 
 <div id="play" hidden>

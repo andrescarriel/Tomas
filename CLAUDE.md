@@ -16,7 +16,7 @@ Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maxi
 
 ## Dónde está cada cosa
 - Juegos y catálogo: `site/games/`, `site/catalog/games.json` · Componentes: `docs/architecture.md`
-- Skills propias: `.claude/skills/` (índice en `docs/skills.md`) · Decisiones: `docs/decisions.md`
+- Skills propias: `.claude/skills/` (índice en `docs/skills.md`) · Decisiones: `docs/decisions.md` · Historial, feedback y backlog: `docs/games-history.md`
 - Estado y próximos pasos: `state/BUILD_STATUS.md` (léelo al empezar; actualízalo al terminar)
 
 ## Flujo para un juego nuevo o un cambio
@@ -26,6 +26,7 @@ Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maxi
 4. Publicar con skill `game-deployment` (`docs/deployment.md`). Actualizar `state/BUILD_STATUS.md`.
 
 ## Reglas
+- Niños: sin anuncios, compras, cuentas, rastreadores, enlaces externos, rachas ni recompensas aleatorias. Lo adulto va en la zona para adultos.
 - Privacidad: nunca nombre real, fecha de nacimiento ni datos personales del niño en código, textos, URLs o metadatos.
 - Solo arte, sonido y personajes originales. Sin scripts de terceros sin revisar. Sin dependencias nuevas sin anotarlo en `docs/decisions.md`.
 - Lee solo los archivos del juego que tocas + `core.js` si necesitas la API. Ediciones localizadas, no regenerar archivos.

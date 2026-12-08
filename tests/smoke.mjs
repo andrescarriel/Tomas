@@ -15,13 +15,14 @@ if (shots) await mkdir(shots, { recursive: true });
 for (const vp of [{ name: 'landscape', width: 1024, height: 768 }, { name: 'portrait', width: 768, height: 1024 }]) {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true, deviceScaleFactor: shots ? 2 : 1, locale: 'es-PA' });
   const page = await ctx.newPage();
+  page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u) && !u.startsWith('data:')) errors.push(`[${vp.name}] petición externa: ${u}`); });
   page.on('pageerror', e => errors.push(`[${vp.name}] ${e.message}`));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_/.test(m.text())) errors.push(`[${vp.name}] console: ${m.text()}`); });
   await page.goto(base); await page.waitForSelector('.game');
   ok(await page.locator('.game').count() === catalog.length, 'el portal no muestra todos los juegos');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `[${vp.name}] scroll horizontal en el portal`);
   if (shots) await page.screenshot({ path: `${shots}/home-${vp.name}.png` });
-  for (const g of catalog) for (const level of [0, 1, 2]) {
+  for (const g of catalog) for (let level = 0; level < (g.levels ? g.levels.length : 3); level++) {
     const tag = `[${vp.name}] ${g.id} nivel ${level}`;
     await page.goto(base + '#' + g.id); await page.waitForSelector('#stage canvas');
     await page.locator('#levels button').nth(level).tap(); await page.waitForSelector('#stage canvas');
@@ -45,8 +46,12 @@ for (const vp of [{ name: 'landscape', width: 1024, height: 768 }, { name: 'port
   }
   await page.goto(base + '#' + catalog[0].id); await page.waitForSelector('#stage canvas'); await page.locator('#b-home').tap();
   ok(await page.locator('#home').isVisible(), `[${vp.name}] el botón de inicio no vuelve al portal`);
+  await page.locator('#b-grown').dispatchEvent('pointerdown'); await page.waitForTimeout(2200);
+  ok(await page.locator('#grown article').count() === catalog.length, `[${vp.name}] la zona de adultos no muestra todas las fichas`);
+  await page.locator('#b-wipe').tap(); ok(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('we.')).length === 0), `[${vp.name}] borrar progreso no limpió el almacenamiento`);
+  await page.locator('#b-grown-close').tap(); ok(await page.locator('#home').isVisible(), `[${vp.name}] no se pudo salir de la zona de adultos`);
   await ctx.close();
 }
 await browser.close(); srv.close();
 if (errors.length) { console.error('FALLÓ\n- ' + errors.join('\n- ')); process.exit(1); }
-console.log(`OK: ${checks} comprobaciones, ${catalog.length} juegos × 3 niveles × 2 orientaciones, sin errores JS.`);
+console.log(`OK: ${checks} comprobaciones, ${catalog.length} juegos × todos sus niveles × 2 orientaciones, sin errores JS ni peticiones externas inesperadas.`);

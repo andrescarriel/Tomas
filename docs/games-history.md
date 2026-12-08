@@ -1,0 +1,28 @@
+# Historial de juegos
+
+Feedback: solo el que cuente el adulto. Sin seguimiento automático del niño.
+
+| # | Juego (`id`) | Categoría | Conceptos | Edad | Mecánicas | Componentes reutilizados | Versión | Estado |
+|---|---|---|---|---|---|---|---|---|
+| 001 | El laboratorio de la arena (`arena`) | Mundo | Meteorización, transporte, desgaste, sedimentación, tipos de arena | 5-8 | 4 etapas: activar lluvia/hielo · variar corriente · lupa arrastrable · creación libre | escena, ask, discover, card, choice, nubes, colinas | 1 | En vivo |
+| 002 | Rampas y ruedas (`rampas`) | Laboratorio | Altura, velocidad, fricción | 5-8 | Predicción tocando bandera, reto de estrella, tabla | escena, discover, choice, camión | 1 | En vivo |
+| 003 | El viaje del agua (`agua`) | Mundo | Ciclo del agua, conservación | 5-8 | Sol, nube arrastrable, viento, frío, contadores | escena, ask, discover, nube | 1 | En vivo |
+| 004 | Constructor de puentes (`puentes`) | Taller creativo | Apoyos, tramo libre, triángulos | 5-9 | Construir por toques, predicción 👍/👎, recursos limitados | escena, ask, discover, camión | 1 | En vivo |
+
+URL: enlace del portal en `state/BUILD_STATUS.md` + `#<id>`. Fuentes y límites: `docs/scientific-sources.md`.
+
+## Feedback de los padres
+_(vacío: añadir fecha · juego · qué pasó · qué se cambió)_
+
+## Mejoras pendientes
+- arena: la playa creativa es poco moldeable (no se puede mover montañas ni dibujar el paisaje); el pedido incluía "distribución del paisaje".
+- arena/viaje: las piedras grandes nunca llegan al mar; valorar una etapa de playa de piedras.
+- todos: narración con voz grabada si se decide un servicio de voz (hoy: voz del sistema, si existe en español).
+
+## Próximos juegos (prioridad)
+1. **¿Por qué flota un barco?** (Laboratorio) — cargar barcos de formas y materiales distintos; predecir flota/se hunde. Reutiliza agua con olas, predicción, descubrimientos. Introduce densidad sin nombrarla.
+2. **¿Cómo funciona el Canal de Panamá?** (Mundo) — abrir y cerrar compuertas para subir un barco por esclusas. Local, vehículos, causa-efecto en secuencia. Requiere validar con fuente de la ACP.
+3. **Máquina de engranajes** (Lógica) — conectar ruedas para que gire la última; sentido y velocidad. Primera experiencia de la categoría Lógica.
+4. Imanes · ¿Cómo crecen las plantas? · Diseña tu planeta · Aventura con personajes inventados · Diseña una ciudad · ¿Qué pasa cuando comemos? · Fabrica un vehículo.
+
+Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué llueve?

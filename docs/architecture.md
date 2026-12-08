@@ -20,12 +20,19 @@ Cambiar de nivel o tocar ↺ desmonta y vuelve a montar. `api.alive()` es falso 
 | Sonido | `api.sfx('tap'|'pop'|'good'|'star'|'oops'|'go'|'splash'|'drop'|'honk')` | Web Audio sintetizado, se desbloquea al primer toque, respeta silencio |
 | Arte | `api.art.truck/cloud/hills/text/rr` | Camión lateral con ruedas que giran y ángulo |
 | Temporizador seguro | `api.after(ms, fn)` | No dispara si el juego ya se desmontó |
-| Nivel | `api.level` (0,1,2) | |
+| Nivel | `api.level` (0,1,2…) | Por defecto 3 niveles; un juego puede declarar los suyos con `levels: [[icono, nombre], …]` en el catálogo |
+| Tarjeta libre | `api.card(icono, antetítulo, título, texto, luego?)`, `api.mission()` | Resúmenes finales; `missionAuto: false` en el catálogo evita la misión automática |
 
 Extraer algo nuevo a `core.js` solo cuando lo use un segundo juego.
 
 ## Catálogo (`site/catalog/games.json`)
-`id, title, category (ciencia|mundo|crear|logica|historias|misiones), question, concept, ages, discoveries (nº de api.discover distintos), status (live|draft), mission{title,text}`. Solo `live` aparece en el portal.
+`id, title, category (ciencia|mundo|crear|logica|historias|misiones), question, concept, ages, discoveries (nº de api.discover distintos), status (live|draft), mission{title,text}`. Opcionales: `levels`, `isNew` (insignia hasta abrirlo), `missionAuto`, `parents{real,model,sources}` (ficha de la zona para adultos). Solo `live` aparece en el portal.
+
+## Zona para adultos
+Botón al pie del portal, se abre manteniendo presionado 2 s. Muestra la ficha de cada juego (qué es real, qué se simplificó, fuentes) y "Borrar progreso". Sin enlaces externos en ninguna pantalla.
+
+## URL por juego
+Cada juego tiene una ruta estable `<enlace del portal>#<id>` (p. ej. `#arena`).
 
 ## Datos guardados (localStorage, prefijo `we.`)
-`muted`, `level`, `disc.<id>` (lista de ids), `mis.<id>`. No cambiar estas claves ni los ids de descubrimiento sin migrar.
+`muted`, `level`, `level.<id>` (juegos con niveles propios), `disc.<id>` (lista de ids), `mis.<id>`, `seen.<id>`. No cambiar estas claves ni los ids de descubrimiento sin migrar.

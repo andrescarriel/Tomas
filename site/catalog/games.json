@@ -1,5 +1,44 @@
 [
   {
+    "id": "arena",
+    "title": "El laboratorio de la arena",
+    "category": "mundo",
+    "question": "¿Cómo se forma la arena?",
+    "concept": "Las rocas se rompen (meteorización), los fragmentos viajan (transporte) y se desgastan; la arena tiene orígenes distintos: roca, volcán, conchas y coral",
+    "ages": "5-8",
+    "discoveries": 10,
+    "status": "live",
+    "isNew": true,
+    "missionAuto": false,
+    "levels": [
+      [
+        "⛰️",
+        "Montaña"
+      ],
+      [
+        "🌊",
+        "Viaje"
+      ],
+      [
+        "🔍",
+        "Lupa"
+      ],
+      [
+        "🏖️",
+        "Tu playa"
+      ]
+    ],
+    "mission": {
+      "title": "Para conversar en familia",
+      "text": "¿De dónde crees que vino la arena de la última playa que visitamos?"
+    },
+    "parents": {
+      "real": "La arena se forma cuando las rocas se rompen y erosionan durante miles e incluso millones de años. El agua que se congela en las grietas las abre. Los ríos cargan más material cuanto más rápido corren y lo sueltan donde frenan. La arena negra viene de material volcánico; parte de la arena blanca viene de conchas, coral y de peces loro que trituran coral.",
+      "model": "Simulación ilustrativa y muy acelerada: segundos en lugar de miles o millones de años (no existe una duración única). Los tamaños, velocidades y umbrales de corriente son inventados. Solo se muestran lluvia, hielo, río, olas y viento; en la realidad también actúan la química, las plantas y los glaciares. No todo fragmento termina en una playa.",
+      "sources": "NOAA Ocean Service, How does sand form? · National Park Service, Coastal Sediments (Parent Material, Sand Colors) y Hoodoos, Bryce Canyon (hielo en grietas) · USGS, Geology of Joshua Tree National Park (transporte y depósito). Consultadas el 8 de diciembre de 2026 mediante resúmenes de búsqueda."
+    }
+  },
+  {
     "id": "rampas",
     "title": "Rampas y ruedas",
     "category": "ciencia",
@@ -11,6 +50,11 @@
     "mission": {
       "title": "Tu propia rampa",
       "text": "Apoya un libro grande sobre otros libros y suelta un carrito. ¿Llega más lejos en el piso o en la alfombra?"
+    },
+    "parents": {
+      "real": "Al bajar, la altura se convierte en velocidad; la fricción del suelo frena. Con fricción constante, la distancia de frenado es proporcional a la altura.",
+      "model": "Distancia = altura × un número por suelo (3, 2, 1), elegido para caer en banderas enteras. No es un experimento de precisión.",
+      "sources": "Física escolar (energía y fricción). No contrastado con una fuente externa."
     }
   },
   {
@@ -25,6 +69,11 @@
     "mission": {
       "title": "El vaso al sol",
       "text": "Pon un vaso con agua al sol y marca hasta dónde llega. Mira mañana: ¿a dónde se fue el agua?"
+    },
+    "parents": {
+      "real": "El sol evapora agua; el vapor (invisible) se condensa en gotitas y forma nubes; llueve o nieva; los ríos devuelven el agua al mar. El agua total de la Tierra casi no cambia.",
+      "model": "60 gotas que nunca se pierden. El vapor se dibuja para poder verlo. No hay agua subterránea ni plantas. Todo ocurre mucho más rápido que en la realidad.",
+      "sources": "Ciencias de la Tierra escolares (ciclo del agua). No contrastado con una fuente externa."
     }
   },
   {
@@ -39,6 +88,11 @@
     "mission": {
       "title": "Puente de papel",
       "text": "Pon una hoja entre dos libros: ¿aguanta una moneda? Ahora dóblala como un acordeón y prueba otra vez."
+    },
+    "parents": {
+      "real": "Una viga se dobla más cuanto más largo es el tramo sin apoyo; los pilares llevan el peso al suelo; los triángulos no se deforman y reparten la carga.",
+      "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
+      "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
     }
   }
 ]
