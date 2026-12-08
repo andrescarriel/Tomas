@@ -176,7 +176,7 @@
   };
 
   /* ---------- portal y navegación ---------- */
-  const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica', historias: 'Historias', misiones: 'Misiones' };
+  const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica y números', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones' };
   const LEVELS = [['🧭', 'Explorador'], ['🔧', 'Inventor'], ['🔬', 'Científico']];
   let catalog = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '';
   const levelsOf = g => g.levels || LEVELS, levelKey = g => g.levels ? 'level.' + g.id : 'level';
@@ -246,6 +246,8 @@
         });
       },
       button(icon, label, on, cls) { return el('button', { cls: 'btn ' + (cls || ''), on: { click(e) { unlock(); on(e); } } }, icon ? el('i', null, icon) : null, label); },
+      /* botón de encendido/apagado; fn(on) */
+      toggle(icon, label, fn) { const b = api.button(icon, label, () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); WE.sfx('tap'); fn(on); }); b.setAttribute('aria-pressed', 'false'); return b; },
       /* grupo de opciones excluyentes; devuelve {el, set(i)} */
       choice(label, options, idx, on) {
         const box = el('div', { cls: 'ctl', role: 'group', 'aria-label': label }, el('label', null, label)), bs = [];

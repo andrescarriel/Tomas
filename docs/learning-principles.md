@@ -12,6 +12,11 @@ Qué buscamos: curiosidad, causa-efecto, pensamiento científico y espacial, cre
 7. **Carga de lectura mínima.** Frases ≤ 15 palabras, pictogramas, narración si hay voz en español, y siempre repetible tocando la burbuja.
 8. **Motricidad de 5 años.** Tocar antes que arrastrar; todo arrastre tiene alternativa por botón; objetivos ≥ 56 px; sin precisión ni velocidad.
 
+9. **Profundidad sin techo por edad.** Se adapta el lenguaje, no se recorta el concepto; situación concreta antes que vocabulario.
+10. **Emociones y convivencia.** Ninguna emoción es buena o mala; si hay varias respuestas razonables, el juego no impone una.
+
+Hoja de ruta de 62 temas y orden de construcción: `docs/roadmap.md`.
+
 ## Niveles
 - **Explorador** (5+): una variable, guía paso a paso.
 - **Inventor** (6+): más variables, retos con varias soluciones, recursos limitados.

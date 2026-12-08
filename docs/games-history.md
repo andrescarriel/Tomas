@@ -8,6 +8,7 @@ Feedback: solo el que cuente el adulto. Sin seguimiento automático del niño.
 | 002 | Rampas y ruedas (`rampas`) | Laboratorio | Altura, velocidad, fricción | 5-8 | Predicción tocando bandera, reto de estrella, tabla | escena, discover, choice, camión | 1 | En vivo |
 | 003 | El viaje del agua (`agua`) | Mundo | Ciclo del agua, conservación | 5-8 | Sol, nube arrastrable, viento, frío, contadores | escena, ask, discover, nube | 1 | En vivo |
 | 004 | Constructor de puentes (`puentes`) | Taller creativo | Apoyos, tramo libre, triángulos | 5-9 | Construir por toques, predicción 👍/👎, recursos limitados | escena, ask, discover, camión | 1 | En vivo |
+| 005 | El mundo de la gravedad (`gravedad`) | Laboratorio | Caída libre, resistencia del aire, gravedad en otros mundos, inercia, órbita | 5-8 | Soltar dos objetos con predicción · saltar en 4 mundos con regla · lanzar objetos con la gravedad apagada · cañón de Newton | escena, ask, discover, choice, toggle (extraído a core), camión | 1 | En vivo |
 
 URL: enlace del portal en `state/BUILD_STATUS.md` + `#<id>`. Fuentes y límites: `docs/scientific-sources.md`.
 
@@ -19,7 +20,8 @@ _(vacío: añadir fecha · juego · qué pasó · qué se cambió)_
 - arena/viaje: las piedras grandes nunca llegan al mar; valorar una etapa de playa de piedras.
 - todos: narración con voz grabada si se decide un servicio de voz (hoy: voz del sistema, si existe en español).
 
-## Próximos juegos (prioridad)
+## Próximos juegos
+Ver `docs/roadmap.md` (62 temas del dueño y orden). Lista anterior, ya superada:
 1. **¿Por qué flota un barco?** (Laboratorio) — cargar barcos de formas y materiales distintos; predecir flota/se hunde. Reutiliza agua con olas, predicción, descubrimientos. Introduce densidad sin nombrarla.
 2. **¿Cómo funciona el Canal de Panamá?** (Mundo) — abrir y cerrar compuertas para subir un barco por esclusas. Local, vehículos, causa-efecto en secuencia. Requiere validar con fuente de la ACP.
 3. **Máquina de engranajes** (Lógica) — conectar ruedas para que gire la última; sentido y velocidad. Primera experiencia de la categoría Lógica.

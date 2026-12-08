@@ -85,6 +85,29 @@ expect(cards.includes('Tu playa es una mezcla'), 'arena/playa: faltó la mezcla'
 await page.getByRole('button', { name: /Terminar/ }).tap(); await page.waitForTimeout(300); await closeCards();
 for (const t of ['Los pedazos viajan', 'Cada arena es distinta', 'Para conversar en familia']) expect(cards.includes(t), 'arena/final: faltó "' + t + '"');
 
+// Gravedad · Caer: pesada vs pelota (juntas) → pluma (el aire frena) → Luna (juntas)
+await open('gravedad', 0);
+const soltar = async () => { await page.getByRole('button', { name: /Soltar/ }).tap(); await page.getByRole('button', { name: 'Juntas' }).tap(); };
+await soltar(); await page.waitForTimeout(3200); expect(/mismo tiempo/.test(await bubble()), 'gravedad: pesada y pelota debían llegar juntas → ' + await bubble()); await closeCards();
+await page.getByRole('group', { name: 'Derecha' }).getByRole('button', { name: /Pluma/ }).tap(); await soltar(); await page.waitForTimeout(7500);
+expect(/bola pesada/.test(await bubble()), 'gravedad: la bola debía ganar a la pluma con aire → ' + await bubble()); await closeCards();
+await page.locator('#controls').getByRole('button', { name: /Luna/ }).tap(); await soltar(); await page.waitForTimeout(5500);
+expect(/mismo tiempo/.test(await bubble()), 'gravedad: en la Luna debían llegar juntas → ' + await bubble()); await closeCards();
+for (const t of ['Todo cae hacia abajo', 'Pesado y liviano caen juntos', 'El aire frena la pluma', 'En la Luna caen juntas']) expect(cards.includes(t), 'gravedad/caer: faltó "' + t + '"');
+// Gravedad · Saltar: Tierra, Luna, Júpiter
+await open('gravedad', 1); await page.getByRole('button', { name: /En la Luna/ }).tap();
+for (const [w, ms] of [[/Tierra/, 1800], [/Luna/, 6500], [/Júpiter/, 1800]]) { await page.getByRole('group', { name: 'Mundo' }).getByRole('button', { name: w }).tap(); await page.locator('#controls').getByRole('button', { name: /Saltar/ }).tap(); await page.waitForTimeout(ms); await closeCards(); }
+for (const t of ['En la Luna pesas menos', 'Planeta gigante, mucha gravedad']) expect(cards.includes(t), 'gravedad/saltar: faltó "' + t + '"');
+// Gravedad · Flotar: apagar, empujar, encender
+await open('gravedad', 2);
+await page.locator('#controls').getByRole('button', { name: /Gravedad/ }).tap(); await world(180, 480); await world(340, 480); await page.waitForTimeout(3500); await closeCards();
+await page.locator('#controls').getByRole('button', { name: /Gravedad/ }).tap(); await page.waitForTimeout(1500); await closeCards();
+for (const t of ['Sin gravedad, nada cae', 'Sigue y sigue derecho', 'La gravedad nunca descansa']) expect(cards.includes(t), 'gravedad/flotar: faltó "' + t + '"');
+// Gravedad · Órbita: suave y medio caen; fuerte orbita; fortísimo escapa
+await open('gravedad', 3); await page.getByRole('button', { name: /Da la vuelta/ }).tap();
+for (const [f, ms] of [[/Suave/, 2500], [/Medio/, 3500], [/Fuerte/, 6500], [/Fortísimo/, 6000]]) { await page.locator('#controls').getByRole('button', { name: f }).tap(); await page.locator('#controls').getByRole('button', { name: /Lanzar/ }).tap(); await page.waitForTimeout(ms); await closeCards(); }
+for (const t of ['Más fuerza, más lejos', '¡Está en órbita!', 'Demasiado rápido']) expect(cards.includes(t), 'gravedad/órbita: faltó "' + t + '"');
+
 await browser.close(); srv.close();
 if (audioHits < 20) fails.push('se esperaba narración grabada; audios cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }

@@ -5,12 +5,14 @@
 ## Hecho
 - Portal + núcleo compartido (`site/shared/core.js`): rutas, audio, voz, escena táctil, predicciones, descubrimientos, misiones.
 - Juegos en vivo: `arena` (Juego 001, 4 etapas), `rampas`, `agua`, `puentes` (3 niveles cada uno). Historial y backlog: `docs/games-history.md`.
+- `gravedad` (4 etapas) en vivo y narrado; 189 frases grabadas en total. Hoja de ruta de 62 temas: `docs/roadmap.md`.
+- OJO: el artefacto va por 204 de 256 archivos; empaquetar audio antes del siguiente juego con voz.
 - Zona para adultos (fichas por juego + borrar progreso), insignia ¡Nuevo!, niveles propios por juego.
 - Pruebas: `tests/smoke.mjs` (116 comprobaciones, incluye peticiones externas y zona de adultos) y `tests/play.mjs` (recorridos completos) en verde en Chromium con emulación táctil 1024×768 y 768×1024.
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 3 `1796762554-4ab1` (anteriores recuperables: `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 4 `1796763476-90d8` (anteriores recuperables: `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - Comprobado en el visor de artefactos (emulador de la sesión, Chromium): el portal lista los 4 juegos y `arena` abre sin errores.
 - Narración grabada: 138 frases en `site/audio/` (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
 

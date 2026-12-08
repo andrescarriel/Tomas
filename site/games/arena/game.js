@@ -8,7 +8,7 @@ WE.register('arena', {
     const disc = (id, ...rest) => { if (!done[id]) { done[id] = true; api.discover(id, ...rest); } };
     const rnd = (a, b) => a + Math.random() * (b - a);
     const hash = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
-    const toggle = (icon, label, fn) => { const b = api.button(icon, label, () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); api.sfx('tap'); fn(on); }); b.setAttribute('aria-pressed', 'false'); return b; };
+    const toggle = api.toggle;
     function sky(ctx, top) { const g = ctx.createLinearGradient(0, 0, 0, 460); g.addColorStop(0, top || '#8fd3ff'); g.addColorStop(1, '#e6f7ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 600); }
     function clock(ctx, t) { // aviso permanente: el tiempo está acelerado
       ctx.fillStyle = 'rgba(255,255,255,.9)'; A.rr(ctx, 700, 14, 286, 44, 16); ctx.fill();

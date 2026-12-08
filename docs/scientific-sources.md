@@ -14,6 +14,14 @@ Clasificación: **simulación ilustrativa acelerada** (no experimento preciso).
   - https://www.usgs.gov/geology-and-ecology-of-national-parks/geology-joshua-tree-national-park
 - **Sin fuente consultada:** que los fragmentos se redondean al rodar (abrasión; conocimiento geológico estándar) y que el cuarzo persiste por su dureza.
 
+## gravedad
+Clasificación: caída y salto = modelo simplificado; "apagar la gravedad" = **elemento ficticio** (el juego lo dice); órbita = simulación ilustrativa sin escala.
+- **Cierto (con fuente):** en Apolo 15, David Scott soltó un martillo y una pluma en la Luna y cayeron al mismo ritmo, por no haber aire [NASA]. Gravedad lunar ≈ 1/6 de la terrestre (1,63 m/s²) [NASA].
+- **Cierto (física estándar, sin fuente consultada):** Marte ≈ 0,38 g; Júpiter ≈ 2,5 g en la cima de las nubes y sin superficie sólida; con el mismo impulso la altura del salto es inversamente proporcional a g; un satélite cae continuamente alrededor del planeta (cañón de Newton); por encima de la velocidad de escape no regresa.
+- **Simplificado:** freno del aire de la pluma con un número inventado; "la Luna es más pequeña y atrae menos" (en rigor depende de masa y radio); planeta, montaña y velocidades orbitales fuera de escala.
+- **Evitado:** "lo pesado cae más rápido"; "la pluma cae lento por liviana"; "en el espacio no hay gravedad" (la ficha de adultos aclara que en una estación espacial sí hay y se flota por caída libre; pendiente llevarlo al juego en un nivel avanzado).
+- **Fuente:** https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/ (2026-12-08, por resumen de búsqueda).
+
 ## rampas
 - **Cierto:** al bajar, la altura se convierte en velocidad (v² ∝ h). Con fricción constante en el plano, la distancia de frenado es d = h/μ: proporcional a la altura e inversa a la fricción. Arena > pasto > pista en resistencia a la rodadura.
 - **Simplificado:** d = h × K con K = 3 / 2 / 1 (valores elegidos para caer en banderas enteras, no medidos). Sin fricción en la rampa ni aire.

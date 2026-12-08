@@ -13,7 +13,7 @@ export const hash = s => { let h = 0x811c9dc5; for (const c of new TextEncoder()
 // Literales que NO se narran (etiquetas de botones o del dibujo, trozos que se cubren con EXTRA)
 const SKIP = new Set(['la bandera', 'entre la', 'y la', 'Solo tienes', 'pilares. Toca uno para quitarlo y ponerlo en otro lugar.', 'Río fuerte', 'Soltar más', 'Tiempo acelerado', 'agua lenta', 'Arena de',
   'De dónde viene la arena', 'Se rompe', 'Se desgasta', 'Tabla de pruebas', '¡Soltar!', '¡Cruzar!', '¡Probar!', 'Otra vez', 'Se rompe', 'Sigue igual', 'La piedra grande', 'El granito de arena', 'Sí, igual', 'No, diferente',
-  'Sube al cielo', 'Se queda ahí', 'Más agua', 'La misma']);
+  'Sube al cielo', 'Se queda ahí', 'Más agua', 'La misma', '¡Saltar!', '¡Lanzar!', 'Gravedad encendida', 'Gravedad apagada (imaginario)', 'Dibujo sin escala', 'Imaginario: Júpiter no tiene suelo']);
 const EXTRA = [...Array(10)].map((_, i) => 'la bandera ' + (i + 1)).concat([...Array(9)].map((_, i) => `entre la ${i + 1} y la ${i + 2}`),
   [2, 3].map(n => `Solo tienes ${n} pilares. Toca uno para quitarlo y ponerlo en otro lugar.`));
 

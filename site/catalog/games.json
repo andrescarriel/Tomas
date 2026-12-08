@@ -1,5 +1,43 @@
 [
   {
+    "id": "gravedad",
+    "title": "El mundo de la gravedad",
+    "category": "ciencia",
+    "question": "¿Por qué caen las cosas?",
+    "concept": "La gravedad atrae todo hacia la Tierra; pesado y liviano caen igual si el aire no estorba; cambia en otros mundos; una órbita es caer alrededor de un planeta",
+    "ages": "5-8",
+    "discoveries": 12,
+    "status": "live",
+    "isNew": true,
+    "levels": [
+      [
+        "🍎",
+        "Caer"
+      ],
+      [
+        "🦘",
+        "Saltar"
+      ],
+      [
+        "🎈",
+        "Flotar"
+      ],
+      [
+        "🛰️",
+        "Órbita"
+      ]
+    ],
+    "mission": {
+      "title": "La moneda y el papel",
+      "text": "Suelta a la vez una moneda y una hoja de papel. Ahora arruga la hoja en una bolita y prueba otra vez. ¿Qué cambió?"
+    },
+    "parents": {
+      "real": "Todos los objetos caen con la misma aceleración si el aire no interviene: en la misión Apolo 15 un astronauta soltó un martillo y una pluma en la Luna y llegaron juntos al suelo. La gravedad en la superficie de la Luna es cerca de una sexta parte de la terrestre, en Marte algo más de un tercio y en Júpiter unas dos veces y media. Un satélite en órbita está cayendo continuamente alrededor del planeta.",
+      "model": "Caída con una resistencia del aire inventada para la pluma. La altura del salto se calcula con el mismo impulso en cada mundo. Júpiter no tiene suelo firme: el juego lo dice. Apagar la gravedad es un elemento ficticio (y en una estación espacial real sí hay gravedad: se flota porque todo cae junto). El planeta, la montaña y las velocidades de la órbita no están a escala.",
+      "sources": "NASA Science, The Apollo 15 Hammer-Feather Drop (consultada el 8 de diciembre de 2026 por resumen de búsqueda). Gravedades de Marte y Júpiter y el experimento mental del cañón de Newton: física estándar, sin fuente consultada."
+    }
+  },
+  {
     "id": "arena",
     "title": "El laboratorio de la arena",
     "category": "mundo",
@@ -8,7 +46,6 @@
     "ages": "5-8",
     "discoveries": 10,
     "status": "live",
-    "isNew": true,
     "missionAuto": false,
     "levels": [
       [

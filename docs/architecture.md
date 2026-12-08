@@ -16,7 +16,7 @@ Cambiar de nivel o tocar ↺ desmonta y vuelve a montar. `api.alive()` es falso 
 | Instrucción + voz | `api.say(texto, silencioso?)` | Burbuja siempre visible; usa el audio grabado si todo el texto está en `site/audio/manifest.json`, si no la voz `es-*` del sistema; tocar la burbuja repite. **Tras cambiar o añadir textos: `node scripts/gen-voice.mjs`** |
 | Predicción | `api.ask(texto, [{icon,label,value}])` → Promise | Botones grandes; oculta los controles mientras pregunta |
 | Descubrimiento | `api.discover(id, icono, título, texto, luego?)` / `api.has(id)` | Una vez por dispositivo; tras 2 lanza la misión del catálogo |
-| Controles | `api.button(icono, texto, fn, 'go'?)`, `api.choice(etiqueta, opciones, idx, fn)` | Añadir a `api.controls` |
+| Controles | `api.toggle(icono, texto, fn(on))`, `api.button(icono, texto, fn, 'go'?)`, `api.choice(etiqueta, opciones, idx, fn)` | Añadir a `api.controls` |
 | Sonido | `api.sfx('tap'|'pop'|'good'|'star'|'oops'|'go'|'splash'|'drop'|'honk')` | Web Audio sintetizado, se desbloquea al primer toque, respeta silencio |
 | Arte | `api.art.truck/cloud/hills/text/rr` | Camión lateral con ruedas que giran y ángulo |
 | Temporizador seguro | `api.after(ms, fn)` | No dispara si el juego ya se desmontó |
