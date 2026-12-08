@@ -10,8 +10,9 @@
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 2 `1796761514-188d` (anterior recuperable: `1796760907-8cae`) (consultar la versión viva antes de republicar).
-- No se verificó la carga dentro del visor de artefactos (rutas relativas, `fetch` del catálogo): confirmar al abrir el enlace.
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión 3 `1796762554-4ab1` (anteriores recuperables: `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Comprobado en el visor de artefactos (emulador de la sesión, Chromium): el portal lista los 4 juegos y `arena` abre sin errores.
+- Narración grabada: 138 frases en `site/audio/` (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
 
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
@@ -26,5 +27,5 @@
 ## Bloqueos y límites del entorno
 - Sin WebKit: el entorno solo trae Chromium y no se debe instalar otro navegador. Pruebas = Chromium con emulación táctil.
 - Red limitada: NOAA/NPS/USGS no se pueden abrir; la ciencia de `arena` se verificó con resúmenes de búsqueda.
-- Voz: no hay credencial de servicio de voz en este entorno; la narración usa la voz del sistema.
+- Voz: la clave de ElevenLabs está como secreto de red del entorno Default (el proxy la inyecta; nunca va en el repo). Nadie ha escuchado aún los 138 audios completos: el asistente no puede oír.
 - Hosting público propio (GitHub Pages/Cloudflare) requiere autorización del dueño; hoy se publica como artefacto privado.

@@ -15,6 +15,7 @@ description: Crea rápidamente un juego nuevo de Mundo Explorador reutilizando e
    - Temporizadores con `api.after` (no `setTimeout`).
 4. Dibuja `thumb.svg` (320×200, original, trazo `#16264a`).
 5. Completa catálogo: `concept`, `discoveries` (= nº de ids distintos en `api.discover`), `mission`, `status: "live"`.
-6. Añade un recorrido a `tests/play.mjs`. Ejecuta `node scripts/check.mjs && node tests/smoke.mjs && node tests/play.mjs`.
+6. Narración: `node scripts/gen-voice.mjs --list` (revisa que solo salgan frases habladas; ajusta `SKIP`/`EXTRA` en el script) y luego `node scripts/gen-voice.mjs`. Usa créditos de ElevenLabs solo para frases nuevas.
+7. Añade un recorrido a `tests/play.mjs`. Ejecuta `node scripts/check.mjs && node tests/smoke.mjs && node tests/play.mjs`.
 
 No toques `core.js` salvo que falte una capacidad; si la añades, documéntala en la tabla de `docs/architecture.md`.

@@ -15,5 +15,8 @@ for (const g of cat) {
   if (g.status === 'live' && JSON.stringify(g).includes('PENDIENTE')) errs.push(`${g.id}: quedan campos PENDIENTE`);
   if (/https?:\/\//.test(src)) errs.push(`${g.id}: el juego no debe cargar nada externo`);
 }
+// narración: cada entrada del manifiesto tiene su archivo
+const man = JSON.parse(await readFile(new URL('audio/manifest.json', root), 'utf8').catch(() => '{}'));
+for (const h of Object.values(man)) await access(new URL(`audio/${h}.mp3`, root)).catch(() => errs.push(`audio: falta ${h}.mp3`));
 if (errs.length) { console.error('FALLÓ\n- ' + errs.join('\n- ')); process.exit(1); }
-console.log(`OK: ${cat.length} juegos en el catálogo, archivos y descubrimientos coherentes.`);
+console.log(`OK: ${cat.length} juegos en el catálogo, archivos y descubrimientos coherentes; ${Object.keys(man).length} frases narradas.`);

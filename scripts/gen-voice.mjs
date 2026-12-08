@@ -1,0 +1,54 @@
+// Genera la narración grabada (una sola vez por frase) y el manifiesto que usa core.js.
+//   node scripts/gen-voice.mjs --list   → solo muestra las frases detectadas
+//   node scripts/gen-voice.mjs          → genera las que falten en site/audio/ (requiere acceso a api.elevenlabs.io; el proxy pone la clave)
+// Las frases salen de los textos literales de los juegos y del catálogo. Si cambias un texto, vuelve a ejecutar.
+import { readFile, writeFile, mkdir, readdir, rm, access } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+const root = new URL('../', import.meta.url), out = new URL('site/audio/', root), rawDir = new URL('voice/raw/', root); // raw = voz original sin procesar (permite cambiar el tono sin gastar créditos)
+const VOICE = '22VndfJPBU7AZORAZZTT', MODEL = 'eleven_multilingual_v2', PITCH = 1.12; // Valeria, ~2 semitonos más aguda
+const SETTINGS = { stability: 0.4, similarity_boost: 0.8, style: 0.5, use_speaker_boost: true };
+const norm = s => s.replace(/\s+/g, ' ').trim();
+export const hash = s => { let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+
+// Literales que NO se narran (etiquetas de botones o del dibujo, trozos que se cubren con EXTRA)
+const SKIP = new Set(['la bandera', 'entre la', 'y la', 'Solo tienes', 'pilares. Toca uno para quitarlo y ponerlo en otro lugar.', 'Río fuerte', 'Soltar más', 'Tiempo acelerado', 'agua lenta', 'Arena de',
+  'De dónde viene la arena', 'Se rompe', 'Se desgasta', 'Tabla de pruebas', '¡Soltar!', '¡Cruzar!', '¡Probar!', 'Otra vez', 'Se rompe', 'Sigue igual', 'La piedra grande', 'El granito de arena', 'Sí, igual', 'No, diferente',
+  'Sube al cielo', 'Se queda ahí', 'Más agua', 'La misma']);
+const EXTRA = [...Array(10)].map((_, i) => 'la bandera ' + (i + 1)).concat([...Array(9)].map((_, i) => `entre la ${i + 1} y la ${i + 2}`),
+  [2, 3].map(n => `Solo tienes ${n} pilares. Toca uno para quitarlo y ponerlo en otro lugar.`));
+
+const cat = JSON.parse(await readFile(new URL('site/catalog/games.json', root), 'utf8'));
+const phrases = new Set(EXTRA);
+for (const g of cat) {
+  phrases.add(norm(g.mission.title)); phrases.add(norm(g.mission.text));
+  const src = await readFile(new URL(`site/games/${g.id}/game.js`, root), 'utf8');
+  for (const m of src.matchAll(/(label: |ctx, (?:'\d?', )?)?'([^'\n]*)'/g)) {
+    const t = norm(m[2]);
+    if (m[1] || SKIP.has(t) || !/[a-záéíóúñ]/.test(t) || !(t.includes(' ') || /^[¡¿]/.test(t)) || /^Descubrimiento \d|^[a-z-]+$|^rgba?\(|^\d|^\+|px /.test(t)) continue;
+    phrases.add(t);
+  }
+}
+const list = [...phrases].filter(Boolean).sort();
+if (process.argv.includes('--list')) { console.log(list.join('\n')); console.log(`\n${list.length} frases, ${list.join('').length} caracteres`); process.exit(0); }
+
+await mkdir(out, { recursive: true }); await mkdir(rawDir, { recursive: true });
+const manifest = {}, redo = process.argv.includes('--reprocess'); // --reprocess: vuelve a aplicar tono/volumen desde voice/raw sin llamar a la API
+const exists = u => access(u).then(() => true, () => false);
+let made = 0;
+for (const text of list) {
+  const h = hash(text), file = new URL(h + '.mp3', out); manifest[text] = h;
+  const raw = new URL(h + '.mp3', rawDir).pathname;
+  if (await exists(file) && !redo) continue;
+  const say = text.replace(/^[\s.,;:]+/, '');
+  const code = await exists(new URL(h + '.mp3', rawDir)) ? '200' : execFileSync('curl', ['-sS', '-m', '90', '-o', raw, '-w', '%{http_code}', '-X', 'POST', `https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`,
+    '-H', 'Content-Type: application/json', '-d', JSON.stringify({ text: say, model_id: MODEL, voice_settings: SETTINGS })]).toString();
+  if (code !== '200') { console.error(`FALLÓ (${code}): ${text}`); delete manifest[text]; await rm(raw, { force: true }); continue; }
+  const trim = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse';
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${trim},asetrate=${Math.round(44100 * PITCH)},aresample=44100,atempo=${(1 / PITCH * 1.04).toFixed(4)},loudnorm=I=-16:TP=-1.5`, '-ac', '1', '-b:a', '64k', file.pathname]);
+  made++; process.stdout.write('.');
+}
+// borra audios de frases que ya no existen
+const keep = new Set(Object.values(manifest).map(h => h + '.mp3'));
+for (const d of [out, rawDir]) for (const f of await readdir(d)) if (f.endsWith('.mp3') && !keep.has(f)) await rm(new URL(f, d));
+await writeFile(new URL('manifest.json', out), JSON.stringify(manifest, null, 1) + '\n');
+console.log(`\n${made} nuevas, ${Object.keys(manifest).length} frases en el manifiesto.`);

@@ -59,19 +59,49 @@
   };
   WE.sfx = name => { if (SFX[name]) SFX[name](); };
 
-  /* ---------- narración (opcional: solo si hay voz en español) ---------- */
-  function speak(text) {
+  /* ---------- narración: voz grabada (site/audio, generada con scripts/gen-voice.mjs) y, si falta, voz del sistema en español ---------- */
+  let voice = null, vkeys = [], vseq = 0, vsrc = null; const vbuf = {};
+  const norm = t => t.replace(/\s+/g, ' ').trim();
+  fetch('audio/manifest.json').then(r => r.json()).then(m => { voice = m; vkeys = Object.keys(m).sort((x, y) => y.length - x.length); }).catch(() => {});
+  function segment(text) { // divide un texto en frases grabadas (la más larga primero); null si alguna parte no está grabada
+    let rest = norm(text); const out = [];
+    while (rest) { const k = vkeys.find(k => rest.startsWith(k)); if (!k) return null; out.push(voice[k]); rest = rest.slice(k.length).trim(); }
+    return out;
+  }
+  function loadBuf(h) {
+    return vbuf[h] || (vbuf[h] = fetch('audio/' + h + '.mp3').then(r => { if (!r.ok) throw new Error('audio'); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).catch(e => { delete vbuf[h]; throw e; }));
+  }
+  function stopSpeech() {
+    vseq++; if (vsrc) { vsrc.onended = null; try { vsrc.stop(); } catch (e) {} vsrc = null; }
+    if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function systemVoice(text) {
     const S = window.speechSynthesis;
-    if (muted || !S || !window.SpeechSynthesisUtterance) return;
+    if (!S || !window.SpeechSynthesisUtterance) return;
     try {
       const vs = S.getVoices().filter(v => /^es/i.test(v.lang));
       if (!vs.length) return; // sin voz española: el texto y los pictogramas bastan
       const v = vs.find(v => /es[-_](MX|US|419)/i.test(v.lang)) || vs[0];
       const u = new SpeechSynthesisUtterance(text.replace(/[¡!]/g, ''));
-      u.voice = v; u.lang = v.lang; u.rate = 0.95;
-      S.cancel(); S.speak(u);
+      u.voice = v; u.lang = v.lang; u.rate = 0.95; S.speak(u);
     } catch (e) { /* narración no disponible */ }
   }
+  function speak(parts) { // parts: texto o lista de textos que se dicen seguidos
+    stopSpeech();
+    if (muted) return;
+    parts = [].concat(parts); const text = parts.join('. ');
+    let hs = voice && ac ? [] : null;
+    if (hs) for (const p of parts) { const seg = segment(p); if (!seg) { hs = null; break; } hs.push(...seg); }
+    if (!hs) return systemVoice(text);
+    const my = vseq;
+    Promise.all(hs.map(loadBuf)).then(bufs => {
+      let i = 0;
+      const next = () => { if (my !== vseq || muted || i >= bufs.length) return; const src = ac.createBufferSource(); src.buffer = bufs[i++]; src.connect(ac.destination); src.onended = next; vsrc = src; src.start(); };
+      next();
+    }).catch(() => { if (my === vseq) systemVoice(text); });
+  }
+  WE.voiceReady = () => !!voice; // para pruebas
   if (window.speechSynthesis) { try { speechSynthesis.getVoices(); } catch (e) {} }
 
   /* ---------- dibujo reutilizable ---------- */
@@ -179,7 +209,7 @@
     $('card-i').textContent = c.icon; $('card-k').textContent = c.kicker; $('card-h').textContent = c.title; $('card-p').textContent = c.text;
     $('card').hidden = false; $('card').dataset.then = '';
     $('card-b').onclick = () => { WE.sfx('tap'); const f = c.then; nextCard(); if (f) f(); };
-    WE.sfx(c.sfx || 'star'); speak(c.title + '. ' + c.text);
+    WE.sfx(c.sfx || 'star'); speak([c.title, c.text]);
     $('card-b').focus({ preventScroll: true });
   }
   function missionCard() { showCard({ icon: '🎒', kicker: 'Misión en casa, con un adulto', title: cur.mission.title, text: cur.mission.text, sfx: 'good' }); }
@@ -231,7 +261,7 @@
     token++;
     if (inst && inst.destroy) { try { inst.destroy(); } catch (e) { console.error(e); } }
     inst = null; $('stage').textContent = ''; $('controls').textContent = ''; $('controls').hidden = false; $('ask').hidden = true; $('ask').textContent = '';
-    if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+    stopSpeech();
   }
   function mount() {
     unmount();
@@ -256,7 +286,7 @@
   $('b-home').onclick = () => { WE.sfx('tap'); if (location.hash) location.hash = ''; showHome(); };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
   $('b-mission').onclick = () => missionCard();
-  $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted && window.speechSynthesis) speechSynthesis.cancel(); else { unlock(); WE.sfx('tap'); } };
+  $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) stopSpeech(); else { unlock(); WE.sfx('tap'); } };
   $('bubble').onclick = () => { unlock(); speak(lastSay); };
   setMuteIcon();
   window.addEventListener('hashchange', route);

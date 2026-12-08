@@ -7,6 +7,7 @@ const srv = await serve(8124), base = 'http://127.0.0.1:8124/';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); const fails = [];
+let audioHits = 0; page.on('response', r => { if (/\/audio\/[0-9a-f]{8}\.mp3$/.test(r.url())) { if (r.ok()) audioHits++; else fails.push('audio no cargó: ' + r.url()); } });
 page.on('pageerror', e => fails.push('error JS: ' + e.message));
 const bubble = () => page.locator('#bubble-t').textContent();
 const cards = [];
@@ -85,5 +86,6 @@ await page.getByRole('button', { name: /Terminar/ }).tap(); await page.waitForTi
 for (const t of ['Los pedazos viajan', 'Cada arena es distinta', 'Para conversar en familia']) expect(cards.includes(t), 'arena/final: faltó "' + t + '"');
 
 await browser.close(); srv.close();
+if (audioHits < 20) fails.push('se esperaba narración grabada; audios cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
-console.log('OK: recorridos completos. Descubrimientos vistos: ' + cards.join(' · '));
+console.log('OK: recorridos completos, ' + audioHits + ' audios de narración cargados. Descubrimientos: ' + cards.length);

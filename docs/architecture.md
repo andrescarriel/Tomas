@@ -13,7 +13,7 @@ Cambiar de nivel o tocar ↺ desmonta y vuelve a montar. `api.alive()` es falso 
 | Componente | API | Notas |
 |---|---|---|
 | Escena canvas | `api.scene({ w,h, draw(ctx,t,dt), down,move,up, label })` | Mundo lógico 1000×600 escalado, DPR ≤ 2, Pointer Events, `touch-action:none` solo en el canvas |
-| Instrucción + voz | `api.say(texto, silencioso?)` | Burbuja siempre visible; habla solo si hay voz `es-*`; tocar la burbuja repite |
+| Instrucción + voz | `api.say(texto, silencioso?)` | Burbuja siempre visible; usa el audio grabado si todo el texto está en `site/audio/manifest.json`, si no la voz `es-*` del sistema; tocar la burbuja repite. **Tras cambiar o añadir textos: `node scripts/gen-voice.mjs`** |
 | Predicción | `api.ask(texto, [{icon,label,value}])` → Promise | Botones grandes; oculta los controles mientras pregunta |
 | Descubrimiento | `api.discover(id, icono, título, texto, luego?)` / `api.has(id)` | Una vez por dispositivo; tras 2 lanza la misión del catálogo |
 | Controles | `api.button(icono, texto, fn, 'go'?)`, `api.choice(etiqueta, opciones, idx, fn)` | Añadir a `api.controls` |
