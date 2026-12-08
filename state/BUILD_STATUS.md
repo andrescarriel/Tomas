@@ -25,6 +25,8 @@
 
 - `saltarin` (categoría nueva «Solo jugar»): carrera con saltos y volteretas, sin vidas ni reloj; pedido del adulto de algo más divertido y menos educativo. Meta cada ~30 s como pausa natural.
 
+- `nave` (Solo jugar): nave que sube al mantener el dedo; anillos, estrellas, rocas que se rompen; 3 mundos. Publicado como v9 `1796768810`→ver historial. Pendiente pedido: juego de plataformas original.
+
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
 - Que un niño de 5 años entienda cada juego en < 30 s sin ayuda.

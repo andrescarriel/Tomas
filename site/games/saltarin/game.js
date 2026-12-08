@@ -96,7 +96,7 @@ WE.register('saltarin', {
           ctx.fillStyle = '#2fbf71'; ctx.beginPath(); ctx.ellipse(790, 100, 20, 13, .4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(815, 128, 12, 8, -.3, 0, 7); ctx.fill();
         } else {
           ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(840, 90, 44, 0, 7); ctx.fill();
-          for (let i = 0; i < 4; i++) A.cloud(ctx, ((i * 330 - st.cam * .15) % 1320 + 1320) % 1320 - 160, 70 + (i % 2) * 60, .8 + (i % 3) * .2);
+          for (let i = 0; i < 4; i++) A.cloud(ctx, ((i * 330 - st.cam * .15) % 1320 + 1320) % 1320 - 160, 70 + (i % 2) * 60, .8 + (i % 3) * .2, '#fff');
           ctx.save(); ctx.translate(-(st.cam * .3 % 1000), 0); A.hills(ctx, 2000, 440, L ? '#f0cf96' : '#b9e4a0'); ctx.restore();
         }
         const c = st.cam;

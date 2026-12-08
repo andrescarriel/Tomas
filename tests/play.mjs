@@ -150,6 +150,13 @@ await page.waitForTimeout(2500); expect(/meta/.test(await bubble()), 'saltarin: 
 expect(cards.includes('¡A la meta!') && cards.includes('¡Voltereta!'), 'saltarin: faltaron descubrimientos de meta y voltereta');
 await page.locator('#controls').getByRole('button', { name: /Otra/ }).tap();
 
+// Nave: subir y bajar con toques largos hasta llegar al planeta; no se puede perder
+await open('nave', 1);
+{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  for (let i = 0; i < 40; i++) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(350); await page.mouse.up(); await page.waitForTimeout(550); } }
+await page.waitForTimeout(1500); expect(/planeta/.test(await bubble()), 'nave: debía llegar al planeta → ' + await bubble()); await closeCards();
+expect(cards.includes('¡Aterrizaje!'), 'nave: faltó el descubrimiento de aterrizaje');
+
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }

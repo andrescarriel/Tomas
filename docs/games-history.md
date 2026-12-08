@@ -38,3 +38,6 @@ Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué ll
 ## 2026-12-08 · saltarin
 - Pedido: "algo más divertido y quizás no tan educativo, así lo mantiene jugando". Se creó El camión saltarín en la categoría nueva `jugar`.
 - Decisión: mantener las reglas de la plataforma (sin vidas, reloj, rachas ni recompensas aleatorias); la diversión viene del movimiento, no de mecánicas de enganche.
+
+## 2026-12-08 · nave
+- Pedido: "otro tipo Mario bros o uno de nave que vuele y vaya avanzando si picas y no se cae". Se creó La nave saltaestrellas (original, categoría `jugar`). Queda pendiente el de plataformas.

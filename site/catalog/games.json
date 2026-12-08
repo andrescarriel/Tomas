@@ -1,5 +1,39 @@
 [
  {
+  "id": "nave",
+  "title": "La nave saltaestrellas",
+  "category": "jugar",
+  "question": "¿Puedes pasar por todos los anillos?",
+  "concept": "Juego de pura diversión: pulso, ritmo y anticipación al subir y bajar. Sin vidas, sin reloj y sin forma de perder",
+  "ages": "4-8",
+  "discoveries": 3,
+  "status": "live",
+  "mission": {
+   "title": "Avión de papel",
+   "text": "Hagan un avión de papel y cuelguen un aro o armen uno con los brazos. ¿Cuántas veces pasa el avión por el aro?"
+  },
+  "isNew": true,
+  "levels": [
+   [
+    "☁️",
+    "Cielo"
+   ],
+   [
+    "🌌",
+    "Espacio"
+   ],
+   [
+    "💎",
+    "Cueva"
+   ]
+  ],
+  "parents": {
+   "real": "Este juego es sobre todo para divertirse. Practica el control fino del dedo (toques cortos y largos), el ritmo y anticipar lo que viene.",
+   "model": "No se puede perder: las rocas se rompen y la nave solo rebota en el suelo, el techo y las paredes de la cueva. Cada viaje dura unos 30 segundos y termina en un planeta, para que haya pausas naturales. No pretende enseñar física: en el espacio real una nave no cae hacia abajo.",
+   "sources": "Sin contenido científico que verificar."
+  }
+ },
+ {
   "id": "saltarin",
   "title": "El camión saltarín",
   "category": "jugar",
