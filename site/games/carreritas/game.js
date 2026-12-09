@@ -22,7 +22,7 @@ WE.register('carreritas', {
       if (p.k === 'trompo') return trompo();
       st.seen.add(p.k);
       if (p.k === 'lavadero') { st.mud = 0; st.shine = 4; api.sfx('splash'); puff(p.x, p.y, '#d9f2ff', 30, 360); api.say('¡Lavadero! El auto quedó brillante.'); }
-      else if (p.k === 'pintura') { st.col = (st.col + 1) % COLS.length; api.sfx('pop'); puff(p.x, p.y, COLS[st.col], 24, 320); api.say('¡Taller de pintura! Color nuevo.'); }
+      else if (p.k === 'pintura') { st.own = false; st.col = (st.col + 1) % COLS.length; api.sfx('pop'); puff(p.x, p.y, COLS[st.col], 24, 320); api.say('¡Taller de pintura! Color nuevo.'); }
       else if (p.k === 'garaje') { st.turbo = 4; api.sfx('honk'); api.say('¡Garaje turbo! A toda velocidad.'); }
       else if (p.k === 'lodo') { st.mud = 1; st.shine = 0; api.sfx('splash'); puff(p.x, p.y, '#7a5230', 26, 380); api.say('¡Lodo! Quedó todo sucio. ¿Dónde se puede lavar?'); }
       else if (p.k === 'tunel' && st.cool <= 0) { st.hide = .7; st.cool = 2; st.out = p.to; api.sfx('drop'); api.say('¡Al túnel! ¿Por dónde saldrá?'); }
@@ -62,13 +62,16 @@ WE.register('carreritas', {
       st.fx = st.fx.filter(p => p.life > 0);
     }
 
-    function car(ctx, x, y, ang, col, mud, shine, t) {
+    const MINE = WE.garage.get(WE.garage.sel()); st.own = true;   // el carro del garaje, con su pintura y calcomanías, hasta que elija otro color aquí
+    function car(ctx, x, y, ang, col, mud, shine, t, skin) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+      if (skin) A.car(ctx, 0, 0, skin, .8, 0); else {
       ctx.fillStyle = INK; for (const [wx, wy] of [[-22, -24], [20, -24], [-22, 24], [20, 24]]) { A.rr(ctx, wx - 9, wy - 5, 18, 10, 4); ctx.fill(); }
       ctx.fillStyle = col; A.rr(ctx, -36, -22, 72, 44, 14); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#d8f3ff'; A.rr(ctx, 0, -15, 18, 30, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; A.rr(ctx, -24, -6, 16, 12, 3); ctx.fill();
       ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(33, -13, 4, 0, 7); ctx.arc(33, 13, 4, 0, 7); ctx.fill();
+      }
       if (mud) { ctx.fillStyle = '#7a5230'; for (const [mx, my, r] of [[-20, -10, 8], [10, 12, 7], [-6, 14, 5], [24, -12, 5], [-28, 8, 6]]) { ctx.beginPath(); ctx.arc(mx, my, r, 0, 7); ctx.fill(); } }
       if (shine > 0) { ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const s = 4 + 4 * Math.abs(Math.sin(t * 6 + i * 2)); ctx.beginPath(); ctx.arc(-20 + i * 22, -14 + (i % 2) * 24, s, 0, 7); ctx.fill(); } }
       ctx.restore();
@@ -88,7 +91,7 @@ WE.register('carreritas', {
     }
 
     const reset = () => { st.tx = null; };
-    const color = api.choice('Color', COLS.slice(0, 4).map(() => ({ icon: '■', label: '' })), 0, i => { st.col = i; });
+    const color = api.choice('Color', COLS.slice(0, 4).map(() => ({ icon: '■', label: '' })), 0, i => { st.own = false; st.col = i; });
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
     api.controls.append(color.el, api.button('🌀', 'Trompo', trompo, 'go'), api.button('📯', 'Bocina', () => api.sfx('honk')));
 
@@ -116,7 +119,7 @@ WE.register('carreritas', {
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1;
         for (const r of rivals) { const [rx, ry] = rpos(r); car(ctx, rx, ry, r.a + Math.PI / 2 + r.spin * Math.PI * 2, r.col, 0, 0, t); }
-        if (st.hide <= 0) car(ctx, st.x, st.y, st.ang + st.spin * Math.PI * 2, COLS[st.col], st.mud, st.shine, t);
+        if (st.hide <= 0) car(ctx, st.x, st.y, st.ang + st.spin * Math.PI * 2, COLS[st.col], st.mud, st.shine, t, st.own ? MINE : Object.assign({}, MINE, { col: COLS[st.col] }));
         if (L === 2) { // noche: todo oscuro salvo las luces del auto
           ctx.save(); ctx.fillStyle = 'rgba(8,10,40,.78)'; ctx.beginPath(); ctx.rect(0, 0, 1000, 600);
           if (st.hide <= 0) { const a = st.ang + st.spin * Math.PI * 2; ctx.moveTo(st.x, st.y); ctx.arc(st.x, st.y, 330, a + .55, a - .55, true); ctx.closePath(); ctx.moveTo(st.x + 70, st.y); ctx.arc(st.x, st.y, 70, 0, 7, true); }

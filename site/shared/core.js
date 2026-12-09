@@ -132,6 +132,29 @@
   }
   WE.art = {
     rr,
+    /* carro visto desde arriba, mirando a la derecha. c = { col, w (0 lisas · 1 tacos · 2 clavos), m (peso), shape, st (calcomanías) } */
+    car(ctx, x, y, c, k, rot, dark) { const lw = k > 2 ? 2.4 : 4;
+      ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(rot || 0); ctx.lineJoin = 'round'; ctx.strokeStyle = '#16264a'; ctx.lineWidth = lw;
+      const long = c.m >= 2 ? 16 : 0, big = c.shape === 5 || c.w === 1 ? 4 : 0, wh = c.w === 0 ? 9 : 13 + big, ww = 24 + big;
+      for (const [wx, wy] of [[-26 - long, -27], [-26 - long, 27], [24, -27], [24, 27]]) {
+        ctx.fillStyle = dark ? '#8d99ae' : '#22283a'; rr(ctx, wx - ww / 2, wy - wh / 2, ww, wh, 4); ctx.fill(); ctx.stroke();
+        if (!dark && c.w === 1) { ctx.strokeStyle = '#c9d1e0'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(wx + i * 7, wy - wh / 2 + 2); ctx.lineTo(wx + i * 7, wy + wh / 2 - 2); } ctx.stroke(); ctx.strokeStyle = '#16264a'; ctx.lineWidth = lw; }
+        if (!dark && c.w === 2) { ctx.fillStyle = '#fff'; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(wx + i * 7, wy + (wy < 0 ? -wh / 2 : wh / 2), 3, 0, 7); ctx.fill(); } }
+      }
+      ctx.fillStyle = dark ? '#aab4c5' : c.col; rr(ctx, -44 - long, -22, 88 + long, 44, [0, 4, 6, 8].includes(c.shape) ? 18 : 9); ctx.fill(); ctx.stroke();
+      if (!dark) {
+        ctx.fillStyle = '#d9f2ff'; rr(ctx, 4, -16, 18, 32, 5); ctx.fill(); ctx.stroke();
+        if ([0, 4, 6].includes(c.shape)) { ctx.fillStyle = '#16264a'; rr(ctx, -50, -24, 9, 48, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-36, -4, 34, 8); }
+        if (c.shape === 1 || c.shape === 7) { ctx.strokeRect(-34, -14, 30, 28); ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-4, 0); ctx.stroke(); }
+        if ([2, 5, 8].includes(c.shape)) { ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) for (let j = -1; j <= 1; j += 2) { ctx.beginPath(); ctx.moveTo(-36 + i * 13, j * 22); ctx.lineTo(-30 + i * 13, j * 32); ctx.lineTo(-24 + i * 13, j * 22); ctx.fill(); ctx.stroke(); } }
+        if (c.m >= 2) { ctx.fillStyle = '#c98f4a'; rr(ctx, -54, -16, 48, 32, 4); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-30, -16); ctx.lineTo(-30, 16); ctx.stroke(); }
+        ctx.fillStyle = '#fff7c2'; ctx.beginPath(); ctx.arc(40, -13, 4, 0, 7); ctx.arc(40, 13, 4, 0, 7); ctx.fill();
+        if (c.shape === 6) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-18, 0, 10, 0, 7); ctx.fill(); ctx.stroke(); }
+        if (c.shape === 8) { ctx.fillStyle = '#16264a'; rr(ctx, -40, -10, 30, 20, 8); ctx.fill(); }
+        if (c.st) { ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (const s of c.st) ctx.fillText(s[0], s[1], s[2]); ctx.textBaseline = 'alphabetic'; }   // calcomanías del garaje
+      } else { ctx.font = '800 34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#6b7390'; ctx.fillText('?', -4, 12); }
+      ctx.restore();
+    },
     /* camión de lado mirando a la derecha; (x,y) = punto del suelo entre las ruedas */
     truck(ctx, x, y, s, color, rot, ang) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0); ctx.scale(s, s);
@@ -216,6 +239,20 @@
     return `<svg viewBox="0 -6 120 136" aria-hidden="true">${ears}<ellipse cx="60" cy="80" rx="42" ry="44" fill="${col}" ${K}/><ellipse cx="60" cy="96" rx="24" ry="20" fill="#fff" opacity=".45"/>${eyes}<path d="M50 90q10 10 20 0" fill="none" ${K}/>${acc}</svg>`;
   }
   const avatar = () => { const a = store.get('avatar', [0, 0, 0, 0]); return Array.isArray(a) && a.length === 4 && a.every((v, i) => v >= 0 && v < AVN[i]) ? a : [0, 0, 0, 0]; };
+  /* garaje: un carro nuevo cada cierto número de descubrimientos de TODA la plataforma (nunca al azar ni por volver). Pintura y calcomanías son solo adorno. */
+  const CARS = [['Rayo', '#e63946', 0, 1.14, 1, 0], ['Trepador', '#2fbf71', 1, 1, 1.1, 0], ['Erizo', '#3aa0e8', 2, 1, 1, 0], ['Mamut', '#ffb703', 1, .96, 2.2, 4], ['Cometa', '#b388eb', 0, 1.25, .7, 8],
+    ['Yeti', '#ff8fb1', 2, 1.06, 1.5, 13], ['Bólido', '#ff7f50', 0, 1.2, 1.3, 19], ['Tanque', '#8d99ae', 1, .92, 2.8, 26], ['Pingüino', '#f4f4f4', 2, 1.12, .8, 34]];
+  const PAINT = ['#e63946', '#ff7f50', '#ffb703', '#2fbf71', '#3aa0e8', '#b388eb', '#ff8fb1', '#f4f4f4', '#3d4457'], STICK = ['⚡', '⭐', '🔥', '❤️', '👀', '🌈', '💥', '🚀', '😎', '🦖', '👑', '🍕'];
+  const gar = () => { const g = store.get('garage', {}); return g && typeof g === 'object' && g.p && typeof g.p === 'object' ? g : { sel: 0, p: {} }; };
+  WE.garage = {
+    count: CARS.length,
+    total() { return catalog.reduce((n, g) => n + found(g.id).length, 0); },
+    need(i) { return CARS[i][5]; },
+    open(i) { return CARS[i][5] <= WE.garage.total(); },
+    sel() { const s = gar().sel | 0; return CARS[s] && WE.garage.open(s) ? s : 0; },
+    get(i) { const m = CARS[i], p = gar().p[i] || {}; return { name: m[0], col: PAINT.includes(p.col) ? p.col : m[1], w: m[2], top: m[3], m: m[4], need: m[5], shape: i, st: Array.isArray(p.st) ? p.st.filter(s => Array.isArray(s) && STICK.includes(s[0])).slice(0, 8) : [] }; },
+    stickers() { return Math.min(STICK.length, 4 + Math.floor(WE.garage.total() / 3)); }
+  };
   const LINES = ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.'];
   let line = 0;
   function chispaSay(text, parts) { $('chispa-t').textContent = text; if (parts) speak(parts); }
@@ -319,7 +356,8 @@
     inst = WE.games[cur.id].mount(makeApi()) || {};
   }
   let openedAt = 0;
-  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; $('story').hidden = true; };
+  let garScene = null;
+  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; $('story').hidden = true; $('garage').hidden = true; if (garScene) { garScene.destroy(); garScene = null; } };
   function openGame(g) {
     hideExtra(); openedAt = performance.now();
     cur = g; store.set('seen.' + g.id, true); $('grown').hidden = true; $('home').hidden = true; $('play').hidden = false; document.title = g.title + ' · Mundo Explorador';
@@ -376,7 +414,37 @@
     const c = just || story[n];
     $('story-t').textContent = just ? just.outro : c ? c.intro : story.length ? story[story.length - 1].outro : '';
   }
-  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else if (h === 'historia') showStory(); else showHome(); }
+  function showGarage() {
+    showHome(); $('home').hidden = true; $('garage').hidden = false; document.title = 'Mi garaje · Mundo Explorador'; window.scrollTo(0, 0);
+    const G = WE.garage, g = gar(), tip = (t, say) => { $('garage-t').textContent = t; if (say) speak(t); }; let cur = G.sel(), pick = null;
+    const save = () => store.set('garage', g), mine = () => g.p[cur] || (g.p[cur] = {});
+    const nav = $('garage-nav'), paint = $('garage-paint'), stick = $('garage-stick'); nav.textContent = paint.textContent = stick.textContent = '';
+    const go = d => { unlock(); WE.sfx('tap'); cur = (cur + d + G.count) % G.count; pick = null; if (G.open(cur)) { g.sel = cur; save(); tip(CARS[cur][0]); } else tip('Este carro llega con más descubrimientos.', true); draw(); };
+    nav.append(el('button', { cls: 'btn', 'aria-label': 'Carro anterior', on: { click: () => go(-1) } }, el('i', null, '◀'), 'Antes'), el('button', { cls: 'btn', 'aria-label': 'Carro siguiente', on: { click: () => go(1) } }, el('i', null, '▶'), 'Otro'),
+      el('button', { cls: 'btn', on: { click() { unlock(); WE.sfx('drop'); if (G.open(cur)) { mine().st = []; save(); } } } }, el('i', null, '🧽'), 'Limpiar'));
+    function draw() {
+      paint.textContent = stick.textContent = ''; if (!G.open(cur)) return;
+      PAINT.forEach((c, i) => { const b = el('button', { cls: 'sw', 'aria-label': 'Color ' + (i + 1), 'aria-pressed': String(G.get(cur).col === c), on: { click() { unlock(); WE.sfx('pop'); mine().col = c; save(); draw(); } } }); b.style.background = c; paint.append(b); });
+      STICK.forEach((e, i) => stick.append(i < G.stickers() ? el('button', { cls: 'stk', 'aria-label': 'Calcomanía ' + (i + 1), 'aria-pressed': String(pick === e), on: { click() { unlock(); WE.sfx('tap'); pick = pick === e ? null : e; if (pick) tip('Ahora toca tu carro para pegarla.', true); draw(); } } }, e)
+        : el('button', { cls: 'stk miss', 'aria-label': 'Calcomanía por descubrir', on: { click() { unlock(); WE.sfx('tap'); tip('Este todavía es un misterio. ¡Se descubre jugando!', true); } } }, '?')));
+    }
+    garScene = WE.scene($('garage-stage'), { w: 1000, h: 420, label: 'Tu carro visto desde arriba. Elige una calcomanía y toca el carro para pegarla; toca una calcomanía pegada para quitarla',
+      down(x, y) {
+        if (!G.open(cur)) return; unlock(); const ux = (x - 500) / 4.2, uy = (y - 185) / 4.2, m = mine(), st = m.st = Array.isArray(m.st) ? m.st : [];
+        const hit = st.findIndex(s => Math.hypot(s[1] - ux, s[2] - uy) < 10);
+        if (hit >= 0 && !pick) { st.splice(hit, 1); WE.sfx('drop'); }
+        else if (pick && Math.abs(ux) < 46 && Math.abs(uy) < 22) { if (st.length >= 8) st.shift(); st.push([pick, Math.round(ux), Math.round(uy)]); WE.sfx('pop'); }
+        else return; save();
+      },
+      draw(ctx, t) {
+        ctx.fillStyle = '#e8eefc'; ctx.fillRect(0, 0, 1000, 420); ctx.fillStyle = '#cfd8ee'; rr(ctx, 160, 30, 680, 310, 40); ctx.fill();
+        const ok = G.open(cur); WE.art.car(ctx, 500, 185 + Math.sin(t * 2) * 3, G.get(cur), 4.2, 0, !ok);
+        ctx.font = '800 30px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#16264a';
+        ctx.fillText(ok ? CARS[cur][0] : '🔒 ★ ' + G.total() + ' / ' + G.need(cur), 500, 392);
+      } });
+    draw(); tip('Este es tu garaje. Pinta tu carro y ponle calcomanías.');
+  }
+  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else if (h === 'historia') showStory(); else if (h === 'garaje') showGarage(); else showHome(); }
 
   $('b-home').onclick = () => {
     WE.sfx('tap'); const g = cur, long = performance.now() - openedAt > 40000;
@@ -384,12 +452,15 @@
     /* despedida: Chispa cierra la sesión apuntando al mundo real; nunca pide quedarse */
     if (g && long) { const m = '¡Qué buen rato! Tu misión en la vida real: '; chispaSay(m + g.mission.title + '.', [m, g.mission.title]); }
     else chispaSay(LINES[0]);
+    const open = CARS.filter((c, i) => WE.garage.open(i)).length;
+    if (open > store.get('garage.seen', 3)) { store.set('garage.seen', open); const m = '¡Hay un carro nuevo en tu garaje!'; chispaSay(m, m); }
   };
   $('b-chispa').onclick = () => { unlock(); WE.sfx('tap'); chispaSay(LINES[line], LINES[line]); line = (line + 1) % LINES.length; };
   $('b-base').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'base'; };
   $('b-me').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'yo'; speak('Arma tu explorador como tú quieras.'); };
   $('b-story').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'historia'; const c = story[storyAt()]; if (c) speak(c.intro); };
-  $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
+  $('b-garage').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'garaje'; speak('Este es tu garaje. Pinta tu carro y ponle calcomanías.'); };
+  $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = $('b-garage-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
   $('b-mission').onclick = () => missionCard();
   $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) { stopSpeech(); if (hush) hush.pause(); } else { unlock(); WE.sfx('tap'); } };

@@ -181,7 +181,7 @@ await page.waitForTimeout(1500); await closeCards(); expect(cards.includes('¡Al
 
 // Carrera de las fuerzas: en barro gana el carro de tacos (descubrimiento); en hielo, el de ruedas lisas pierde y recibe una pista, no un castigo
 await open('fuerzas', 0);
-{ const run = async car => { await world(200 + car * 300, 260); await page.getByRole('button', { name: /Correr/ }).tap(); for (let i = 0; i < 80 && !/Tuerca/.test(await bubble()); i++) await page.waitForTimeout(500); const b = await bubble(); await page.waitForTimeout(1600); await closeCards(); await page.waitForTimeout(400); await closeCards(); return b; };
+{ const run = async car => { await world(200 + car * 300, 190); await page.getByRole('button', { name: /Correr/ }).tap(); for (let i = 0; i < 80 && !/Tuerca/.test(await bubble()); i++) await page.waitForTimeout(500); const b = await bubble(); await page.waitForTimeout(1600); await closeCards(); await page.waitForTimeout(400); await closeCards(); return b; };
   expect(/barro/.test(await bubble()), 'fuerzas: la primera pista debía ser de barro → ' + await bubble());
   let b = await run(1); expect(/antes que Tuerca/.test(b), 'fuerzas: Trepador debía ganar en el barro → ' + b); expect(cards.includes('Tacos para el barro'), 'fuerzas: faltó el descubrimiento de los tacos');
   await page.getByRole('button', { name: 'Otra' }).tap(); expect(/hielo/.test(await bubble()), 'fuerzas: la segunda pista debía ser de hielo');
@@ -209,6 +209,13 @@ await page.goto(base + '#yo'); await page.waitForSelector('#me-ctl button'); awa
 expect(JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem('we.avatar')))) === '[1,0,0,1]', 'explorador: debía guardarse la elección');
 await page.locator('#b-me-close').tap(); await page.waitForSelector('.game'); await page.locator('#b-chispa').tap();
 expect(/Chispa|descubrimos|base/.test(await page.locator('#chispa-t').textContent()), 'portal: Chispa debía hablar al tocarla');
+
+// Garaje: se pinta, se pega una calcomanía tocando el carro y se guarda; los carros que faltan piden descubrimientos
+await page.goto(base + '#garaje'); await page.waitForSelector('#garage-stage canvas'); await page.waitForSelector('.sw');
+await page.locator('.sw').nth(4).tap(); await page.locator('.stk:not(.miss)').first().tap();
+{ const r = await page.locator('#garage-stage canvas').boundingBox(); await page.touchscreen.tap(r.x + r.width * .45, r.y + r.height * .5); await page.waitForTimeout(150);
+  const g = await page.evaluate(() => JSON.parse(localStorage.getItem('we.garage'))); expect(g && g.p[0] && g.p[0].col === '#3aa0e8' && g.p[0].st.length === 1, 'garaje: debía guardar pintura y calcomanía → ' + JSON.stringify(g));
+  expect(await page.locator('.stk:not(.miss)').count() >= 4, 'garaje: debía haber calcomanías disponibles'); }
 
 // Historia: no avanza sola; el capítulo 2 se cierra al volver de un juego cuyo descubrimiento ya se tiene
 await page.goto(base + '#historia'); await page.waitForSelector('#b-story-go');

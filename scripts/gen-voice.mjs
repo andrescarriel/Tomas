@@ -24,7 +24,7 @@ EXTRA.forEach(t => add(t, t.startsWith('Solo') ? 'puentes' : 'rampas'));
 for (let n = 7; n <= 20; n++) add(`Hay ${n} diferencias.`, 'diferencias');
 // frases de Chispa y del portal (paquete "core")
 ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.', '¡Qué buen rato! Tu misión en la vida real:',
-  'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!'].forEach(t => add(t, 'core'));
+  'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!', 'Este es tu garaje. Pinta tu carro y ponle calcomanías.', 'Este carro llega con más descubrimientos.', 'Ahora toca tu carro para pegarla.', '¡Hay un carro nuevo en tu garaje!'].forEach(t => add(t, 'core'));
 for (const c of JSON.parse(await readFile(new URL('site/catalog/story.json', root), 'utf8'))) [c.title, c.intro, c.outro].forEach(t => add(norm(t), 'core'));
 for (const g of cat) {
   add(norm(g.mission.title), g.id); add(norm(g.mission.text), g.id);

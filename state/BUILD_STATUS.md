@@ -12,7 +12,7 @@
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v16 (46 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v17 (46 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - Comprobado en el visor de artefactos (emulador de la sesión, Chromium): en v3 el portal y `arena`; en v6 el portal lista los 7 juegos sin errores (los juegos nuevos solo se recorrieron en Chromium local).
 - Narración grabada: 251 frases empaquetadas en un MP3 por juego (`site/audio/<id>.mp3` + `manifest.json` con [paquete, inicio, longitud]; frases sueltas en `voice/cut/`) (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
 
@@ -41,6 +41,8 @@
 - Hecho (v13): historia de Chispa en 8 capítulos (`site/catalog/story.json`, `#historia`) con aperturas en mitad de la acción, y finales con drama de decorado en `saltarin`, `nave` y `lupo`. Probado en Chromium táctil (smoke + play); no en iPad real; nadie ha escuchado aún las 24 frases nuevas.
 - Hecho (v14): `fuerzas` (Carrera de las fuerzas), 12 juegos en vivo. Probado en Chromium táctil; no en iPad real; nadie ha escuchado sus 38 frases.
 - Hecho (v15): `diferencias` (Busca las diferencias), 13 juegos en vivo. Probado en Chromium táctil; no en iPad real.
+- Hecho (v17): garaje de plataforma (`#garaje`): 9 carros por descubrimientos, pintura y calcomanías; lo usan `fuerzas` y `carreritas`. Probado en Chromium táctil; no en iPad real.
+- Siguiente pedido del adulto: juego de números «Torres de bloques» (componer y descomponer; decenas y centenas; pares con dos ojos, impares con uno). Diseño acordado en la conversación; ver `docs/decisions.md`.
 - Pendiente de lo aprobado: explorador dentro de los juegos, guardar creaciones (mapa del robot, puente), retos «te reto», pistas con «una idea y un giro» en los juegos de acción.
 - Sin confirmar en iPad: que `localStorage` sobreviva entre días (el adulto respondió «ok» sin detalle).
 

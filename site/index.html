@@ -14,7 +14,7 @@
   <header class="hero">
     <h1>Mundo Explorador</h1>
     <div class="guide"><button id="b-chispa" class="chispa" aria-label="Chispa, tu guía. Toca para escuchar"></button><p id="chispa-t" aria-live="polite">¡A ver, a ver! ¿Qué descubrimos hoy?</p></div>
-    <div class="mine"><button id="b-story" class="btn"><i>📖</i>Historia</button><button id="b-base" class="btn"><i>🔭</i>Mi base</button><button id="b-me" class="btn"><i id="me-mini"></i>Mi explorador</button></div>
+    <div class="mine"><button id="b-story" class="btn"><i>📖</i>Historia</button><button id="b-garage" class="btn"><i>🚗</i>Mi garaje</button><button id="b-base" class="btn"><i>🔭</i>Mi base</button><button id="b-me" class="btn"><i id="me-mini"></i>Mi explorador</button></div>
   </header>
   <nav id="chips" class="chips" aria-label="Categorías"></nav>
   <section id="grid" class="grid" aria-label="Juegos"></section>
@@ -31,6 +31,15 @@
   <header class="hero"><div class="top"><button id="b-story-close" class="ib" aria-label="Volver al inicio">🏠</button><h1>La historia de Chispa</h1></div>
     <div class="guide"><span class="chispa"></span><p id="story-t" aria-live="polite"></p></div></header>
   <div id="story-list" class="story-list"></div>
+</main>
+
+<main id="garage" hidden>
+  <header class="hero"><div class="top"><button id="b-garage-close" class="ib" aria-label="Volver al inicio">🏠</button><h1>Mi garaje</h1></div>
+    <div class="guide"><span class="chispa"></span><p id="garage-t" aria-live="polite"></p></div></header>
+  <div id="garage-stage" class="garage-stage"></div>
+  <div id="garage-nav" class="controls"></div>
+  <div id="garage-paint" class="swatches" aria-label="Pintura"></div>
+  <div id="garage-stick" class="swatches" aria-label="Calcomanías"></div>
 </main>
 
 <main id="me" hidden>

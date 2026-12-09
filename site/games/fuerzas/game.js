@@ -11,16 +11,11 @@ WE.register('fuerzas', {
     const SURF = ['#5b6275', '#8a5a3a', '#cfefff'];                    // 0 liso · 1 barro · 2 hielo
     const MU = [[1, .5, .12], [.9, .9, .25], [.85, .6, .8]];           // agarre por rueda (0 lisas · 1 tacos · 2 clavos) y suelo
     const RES = [[0, .7, 0], [.14, .08, .05], [.2, .4, .05]];          // resistencia al rodar
-    const CARS = [
-      { say: 'Rayo: ruedas lisas. Vuela en pista lisa.', col: '#e63946', w: 0, top: 1.14, m: 1, need: 0 },
-      { say: 'Trepador: ruedas con tacos. Le gusta el barro.', col: '#2fbf71', w: 1, top: 1, m: 1.1, need: 0 },
-      { say: 'Erizo: ruedas con clavos. Se agarra al hielo.', col: '#3aa0e8', w: 2, top: 1, m: 1, need: 0 },
-      { say: 'Mamut: pesado y con tacos. Empuja las cajas.', col: '#ffb703', w: 1, top: .96, m: 2.2, need: 2 },
-      { say: 'Cometa: muy liviano y con ruedas lisas.', col: '#b388eb', w: 0, top: 1.25, m: .7, need: 3 },
-      { say: 'Yeti: grande y con clavos.', col: '#ff8fb1', w: 2, top: 1.06, m: 1.5, need: 4 }
-    ];
-    const IDS = ['hielo', 'clavos', 'barro', 'liso', 'peso', 'ruta'], nDisc = () => IDS.filter(d => api.has(d)).length;
-    const THEMES = [
+    /* los carros son los del garaje de la plataforma (WE.garage): mismas ruedas y peso, con la pintura y calcomanías del niño */
+    const SAY = ['Rayo: ruedas lisas. Vuela en pista lisa.', 'Trepador: ruedas con tacos. Le gusta el barro.', 'Erizo: ruedas con clavos. Se agarra al hielo.', 'Mamut: pesado y con tacos. Empuja las cajas.', 'Cometa: muy liviano y con ruedas lisas.',
+      'Yeti: grande y con clavos.', 'Bólido: ruedas lisas y bastante peso.', 'Tanque: el más pesado. Casi nada lo frena.', 'Pingüino: liviano y con clavos.'];
+    const G = WE.garage, CARS = SAY.map((say, i) => Object.assign(G.get(i), { say })), nOpen = () => CARS.filter((c, i) => G.open(i)).length;
+        const THEMES = [
       { say: 'Hoy la pista tiene mucho barro. ¿Qué carro eliges?', s: [1, 0, 1, 1, 0, 1, 1, 0] },
       { say: 'Hoy la pista tiene mucho hielo y conos que esquivar. ¿Qué carro eliges?', s: [2, 0, 2, 2, 0, 2, 2, 0] },
       { say: 'Hoy la pista es casi toda lisa. ¿Qué carro eliges?', s: [0, 0, 1, 0, 0, 0, 2, 0] },
@@ -28,8 +23,8 @@ WE.register('fuerzas', {
     ];
     const LY = [197, 330, 463], TX = 220, SEG = 900, TUS = [365, 405]; let TU = TUS[0];   // Tuerca tranquila o rápida
     const bolt = (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); [[6, -26], [-14, 4], [-2, 4], [-8, 26], [14, -6], [2, -6]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
-    const st = { phase: 'garage', car: 0, wheel: 0, heavy: 0, run: 0, x: 0, y: 330, ty: 330, v: 0, tu: 0, tv: 0, tuDone: false, segs: [], obs: [], fx: [], len: 0, d: [0, 0, 0], tm: [0, 0, 0], boxes: 0, cones: 0, slid: 0, f: {}, told: {}, spin: 0, turbo: 0 };
-    const me = () => L === 2 ? { col: '#ff7f50', w: st.wheel, top: st.heavy ? .96 : 1.06, m: st.heavy ? 2.2 : 1, shape: 6 } : Object.assign({ shape: st.car }, CARS[st.car]);
+    const st = { phase: 'garage', car: G.sel(), wheel: 0, heavy: 0, run: 0, x: 0, y: 330, ty: 330, v: 0, tu: 0, tv: 0, tuDone: false, segs: [], obs: [], fx: [], len: 0, d: [0, 0, 0], tm: [0, 0, 0], boxes: 0, cones: 0, slid: 0, f: {}, told: {}, spin: 0, turbo: 0 };
+    const me = () => L === 2 ? Object.assign({}, CARS[st.car], { w: st.wheel, top: st.heavy ? .96 : 1.06, m: st.heavy ? 2.2 : 1 }) : CARS[st.car];
     const lane = y => Math.max(0, Math.min(2, Math.floor((y - 130) / 133.4)));
     const segAt = x => st.segs[Math.max(0, Math.min(st.segs.length - 1, Math.floor((x - 600) / SEG) + 1))];
     const surf = (x, y) => x < 600 ? 0 : segAt(x).s[lane(y)];
@@ -74,8 +69,8 @@ WE.register('fuerzas', {
         if (st.f.liso) list.push(disc('liso', '💨', 'Rápido en pista lisa', 'En suelo liso y duro, las ruedas lisas ruedan sin perder fuerza. Por eso ahí son las más rápidas.'));
         if (st.f.peso) list.push(disc('peso', '📦', 'Lo pesado empuja más', 'Un carro pesado casi no frena al chocar con una caja. Pero tarda más en arrancar.'));
         if (L === 1 && win) list.push(disc('ruta', '🧭', 'Cada carro tiene su camino', 'No hay un carro mejor para todo. El mejor camino depende de las ruedas y del suelo.'));
-        const before = CARS.filter(c => c.need <= nDisc()).length;
-        (function next() { const d = list.shift(); if (!d) { if (L < 2 && CARS.filter(c => c.need <= nDisc()).length > before) api.say('¡Hay un carro nuevo en tu garaje!'); return end(); } api.discover(d[0], d[1], d[2], d[3], next); })();
+        const before = nOpen();
+        (function next() { const d = list.shift(); if (!d) { if (nOpen() > before) api.say('¡Hay un carro nuevo en tu garaje!'); return end(); } api.discover(d[0], d[1], d[2], d[3], next); })();
       });
     }
 
@@ -114,26 +109,7 @@ WE.register('fuerzas', {
     }
 
     const txt = (ctx, t, x, y, size, col) => { ctx.font = '800 ' + (size || 22) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col || INK; ctx.fillText(t, x, y); };
-    /* carro visto desde arriba, mirando a la derecha. Las ruedas muestran su tipo: lisas (finas), tacos (anchas con marcas), clavos (con puntitos) */
-    function car(ctx, x, y, c, k, rot, dark) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(rot || 0); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 4;
-      const long = c.m >= 2 ? 16 : 0, big = c.shape === 5 || c.w === 1 ? 4 : 0, wh = c.w === 0 ? 9 : 13 + big, ww = 24 + big;
-      for (const [wx, wy] of [[-26 - long, -27], [-26 - long, 27], [24, -27], [24, 27]]) {
-        ctx.fillStyle = dark ? '#8d99ae' : '#22283a'; A.rr(ctx, wx - ww / 2, wy - wh / 2, ww, wh, 4); ctx.fill(); ctx.stroke();
-        if (!dark && c.w === 1) { ctx.strokeStyle = '#c9d1e0'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(wx + i * 7, wy - wh / 2 + 2); ctx.lineTo(wx + i * 7, wy + wh / 2 - 2); } ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 4; }
-        if (!dark && c.w === 2) { ctx.fillStyle = '#fff'; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(wx + i * 7, wy + (wy < 0 ? -wh / 2 : wh / 2), 3, 0, 7); ctx.fill(); } }
-      }
-      ctx.fillStyle = dark ? '#aab4c5' : c.col; A.rr(ctx, -44 - long, -22, 88 + long, 44, c.shape === 0 || c.shape === 4 ? 18 : 9); ctx.fill(); ctx.stroke();
-      if (!dark) {
-        ctx.fillStyle = '#d9f2ff'; A.rr(ctx, 4, -16, 18, 32, 5); ctx.fill(); ctx.stroke();
-        if (c.shape === 0 || c.shape === 4) { ctx.fillStyle = INK; A.rr(ctx, -50, -24, 9, 48, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-36, -4, 34, 8); }
-        if (c.shape === 1) { ctx.strokeRect(-34, -14, 30, 28); ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-4, 0); ctx.stroke(); }
-        if (c.shape === 2 || c.shape === 5) { ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) for (let j = -1; j <= 1; j += 2) { ctx.beginPath(); ctx.moveTo(-36 + i * 13, j * 22); ctx.lineTo(-30 + i * 13, j * 32); ctx.lineTo(-24 + i * 13, j * 22); ctx.fill(); ctx.stroke(); } }
-        if (c.m >= 2) { ctx.fillStyle = '#c98f4a'; A.rr(ctx, -54, -16, 48, 32, 4); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-30, -16); ctx.lineTo(-30, 16); ctx.stroke(); }
-        ctx.fillStyle = '#fff7c2'; ctx.beginPath(); ctx.arc(40, -13, 4, 0, 7); ctx.arc(40, 13, 4, 0, 7); ctx.fill();
-      } else txt(ctx, '?', -4, 12, 34, '#6b7390');
-      ctx.restore();
-    }
+    const car = A.car;
     function ground(ctx, s, x, y, w, h, wx) {
       ctx.fillStyle = SURF[s]; ctx.fillRect(x, y, w + 1, h);
       if (s === 1) { ctx.fillStyle = '#6b432a'; for (let i = 0; i < w / 90; i++) { ctx.beginPath(); ctx.ellipse(x + 40 + i * 90, y + 20 + ((i * 53 + wx) % (h - 40)), 26, 11, 0, 0, 7); ctx.fill(); } }
@@ -158,8 +134,8 @@ WE.register('fuerzas', {
       down(x, y) {
         if (st.phase === 'run') { st.ty = y; return; }
         if (st.phase !== 'garage' || L === 2) return;
-        const i = Math.floor((x - 50) / 300) + (y > 380 ? 3 : 0); if (x < 50 || x > 950 || y < 170 || i < 0 || i > 5) return;
-        if (CARS[i].need > nDisc()) { api.sfx('tap'); api.say('Este carro se abre con más descubrimientos.'); return; }
+        const i = Math.floor((x - 50) / 300) + 3 * Math.floor((y - 112) / 162); if (x < 50 || x > 950 || y < 112 || i < 0 || i > 8) return;
+        if (!G.open(i)) { api.sfx('tap'); api.say('Este carro se abre con más descubrimientos.'); return; }
         st.car = i; api.sfx('pop'); api.say(CARS[i].say);
       },
       move(x, y) { if (st.phase === 'run') st.ty = y; },
@@ -167,13 +143,13 @@ WE.register('fuerzas', {
         step(Math.min(dt, .05));
         if (st.phase === 'garage') {
           ctx.fillStyle = '#e8eefc'; ctx.fillRect(0, 0, 1000, 600);
-          strip(ctx, 120, 40, 760, 60); txt(ctx, '🏁', 905, 82, 34); txt(ctx, '🚗', 90, 82, 34);
+          strip(ctx, 120, 30, 760, 60); txt(ctx, '🏁', 905, 72, 34); txt(ctx, '🚗', 90, 72, 34);
           if (L === 2) { ctx.fillStyle = '#fff'; A.rr(ctx, 250, 180, 500, 340, 30); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); car(ctx, 510, 350, me(), 2.6, Math.sin(t * 2) * .03); return; }
           CARS.forEach((c, i) => {
-            const x = 50 + (i % 3) * 300, y = i < 3 ? 170 : 380, ok = c.need <= nDisc(), sel = st.car === i;
-            ctx.fillStyle = sel ? '#fff3b0' : '#fff'; A.rr(ctx, x + 12, y, 276, 190, 24); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = sel ? 8 : 4; ctx.stroke();
-            car(ctx, x + 150, y + 84 + (sel ? Math.sin(t * 6) * 4 : 0), Object.assign({ shape: i }, c), 1.45, 0, !ok);
-            if (ok) txt(ctx, c.say.split(':')[0], x + 150, y + 172, 24);
+            const x = 50 + (i % 3) * 300, y = 112 + Math.floor(i / 3) * 162, ok = G.open(i), sel = st.car === i;
+            ctx.fillStyle = sel ? '#fff3b0' : '#fff'; A.rr(ctx, x + 12, y, 276, 150, 22); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = sel ? 8 : 4; ctx.stroke();
+            car(ctx, x + 150, y + 62 + (sel ? Math.sin(t * 6) * 4 : 0), c, 1.2, 0, !ok);
+            if (ok) txt(ctx, c.name, x + 150, y + 138, 22); else txt(ctx, '★ ' + c.need, x + 150, y + 138, 20, '#6b7390');
           });
           return;
         }
