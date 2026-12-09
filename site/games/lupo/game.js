@@ -125,6 +125,9 @@ WE.register('lupo', {
       draw(ctx, t, dt) {
         step(Math.min(dt, .04));
         const c = st.cam, g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, W.sky[0]); g.addColorStop(1, W.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 600);
+        /* final con drama (solo decorado): cerca del globo cae la tarde y el globo enciende su llama */
+        const dusk = Math.min(1, Math.max(0, 1 - (st.bx - st.x - 300) / 2400));
+        if (dusk > 0) { const d = ctx.createLinearGradient(0, 0, 0, 600); d.addColorStop(0, `rgba(90,60,150,${dusk * .5})`); d.addColorStop(1, `rgba(255,120,60,${dusk * .55})`); ctx.fillStyle = d; ctx.fillRect(0, 0, 1000, 600); }
         for (let i = 0; i < 4; i++) A.cloud(ctx, ((i * 330 - c * .12) % 1320 + 1320) % 1320 - 160, 70 + (i % 2) * 70, .8 + (i % 3) * .2, 'rgba(255,255,255,.8)');
         ctx.save(); ctx.translate(-(c * .3 % 1000), 0); A.hills(ctx, 2000, 470, W.hill); ctx.restore();
         ctx.save(); ctx.translate(-c, 0);
@@ -140,6 +143,7 @@ WE.register('lupo', {
         const by = GY - Math.min(260, Math.max(0, st.lift - .6) * 90); ctx.strokeStyle = INK; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(st.bx - 34, by - 50); ctx.lineTo(st.bx - 50, by - 150); ctx.moveTo(st.bx + 34, by - 50); ctx.lineTo(st.bx + 50, by - 150); ctx.stroke();
         ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.ellipse(st.bx, by - 210, 90, 100, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.ellipse(st.bx, by - 210, 36, 98, 0, 0, 7); ctx.fill(); ctx.stroke();
+        if (dusk > .5) { const f = 26 + 10 * Math.sin(t * 17) + 6 * Math.sin(t * 29); ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.moveTo(st.bx - 13, by - 62); ctx.quadraticCurveTo(st.bx, by - 62 - f * 2, st.bx + 13, by - 62); ctx.fill(); ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.moveTo(st.bx - 6, by - 62); ctx.quadraticCurveTo(st.bx, by - 62 - f, st.bx + 6, by - 62); ctx.fill(); }
         lupo(ctx, st.x, st.y, t);
         ctx.fillStyle = '#c98f4a'; A.rr(ctx, st.bx - 40, by - 50, 80, 50, 8); ctx.fill(); ctx.stroke();
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }

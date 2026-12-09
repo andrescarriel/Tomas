@@ -97,6 +97,12 @@ WE.register('nave', {
       draw(ctx, t, dt) {
         step(Math.min(dt, .05));
         const c = st.cam, g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, W.sky[0]); g.addColorStop(1, W.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 600);
+        /* final con drama (solo decorado): al acercarse a la llegada cae la tarde */
+        const dusk = Math.min(1, Math.max(0, (st.cam - (LEN - 3600)) / 2600));
+        if (dusk > 0 && L === 0) { const d = ctx.createLinearGradient(0, 0, 0, 600); d.addColorStop(0, `rgba(90,60,150,${dusk * .55})`); d.addColorStop(1, `rgba(255,120,60,${dusk * .6})`); ctx.fillStyle = d; ctx.fillRect(0, 0, 1000, 600);
+          ctx.fillStyle = '#ffd166'; ctx.globalAlpha = dusk; ctx.beginPath(); ctx.arc(780, 200 + dusk * 230, 60, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+        if (dusk > 0 && L === 1) { const kx = 1150 - dusk * 1400, ky = 60 + dusk * 150, tail = ctx.createLinearGradient(kx, ky, kx + 220, ky - 60); tail.addColorStop(0, 'rgba(255,255,255,.9)'); tail.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.strokeStyle = tail; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 220, ky - 60); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(kx, ky, 13, 0, 7); ctx.fill(); }
         if (L === 0) { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 6; i++) A.cloud(ctx, ((i * 260 - c * (.2 + (i % 3) * .15)) % 1400 + 1400) % 1400 - 180, 60 + (i * 97) % 440, .7 + (i % 3) * .3, 'rgba(255,255,255,.85)'); }
         else { ctx.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { ctx.globalAlpha = .3 + .7 * Math.abs(Math.sin(t + i)); ctx.beginPath(); ctx.arc(((i * 137 - c * (.05 + (i % 4) * .05)) % 1000 + 1000) % 1000, (i * 71) % 600, 1.5 + i % 3, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
         if (L === 2) {

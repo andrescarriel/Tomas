@@ -14,7 +14,7 @@
   <header class="hero">
     <h1>Mundo Explorador</h1>
     <div class="guide"><button id="b-chispa" class="chispa" aria-label="Chispa, tu guía. Toca para escuchar"></button><p id="chispa-t" aria-live="polite">¡A ver, a ver! ¿Qué descubrimos hoy?</p></div>
-    <div class="mine"><button id="b-base" class="btn"><i>🔭</i>Mi base</button><button id="b-me" class="btn"><i id="me-mini"></i>Mi explorador</button></div>
+    <div class="mine"><button id="b-story" class="btn"><i>📖</i>Historia</button><button id="b-base" class="btn"><i>🔭</i>Mi base</button><button id="b-me" class="btn"><i id="me-mini"></i>Mi explorador</button></div>
   </header>
   <nav id="chips" class="chips" aria-label="Categorías"></nav>
   <section id="grid" class="grid" aria-label="Juegos"></section>
@@ -25,6 +25,12 @@
   <header class="hero"><div class="top"><button id="b-base-close" class="ib" aria-label="Volver al inicio">🏠</button><h1>Mi base</h1><span id="base-me" class="me-small"></span></div>
     <div class="guide"><span class="chispa"></span><p id="base-t" aria-live="polite"></p></div></header>
   <div id="base-list" class="base-list"></div>
+</main>
+
+<main id="story" hidden>
+  <header class="hero"><div class="top"><button id="b-story-close" class="ib" aria-label="Volver al inicio">🏠</button><h1>La historia de Chispa</h1></div>
+    <div class="guide"><span class="chispa"></span><p id="story-t" aria-live="polite"></p></div></header>
+  <div id="story-list" class="story-list"></div>
 </main>
 
 <main id="me" hidden>

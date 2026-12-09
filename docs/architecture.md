@@ -41,3 +41,6 @@ Cada juego tiene una ruta estable `<enlace del portal>#<id>` (p. ej. `#arena`).
 - `#base`: estantes por juego; `api.discover` guarda icono y título en `we.toy.<id>` para mostrarlos como objetos tocables. `#yo`: explorador por piezas (`we.avatar`).
 - API nueva: `api.home()` (volver al portal), `api.mark()` y `api.best(v)` (marca propia por juego y nivel).
 - Chispa: SVG en `core.js` (`CHISPA`), reglas en `docs/character.md`. Sus frases se declaran en `scripts/gen-voice.mjs` (paquete `core`).
+
+## Historia
+`site/catalog/story.json`: lista de capítulos `{game, disc, level, icon, title, intro, outro}`. `core.js` la muestra en `#historia`; «¡Vamos!» guarda `we.story.go`, fija el nivel y abre el juego. El capítulo se cierra (`we.story` + 1) cuando ese capítulo fue empezado y el descubrimiento `disc` ya está en `we.disc.<game>`: dentro del juego aparece una tarjeta «Historia de Chispa» con `outro`. `gen-voice.mjs` narra título, intro y outro en el paquete `core`.

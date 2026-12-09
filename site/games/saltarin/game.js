@@ -93,6 +93,10 @@ WE.register('saltarin', {
       draw(ctx, t, dt) {
         step(Math.min(dt, .05));
         const g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, W.sky[0]); g.addColorStop(1, W.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 600);
+        /* final con drama (solo decorado): al acercarse a la llegada cae la tarde */
+        const dusk = Math.min(1, Math.max(0, (st.cam - (LEN - 3600)) / 2600));
+        if (dusk > 0 && L < 2) { const d = ctx.createLinearGradient(0, 0, 0, 600); d.addColorStop(0, `rgba(90,60,150,${dusk * .55})`); d.addColorStop(1, `rgba(255,120,60,${dusk * .6})`); ctx.fillStyle = d; ctx.fillRect(0, 0, 1000, 600);
+          ctx.fillStyle = '#ffd166'; ctx.globalAlpha = dusk; ctx.beginPath(); ctx.arc(780, 200 + dusk * 230, 60, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
         if (L === 2) {
           ctx.fillStyle = '#fff'; for (let i = 0; i < 30; i++) { ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t + i)); ctx.beginPath(); ctx.arc((i * 137 - st.cam * .03 % 1000 + 1000) % 1000, (i * 71) % 300, 2 + i % 3, 0, 7); ctx.fill(); }
           ctx.globalAlpha = 1; ctx.fillStyle = '#3aa0e8'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(800, 110, 46, 0, 7); ctx.fill(); ctx.stroke();

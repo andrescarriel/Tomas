@@ -199,7 +199,7 @@
   /* ---------- portal y navegación ---------- */
   const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica y números', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones', jugar: 'Solo jugar' };
   const LEVELS = [['🧭', 'Explorador'], ['🔧', 'Inventor'], ['🔬', 'Científico']];
-  let catalog = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '';
+  let catalog = [], story = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '';
   const levelsOf = g => g.levels || LEVELS, levelKey = g => g.levels ? 'level.' + g.id : 'level';
 
   const found = id => store.get('disc.' + id, []);
@@ -271,9 +271,10 @@
         if (!alive()) return false;
         const d = found(game.id), toys = store.get('toy.' + game.id, {});
         if (!toys[id]) { toys[id] = [icon, title]; store.set('toy.' + game.id, toys); } // objeto para la base
-        if (d.includes(id)) { if (then) then(); return false; }
+        if (d.includes(id)) { const ch = storyDone(); if (ch) storyCard(ch, then); else if (then) then(); return false; }
         d.push(id); store.set('disc.' + game.id, d); setStars();
         showCard({ icon, kicker: '¡Descubrimiento!', title, text, then: () => {
+          const ch = storyDone(); if (ch) storyCard(ch);
           if (then && alive()) then();
           if (game.missionAuto !== false && d.length >= 2 && !store.get('mis.' + game.id, false)) { store.set('mis.' + game.id, true); missionCard(); }
         } });
@@ -318,7 +319,7 @@
     inst = WE.games[cur.id].mount(makeApi()) || {};
   }
   let openedAt = 0;
-  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; };
+  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; $('story').hidden = true; };
   function openGame(g) {
     hideExtra(); openedAt = performance.now();
     cur = g; store.set('seen.' + g.id, true); $('grown').hidden = true; $('home').hidden = true; $('play').hidden = false; document.title = g.title + ' · Mundo Explorador';
@@ -352,7 +353,30 @@
     const a = avatar(), draw = () => { $('me-big').innerHTML = avatarSVG(a); }, ctl = $('me-ctl'); ctl.textContent = ''; draw();
     [['🎨', 'Color'], ['🐾', 'Forma'], ['👀', 'Ojos'], ['🎩', 'Adorno']].forEach((o, i) => ctl.append(el('button', { cls: 'btn', on: { click() { unlock(); a[i] = (a[i] + 1) % AVN[i]; store.set('avatar', a); WE.sfx('pop'); draw(); } } }, el('i', null, o[0]), o[1])));
   }
-  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else showHome(); }
+  /* historia: capítulos encadenados (pero… por eso…). Un capítulo se cierra cuando el niño lo empezó y ya tiene su descubrimiento.
+     Nunca avanza solo: al cerrar un capítulo queda un cabo suelto y el niño decide si sigue. */
+  const storyAt = () => Math.max(0, Math.min(store.get('story', 0) | 0, story.length));
+  function storyDone() {
+    const n = storyAt(), c = story[n];
+    if (!c || store.get('story.go', -1) !== n || !found(c.game).includes(c.disc)) return null;
+    store.set('story', n + 1); return c;
+  }
+  function storyCard(c, then) { showCard({ icon: c.icon, kicker: 'Historia de Chispa', title: c.title, text: c.outro, then, sfx: 'good' }); }
+  function showStory() {
+    showHome(); $('home').hidden = true; $('story').hidden = false; document.title = 'Historia · Mundo Explorador'; window.scrollTo(0, 0);
+    const just = storyDone(), n = storyAt(), list = $('story-list'), tip = t => { $('story-t').textContent = t; speak(t); }; list.textContent = '';
+    story.forEach((c, i) => {
+      const g = catalog.find(g => g.id === c.game);
+      if (i < n) list.append(el('button', { cls: 'chap done', 'aria-label': 'Capítulo ' + (i + 1) + ', terminado: ' + c.title, on: { click() { unlock(); WE.sfx('pop'); tip(c.outro); } } }, el('i', null, c.icon), el('b', null, c.title), el('em', null, '✓')));
+      else if (i === n && g) list.append(el('div', { cls: 'chap now' }, el('i', null, c.icon), el('b', null, c.title),
+        el('button', { cls: 'btn', 'aria-label': 'Escuchar a Chispa', on: { click() { unlock(); WE.sfx('tap'); tip(c.intro); } } }, el('i', null, '🔊'), 'Oír'),
+        el('button', { id: 'b-story-go', cls: 'btn go', on: { click() { unlock(); WE.sfx('pop'); store.set('story.go', i); store.set(levelKey(g), c.level); location.hash = g.id; } } }, el('i', null, '▶'), '¡Vamos!')));
+      else list.append(el('div', { cls: 'chap miss', 'aria-label': 'Capítulo por descubrir' }, el('i', null, '?')));
+    });
+    const c = just || story[n];
+    $('story-t').textContent = just ? just.outro : c ? c.intro : story.length ? story[story.length - 1].outro : '';
+  }
+  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else if (h === 'historia') showStory(); else showHome(); }
 
   $('b-home').onclick = () => {
     WE.sfx('tap'); const g = cur, long = performance.now() - openedAt > 40000;
@@ -364,7 +388,8 @@
   $('b-chispa').onclick = () => { unlock(); WE.sfx('tap'); chispaSay(LINES[line], LINES[line]); line = (line + 1) % LINES.length; };
   $('b-base').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'base'; };
   $('b-me').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'yo'; speak('Arma tu explorador como tú quieras.'); };
-  $('b-base-close').onclick = $('b-me-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
+  $('b-story').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'historia'; const c = story[storyAt()]; if (c) speak(c.intro); };
+  $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
   $('b-mission').onclick = () => missionCard();
   $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) { stopSpeech(); if (hush) hush.pause(); } else { unlock(); WE.sfx('tap'); } };
@@ -397,6 +422,6 @@
     muted = false; setMuteIcon(); $('b-wipe').textContent = 'Progreso borrado ✓';
   };
 
-  fetch('catalog/games.json').then(r => r.json()).then(list => { catalog = list.filter(g => g.status === 'live'); route(); })
+  Promise.all([fetch('catalog/games.json').then(r => r.json()), fetch('catalog/story.json').then(r => r.json()).catch(() => [])]).then(([list, st]) => { catalog = list.filter(g => g.status === 'live'); story = st.filter(c => catalog.some(g => g.id === c.game)); route(); })
     .catch(() => { $('grid').textContent = 'No se pudo cargar la lista de juegos. Recarga la página.'; });
 })();

@@ -18,7 +18,11 @@ const world = async (x, y) => { const b = await page.locator('#stage canvas').bo
 const expect = (c, m) => { if (!c) fails.push(m); };
 
 // Rampas (Explorador): altura media en pista → bandera 6; luego baja → 3 ⇒ descubrimiento "altura"
-await open('rampas', 0);
+// Historia: el capítulo 1 se abre desde la pantalla de historia y lleva a rampas; al descubrir "altura" aparece la tarjeta de Chispa
+await page.goto(base + '#historia'); await page.waitForSelector('#b-story-go');
+expect(/cuaderno rodó/.test(await page.locator('#story-t').textContent()), 'historia: debía empezar en mitad de la acción');
+expect(await page.locator('.chap.miss').count() === 7, 'historia: los capítulos futuros debían verse como siluetas');
+await page.locator('#b-story-go').tap(); await page.waitForSelector('#stage canvas');
 await world(290 + 6 * 65, 500); await page.getByRole('button', { name: /Soltar/ }).tap(); await page.waitForTimeout(3500);
 expect(/Justo/.test(await bubble()), 'rampas: altura 2 en pista debía llegar a la bandera 6 → ' + await bubble());
 await page.getByRole('button', { name: /Baja/ }).tap(); await world(290 + 5 * 65, 500);
@@ -26,6 +30,7 @@ await page.getByRole('button', { name: /Soltar/ }).tap(); await page.waitForTime
 expect(/bandera 3/.test(await bubble()), 'rampas: altura 1 debía llegar a la 3 → ' + await bubble());
 await page.waitForTimeout(800); await closeCards();
 expect(cards.includes('Más alto, más lejos'), 'rampas: faltó el descubrimiento de altura');
+expect(cards.includes('El cuaderno que rodó'), 'historia: faltó la tarjeta de cierre del capítulo 1');
 
 // Puentes (Explorador): sin pilar se cae; con pilar central cruza
 await open('puentes', 0);
@@ -184,6 +189,16 @@ await page.goto(base + '#yo'); await page.waitForSelector('#me-ctl button'); awa
 expect(JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem('we.avatar')))) === '[1,0,0,1]', 'explorador: debía guardarse la elección');
 await page.locator('#b-me-close').tap(); await page.waitForSelector('.game'); await page.locator('#b-chispa').tap();
 expect(/Chispa|descubrimos|base/.test(await page.locator('#chispa-t').textContent()), 'portal: Chispa debía hablar al tocarla');
+
+// Historia: no avanza sola; el capítulo 2 se cierra al volver de un juego cuyo descubrimiento ya se tiene
+await page.goto(base + '#historia'); await page.waitForSelector('#b-story-go');
+expect(await page.locator('.chap.done').count() === 1, 'historia: debía haber 1 capítulo terminado');
+expect(/río/.test(await page.locator('#story-t').textContent()), 'historia: el capítulo 2 debía plantear el río');
+await page.locator('#b-story-go').tap(); await page.waitForSelector('#stage canvas'); expect(/#puentes$/.test(page.url()), 'historia: el capítulo 2 debía abrir puentes');
+await page.goto(base + '#historia'); await page.waitForSelector('#b-story-go');
+expect(await page.locator('.chap.done').count() === 2, 'historia: el capítulo 2 debía cerrarse');
+expect(/nube enorme/.test(await page.locator('#story-t').textContent()), 'historia: debía mostrar el cabo suelto del capítulo 2');
+await page.locator('.chap.done').first().tap(); expect(/más alto/.test(await page.locator('#story-t').textContent()), 'historia: un capítulo terminado debía poder repasarse');
 
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);

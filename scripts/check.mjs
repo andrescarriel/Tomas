@@ -15,6 +15,12 @@ for (const g of cat) {
   if (g.status === 'live' && JSON.stringify(g).includes('PENDIENTE')) errs.push(`${g.id}: quedan campos PENDIENTE`);
   if (/https?:\/\//.test(src)) errs.push(`${g.id}: el juego no debe cargar nada externo`);
 }
+// historia: cada capítulo apunta a un juego vivo, a un descubrimiento que existe en su código y a un nivel válido
+for (const [i, c] of JSON.parse(await readFile(new URL('catalog/story.json', root), 'utf8')).entries()) {
+  const g = cat.find(g => g.id === c.game && g.status === 'live'); if (!g) { errs.push(`historia ${i + 1}: juego "${c.game}" no está en vivo`); continue; }
+  if (!(await readFile(new URL(`games/${c.game}/game.js`, root), 'utf8')).includes(`('${c.disc}'`)) errs.push(`historia ${i + 1}: "${c.disc}" no es un descubrimiento de ${c.game}`);
+  if (!(c.level >= 0 && c.level < (g.levels || [0, 0, 0]).length)) errs.push(`historia ${i + 1}: nivel inválido`);
+}
 // narración: cada entrada del manifiesto tiene su archivo
 const man = JSON.parse(await readFile(new URL('audio/manifest.json', root), 'utf8').catch(() => '{}'));
 const { stat } = await import('node:fs/promises');
