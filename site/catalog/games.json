@@ -1,5 +1,39 @@
 [
  {
+  "id": "lupo",
+  "title": "Lupo el saltarín",
+  "category": "jugar",
+  "question": "¿Puedes llegar hasta el globo?",
+  "concept": "Juego de plataformas de pura diversión: coordinar dos manos (caminar y saltar), calcular distancias y volver a intentar. Sin vidas, sin reloj y sin forma de perder",
+  "ages": "5-9",
+  "discoveries": 3,
+  "status": "live",
+  "mission": {
+   "title": "El suelo es lava",
+   "text": "Pongan cojines y toallas en el suelo como plataformas. Hay que cruzar la sala sin pisar el suelo. ¿Quién arma el camino más difícil?"
+  },
+  "isNew": true,
+  "levels": [
+   [
+    "🌿",
+    "Bosque"
+   ],
+   [
+    "🏖️",
+    "Playa"
+   ],
+   [
+    "☁️",
+    "Nubes"
+   ]
+  ],
+  "parents": {
+   "real": "Este juego es sobre todo para divertirse. Practica coordinar las dos manos, calcular distancias y, sobre todo, volver a intentar tras fallar un salto.",
+   "model": "No se puede perder: si el personaje cae a un hueco, una burbuja lo devuelve al último lugar firme, y las gelatinas solo lo empujan. Cada camino es distinto, dura alrededor de un minuto y termina en un globo, para que haya pausas naturales. Bosque no tiene huecos; Playa y Nubes sí. Necesita dos dedos a la vez, así que puede costarle a un niño de 5 años al principio.",
+   "sources": "Sin contenido científico que verificar."
+  }
+ },
+ {
   "id": "carreritas",
   "title": "Carreritas locas",
   "category": "jugar",
@@ -46,7 +80,6 @@
    "title": "Avión de papel",
    "text": "Hagan un avión de papel y cuelguen un aro o armen uno con los brazos. ¿Cuántas veces pasa el avión por el aro?"
   },
-  "isNew": true,
   "levels": [
    [
     "☁️",

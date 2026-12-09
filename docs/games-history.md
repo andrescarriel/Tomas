@@ -44,3 +44,6 @@ Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué ll
 
 ## 2026-12-08 · carreritas
 - Pedido: "otro juego de carreritas pero que tenga como darse vueltas y meterse en distintos lugares". Se creó Carreritas locas (vista superior, auto sigue al dedo, trompos, pista con rivales y ciudad con túnel/lavadero/pintura/garaje/lodo, modo noche).
+
+## 2026-12-09 · lupo
+- Pedido: "ahora uno tipo Mario bros". Se creó Lupo el saltarín: plataformas con personaje, enemigos y meta originales (zorrito, gelatinas, resortes, globo). Primer juego con controles de mantener apretado (flechas) y teclado.

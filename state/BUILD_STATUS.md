@@ -25,9 +25,11 @@
 
 - `saltarin` (categoría nueva «Solo jugar»): carrera con saltos y volteretas, sin vidas ni reloj; pedido del adulto de algo más divertido y menos educativo. Meta cada ~30 s como pausa natural.
 
-- `nave` (Solo jugar): nave que sube al mantener el dedo; anillos, estrellas, rocas que se rompen; 3 mundos. Publicado como v9 `1796768810`→ver historial. Pendiente pedido: juego de plataformas original.
+- `nave` (Solo jugar): nave que sube al mantener el dedo; anillos, estrellas, rocas que se rompen; 3 mundos. Publicado como v9 `1796768810`→ver historial.
 
 - `carreritas` (Solo jugar): vista superior, el auto sigue al dedo; trompos, pista con rivales y vueltas, ciudad con túnel/lavadero/pintura/garaje turbo/lodo, modo noche con faros. Publicado como v10.
+
+- `lupo` (Solo jugar): plataformas original; flechas que se mantienen + botón de salto (también teclado); burbuja de rescate en vez de perder. Publicado como v11. Riesgo: usar dos dedos a la vez en iPad no está probado en dispositivo real.
 
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.

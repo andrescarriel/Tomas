@@ -166,6 +166,14 @@ await open('carreritas', 1);
 await page.waitForTimeout(2200); await closeCards();
 expect(cards.includes('Explorador de la ciudad'), 'carreritas: visitar los 5 lugares debía dar el descubrimiento → ' + await bubble());
 
+// Lupo (Playa, con huecos): mantener la flecha derecha y saltar seguido hasta llegar al globo; las caídas se rescatan
+await open('lupo', 1);
+{ const r = await page.locator('#controls').getByRole('button', { name: 'Derecha' }).boundingBox(), j = await page.locator('#controls').getByRole('button', { name: /Saltar/ }).boundingBox();
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); let ok = false;
+  for (let i = 0; i < 130 && !ok; i++) { await page.keyboard.down('Space'); await page.waitForTimeout(260); await page.keyboard.up('Space'); await page.waitForTimeout(440); ok = /globo/.test(await bubble()) && !/Lleva a Lupo/.test(await bubble()); }
+  await page.mouse.up(); expect(ok, 'lupo: debía llegar al globo manteniendo la flecha y saltando → ' + await bubble()); expect(j.width >= 120, 'lupo: el botón de salto debe ser grande'); }
+await page.waitForTimeout(1500); await closeCards(); expect(cards.includes('¡Al globo!'), 'lupo: faltó el descubrimiento del globo');
+
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
