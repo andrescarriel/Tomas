@@ -179,6 +179,15 @@ await open('lupo', 1);
   await page.mouse.up(); expect(ok, 'lupo: debía llegar al globo manteniendo la flecha y saltando → ' + await bubble()); expect(j.width >= 120, 'lupo: el botón de salto debe ser grande'); }
 await page.waitForTimeout(1500); await closeCards(); expect(cards.includes('¡Al globo!'), 'lupo: faltó el descubrimiento del globo');
 
+// Carrera de las fuerzas: en barro gana el carro de tacos (descubrimiento); en hielo, el de ruedas lisas pierde y recibe una pista, no un castigo
+await open('fuerzas', 0);
+{ const run = async car => { await world(200 + car * 300, 260); await page.getByRole('button', { name: /Correr/ }).tap(); for (let i = 0; i < 80 && !/Tuerca/.test(await bubble()); i++) await page.waitForTimeout(500); const b = await bubble(); await page.waitForTimeout(1600); await closeCards(); await page.waitForTimeout(400); await closeCards(); return b; };
+  expect(/barro/.test(await bubble()), 'fuerzas: la primera pista debía ser de barro → ' + await bubble());
+  let b = await run(1); expect(/antes que Tuerca/.test(b), 'fuerzas: Trepador debía ganar en el barro → ' + b); expect(cards.includes('Tacos para el barro'), 'fuerzas: faltó el descubrimiento de los tacos');
+  await page.getByRole('button', { name: 'Otra' }).tap(); expect(/hielo/.test(await bubble()), 'fuerzas: la segunda pista debía ser de hielo');
+  b = await run(0); expect(/hielo tu carro resbaló/.test(b), 'fuerzas: Rayo debía perder en el hielo con una pista → ' + b);
+  await world(200 + 300, 470); expect(/descubrimientos/.test(await bubble()) || /Cometa/.test(await bubble()) || /Tuerca/.test(await bubble()), 'fuerzas: el garaje debía responder'); }
+
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');
 expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');

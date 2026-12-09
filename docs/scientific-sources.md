@@ -40,3 +40,7 @@ Clasificación: caída y salto = modelo simplificado; "apagar la gravedad" = **e
 
 ## Estado de verificación
 Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nivel escolar, redactados desde el conocimiento del modelo; **no se contrastaron con fuentes externas en la sesión de creación**. Antes de añadir afirmaciones menos básicas, usar la skill `game-science-validation` y anotar aquí la fuente consultada (NASA Climate Kids, USGS Water Science School, NOAA SciJinks, Exploratorium, libros de texto).
+
+## fuerzas
+- **Cierto:** la fricción entre rueda y suelo es lo que permite acelerar, frenar y girar; en hielo es muy baja y los clavos la aumentan. En suelo blando, los tacos se agarran y una rueda lisa patina y se hunde. Con poca fricción un cuerpo conserva su velocidad (inercia). En un choque, el cuerpo con más masa cambia menos su velocidad; con la misma fuerza, más masa acelera menos (a = F/m).
+- **Simplificado:** valores fijos de agarre y resistencia por rueda y suelo, elegidos para que la diferencia se vea (no medidos). Sin aire, sin derrape ni motor real. La rival va a velocidad constante. Fuente: física escolar (leyes de Newton, fricción); no se consultó una fuente externa nueva.
