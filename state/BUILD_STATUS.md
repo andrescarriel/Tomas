@@ -31,6 +31,10 @@
 
 - `lupo` (Solo jugar): plataformas original; flechas que se mantienen + botón de salto (también teclado); burbuja de rescate en vez de perder. Publicado como v11. Riesgo: usar dos dedos a la vez en iPad no está probado en dispositivo real.
 
+## Investigación de engagement (2026-12-09)
+- Tres informes en `docs/research/` y síntesis en `docs/engagement-patterns.md` (12 patrones, tabla por edad, filtros de fusión, auditoría de los 11 juegos). Solo se pudo usar el buscador; ver límites en la guía.
+- Siguiente propuesto: capa de plataforma (álbum con siluetas, creaciones guardadas, despedida con misión, ficha de observación) y luego juegos nuevos de «construir y probar».
+
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
 - Que un niño de 5 años entienda cada juego en < 30 s sin ayuda.

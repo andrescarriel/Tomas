@@ -16,6 +16,7 @@ Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maxi
 
 ## Dónde está cada cosa
 - Juegos y catálogo: `site/games/`, `site/catalog/games.json` · Componentes: `docs/architecture.md`
+- Patrones de engagement sano y método para fusionar mecánica + tema: `docs/engagement-patterns.md` (investigación en `docs/research/`)
 - Skills propias: `.claude/skills/` (índice en `docs/skills.md`) · Decisiones: `docs/decisions.md` · Historial, feedback y backlog: `docs/games-history.md`
 - Estado y próximos pasos: `state/BUILD_STATUS.md` (léelo al empezar; actualízalo al terminar)
 
