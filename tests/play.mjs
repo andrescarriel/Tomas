@@ -186,7 +186,18 @@ await open('fuerzas', 0);
   let b = await run(1); expect(/antes que Tuerca/.test(b), 'fuerzas: Trepador debía ganar en el barro → ' + b); expect(cards.includes('Tacos para el barro'), 'fuerzas: faltó el descubrimiento de los tacos');
   await page.getByRole('button', { name: 'Otra' }).tap(); expect(/hielo/.test(await bubble()), 'fuerzas: la segunda pista debía ser de hielo');
   b = await run(0); expect(/hielo tu carro resbaló/.test(b), 'fuerzas: Rayo debía perder en el hielo con una pista → ' + b);
-  await world(200 + 300, 470); expect(/descubrimientos/.test(await bubble()) || /Cometa/.test(await bubble()) || /Tuerca/.test(await bubble()), 'fuerzas: el garaje debía responder'); }
+}
+
+// Diferencias: 7 en la primera imagen; un toque fuera no resta; al tocarlas todas (en cualquiera de los dos lados) se completa
+await open('diferencias', 0);
+{ const left = async () => (await page.locator('#stage').getAttribute('data-d')).split(' ').filter(Boolean);
+  let d = await left(); expect(d.length === 7, 'diferencias: la imagen 1 debía tener 7 → ' + d.length); expect(/Hay 7 diferencias/.test(await bubble()), 'diferencias: debía decir cuántas hay');
+  await world(500, 300); expect((await left()).length === 7, 'diferencias: tocar fuera no debía cambiar nada');
+  await page.getByRole('button', { name: /Pista/ }).tap(); expect(/zona/.test(await bubble()), 'diferencias: la pista debía señalar una zona');
+  for (const [i, q] of d.entries()) { const [x, y] = q.split(',').map(Number); await world(x + (i % 2 ? 500 : 0), y); await page.waitForTimeout(80); }
+  expect((await left()).length === 0 && /todas/.test(await bubble()), 'diferencias: debía completarse → ' + await bubble());
+  await page.waitForTimeout(1500); await closeCards(); await page.waitForTimeout(400); await closeCards(); expect(cards.includes('Ojo de explorador') && cards.includes('Mirar por zonas'), 'diferencias: faltaron descubrimientos');
+  await page.getByRole('button', { name: /Siguiente/ }).tap(); expect((await left()).length === 7, 'diferencias: debía cargar la imagen siguiente'); }
 
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');

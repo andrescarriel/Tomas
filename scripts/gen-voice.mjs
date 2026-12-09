@@ -21,6 +21,7 @@ const cat = JSON.parse(await readFile(new URL('site/catalog/games.json', root), 
 const phrases = new Set(), owner = {}; // owner: frase → juego en cuyo paquete de audio va
 const add = (t, g) => { if (t && !phrases.has(t)) { phrases.add(t); owner[t] = g; } };
 EXTRA.forEach(t => add(t, t.startsWith('Solo') ? 'puentes' : 'rampas'));
+for (let n = 7; n <= 20; n++) add(`Hay ${n} diferencias.`, 'diferencias');
 // frases de Chispa y del portal (paquete "core")
 ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.', '¡Qué buen rato! Tu misión en la vida real:',
   'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!'].forEach(t => add(t, 'core'));

@@ -50,3 +50,6 @@ Ya cubiertos del listado original: puente para un camión, rampas, ¿por qué ll
 
 ## fuerzas — Carrera de las fuerzas (2026-12-09)
 Pedido del adulto: carrera con elección de distintos carros (le encanta en Roblox). Filtros de fusión: isomorfismo sí (elegir ruedas = entender fricción), sustitución no (con otro tema el juego no funciona), tramposo no (no se gana sin leer la pista). Niveles: Pista (suelo parejo, 4 temas que rotan), Rutas (cada carril un suelo), Taller (armar ruedas + carga). Equilibrado con bot en Chromium: barro→tacos, hielo→clavos, liso→lisas. Sin feedback real todavía.
+
+## diferencias — Busca las diferencias (2026-12-09)
+Pedido del adulto: diferencias entre dos imágenes, mínimo 39 imágenes, de 7 a 20 diferencias. Comprobado en Chromium: 39 imágenes distintas y conteos 7→20. Sin feedback real todavía; vigilar si 16–20 en media pantalla de iPad resulta demasiado denso.

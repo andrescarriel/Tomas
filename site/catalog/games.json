@@ -34,6 +34,40 @@
     }
   },
   {
+    "id": "diferencias",
+    "title": "Busca las diferencias",
+    "category": "logica",
+    "question": "¿Qué cambió entre las dos imágenes?",
+    "concept": "Atención visual y comparación con método: mirar zona por zona y nombrar qué atributo cambió (color, tamaño, cantidad, giro, ausencia)",
+    "ages": "5-10",
+    "discoveries": 5,
+    "status": "live",
+    "mission": {
+      "title": "¿Qué cambió en la mesa?",
+      "text": "Pongan cinco cosas sobre la mesa. Uno cierra los ojos y el otro cambia una sola: la quita, la gira o la cambia de lugar. ¿Cuál fue? Luego prueben con ocho cosas."
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🔎",
+        "7 a 10"
+      ],
+      [
+        "🧐",
+        "11 a 15"
+      ],
+      [
+        "🦅",
+        "16 a 20"
+      ]
+    ],
+    "parents": {
+      "real": "Encontrar diferencias ejercita la atención sostenida y la comparación sistemática. Nombrar qué cambió (color, tamaño, cantidad, orientación) da vocabulario para describir y clasificar, base de la observación científica.",
+      "model": "Las imágenes las dibuja el juego a partir de un número: 39 fijas (13 por nivel) y sorpresas sin límite. Cada diferencia cambia un solo atributo de un objeto. No hay reloj ni penalización por tocar donde no es.",
+      "sources": "Juego de observación; no afirma hechos científicos. No promete mejoras de atención fuera del juego."
+    }
+  },
+  {
     "id": "lupo",
     "title": "Lupo el saltarín",
     "category": "jugar",
