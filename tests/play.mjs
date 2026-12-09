@@ -174,6 +174,17 @@ await open('lupo', 1);
   await page.mouse.up(); expect(ok, 'lupo: debía llegar al globo manteniendo la flecha y saltando → ' + await bubble()); expect(j.width >= 120, 'lupo: el botón de salto debe ser grande'); }
 await page.waitForTimeout(1500); await closeCards(); expect(cards.includes('¡Al globo!'), 'lupo: faltó el descubrimiento del globo');
 
+// Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
+await page.goto(base + '#base'); await page.waitForSelector('.toy');
+expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');
+expect(await page.locator('.toy.miss').count() >= 1, 'base: debía mostrar siluetas de lo que falta');
+await page.locator('.toy:not(.miss)').first().tap(); expect((await page.locator('#base-t').textContent()).length > 3, 'base: tocar un objeto debía decir su nombre');
+await page.locator('.toy.miss').first().tap(); expect(/misterio/.test(await page.locator('#base-t').textContent()), 'base: la silueta debía invitar a descubrir');
+await page.goto(base + '#yo'); await page.waitForSelector('#me-ctl button'); await page.locator('#me-ctl button').first().tap(); await page.locator('#me-ctl button').nth(3).tap();
+expect(JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem('we.avatar')))) === '[1,0,0,1]', 'explorador: debía guardarse la elección');
+await page.locator('#b-me-close').tap(); await page.waitForSelector('.game'); await page.locator('#b-chispa').tap();
+expect(/Chispa|descubrimos|base/.test(await page.locator('#chispa-t').textContent()), 'portal: Chispa debía hablar al tocarla');
+
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }

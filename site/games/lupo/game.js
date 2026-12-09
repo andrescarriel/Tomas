@@ -36,7 +36,8 @@ WE.register('lupo', {
     function finish() {
       st.phase = 'done'; st.vx = 0; api.sfx('good'); again.hidden = false;
       for (let i = 0; i < 60; i++) st.fx.push({ x: st.bx - 300 + Math.random() * 600, y: 100 + Math.random() * 200, vx: (Math.random() - .5) * 220, vy: -Math.random() * 200, col: COLS[i % 4], life: 2 + Math.random(), r: 6 + Math.random() * 5 });
-      api.say('¡Llegaste al globo! ¿Otro camino?');
+      const prev = api.best(st.n); done.hidden = false;
+      api.say((prev && st.n > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste al globo! ¿Otro camino?'); mark = Math.max(prev, st.n);
       api.after(900, () => {
         if (st.sprung) api.discover('resorte', '🌀', '¡Resorte!', 'Los resortes te lanzan muy alto. Así se llega a las plataformas de arriba.');
         if (st.squished >= 2) api.discover('gelatina', '🍮', 'Rebota en la gelatina', 'Si caes encima de una gelatina, rebotas. Si la tocas de lado, solo te empuja un poquito.');
@@ -110,8 +111,10 @@ WE.register('lupo', {
     bl.setAttribute('aria-label', 'Izquierda'); br.setAttribute('aria-label', 'Derecha');
     const bj = hold(api.button('⤴️', 'Saltar', () => {}, 'go'), jumpPress, jumpRelease); bj.style.minWidth = '150px'; bj.style.marginLeft = '40px';
     const tint = api.button('🎨', 'Color', () => { st.col = (st.col + 1) % COLS.length; api.sfx('tap'); });
-    const again = api.button('🔁', 'Otro', () => { again.hidden = true; build(); api.sfx('go'); }); again.hidden = true;
-    api.controls.append(bl, br, tint, again, bj);
+    let mark = api.mark();
+    const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
+    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; build(); api.sfx('go'); }); again.hidden = true;
+    api.controls.append(bl, br, tint, again, done, bj);
     const kd = e => { if (e.key === 'ArrowLeft') st.left = true; else if (e.key === 'ArrowRight') st.right = true; else if ((e.key === ' ' || e.key === 'ArrowUp') && !e.repeat) jumpPress(); else return; e.preventDefault(); };
     const ku = e => { if (e.key === 'ArrowLeft') st.left = false; else if (e.key === 'ArrowRight') st.right = false; else if (e.key === ' ' || e.key === 'ArrowUp') jumpRelease(); };
     addEventListener('keydown', kd); addEventListener('keyup', ku);
@@ -141,7 +144,7 @@ WE.register('lupo', {
         ctx.fillStyle = '#c98f4a'; A.rr(ctx, st.bx - 40, by - 50, 80, 50, 8); ctx.fill(); ctx.stroke();
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1; ctx.restore();
-        star(ctx, 46, 44, 22, 0); ctx.fillStyle = INK; ctx.font = '800 40px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(st.n, 80, 46);
+        star(ctx, 46, 44, 22, 0); ctx.fillStyle = INK; ctx.font = '800 40px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(st.n, 80, 46); if (mark) { ctx.font = '800 24px Nunito, sans-serif'; ctx.fillText('🚩 ' + mark, 150, 48); }
         ctx.fillStyle = 'rgba(255,255,255,.5)'; A.rr(ctx, 300, 36, 400, 14, 7); ctx.fill(); ctx.fillStyle = '#ffc93c'; A.rr(ctx, 300, 36, Math.max(14, 400 * Math.min(1, st.x / st.bx)), 14, 7); ctx.fill();
       }
     });

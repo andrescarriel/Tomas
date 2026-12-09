@@ -13,11 +13,24 @@
 <main id="home">
   <header class="hero">
     <h1>Mundo Explorador</h1>
-    <p>¿Qué quieres descubrir hoy?</p>
+    <div class="guide"><button id="b-chispa" class="chispa" aria-label="Chispa, tu guía. Toca para escuchar"></button><p id="chispa-t" aria-live="polite">¡A ver, a ver! ¿Qué descubrimos hoy?</p></div>
+    <div class="mine"><button id="b-base" class="btn"><i>🔭</i>Mi base</button><button id="b-me" class="btn"><i id="me-mini"></i>Mi explorador</button></div>
   </header>
   <nav id="chips" class="chips" aria-label="Categorías"></nav>
   <section id="grid" class="grid" aria-label="Juegos"></section>
   <button id="b-grown" class="grown-gate">Para adultos: mantén presionado 2 segundos</button>
+</main>
+
+<main id="base" hidden>
+  <header class="hero"><div class="top"><button id="b-base-close" class="ib" aria-label="Volver al inicio">🏠</button><h1>Mi base</h1><span id="base-me" class="me-small"></span></div>
+    <div class="guide"><span class="chispa"></span><p id="base-t" aria-live="polite"></p></div></header>
+  <div id="base-list" class="base-list"></div>
+</main>
+
+<main id="me" hidden>
+  <header class="hero"><div class="top"><button id="b-me-close" class="ib" aria-label="Volver al inicio">🏠</button><h1>Mi explorador</h1></div></header>
+  <div id="me-big" class="me-big"></div>
+  <div id="me-ctl" class="controls"></div>
 </main>
 
 <main id="grown" hidden>
@@ -27,6 +40,14 @@
   <div class="grown-actions"><button id="b-grown-close" class="btn">Volver a los juegos</button><button id="b-wipe" class="btn">Borrar progreso guardado en este iPad</button><button id="b-snd" class="btn">Probar sonido y voz</button></div>
   <p id="snd-state" class="note" aria-live="polite"></p>
   <p class="note">Si no se oye: sube el volumen del iPad, quita el modo silencio en el Centro de control (icono de campana) y revisa que el botón 🔊 del juego no esté tachado.</p>
+  <div class="grown-list"><article><h3>Ficha de observación (para ti, en papel o de memoria)</h3>
+    <p>Nada de esto se registra en el dispositivo. Sirve para saber si el interés es sano:</p>
+    <p><b>1. Parada:</b> al decir «terminamos por hoy», ¿para tranquilo, protesta un minuto o se angustia?</p>
+    <p><b>2. Día siguiente:</b> sin mostrar el juego, pregunta «¿qué descubriste ayer?». ¿Cuenta lo que pasó o solo lo que ganó?</p>
+    <p><b>3. Mundo real:</b> ¿hizo la misión de casa o encontró un ejemplo por su cuenta?</p>
+    <p><b>4. Quién pide:</b> ¿con qué frase pide jugar? («quiero ver si…» frente a «me falta una estrella»).</p>
+    <p><b>5. Compañía:</b> ¿llama a alguien para mostrarle lo que hizo?</p>
+    <p>Tres sesiones seguidas con angustia al parar, o hablando solo de premios, son motivo para cambiar ese juego.</p></article></div>
   <div id="grown-list" class="grown-list"></div>
 </main>
 
@@ -40,7 +61,7 @@
     <button id="b-reset" class="ib" aria-label="Empezar de nuevo">↺</button>
     <button id="b-mute" class="ib" aria-label="Sonido">🔊</button>
   </header>
-  <button id="bubble" class="bubble" aria-live="polite" aria-label="Escuchar de nuevo"><span id="bubble-t"></span><i>👂</i></button>
+  <button id="bubble" class="bubble" aria-live="polite" aria-label="Escuchar de nuevo"><span id="bubble-t"></span><i class="chispa"></i></button>
   <div id="stage" class="stage"></div>
   <div id="ask" class="ask" hidden></div>
   <div id="controls" class="controls"></div>

@@ -37,7 +37,8 @@ WE.register('saltarin', {
     function finish() {
       st.phase = 'done'; api.sfx('honk'); api.sfx('good'); again.hidden = false;
       for (let i = 0; i < 60; i++) st.fx.push({ x: st.cam + 200 + Math.random() * 600, y: 80 + Math.random() * 120, vx: (Math.random() - .5) * 200, vy: -Math.random() * 200, col: COLS[i % 4], life: 2 + Math.random(), r: 6 + Math.random() * 5 });
-      api.say('¡Llegaste a la meta! ¿Otra pista?');
+      const prev = api.best(st.stars); done.hidden = false;
+      api.say((prev && st.stars > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste a la meta! ¿Otra pista?'); mark = Math.max(prev, st.stars);
       api.after(900, () => {
         if (L === 2) api.discover('luna', '🌙', 'Saltos de Luna', 'En la Luna la gravedad es más débil: los saltos son más altos y más lentos que en la Tierra.');
         if (st.flips) api.discover('voltereta', '🌀', '¡Voltereta!', 'Si tocas otra vez mientras estás en el aire, el camión da una voltereta y sube un poco más.');
@@ -81,8 +82,10 @@ WE.register('saltarin', {
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
     const bj = api.button('⤴️', 'Saltar', jump, 'go');
     const horn = api.button('📯', 'Bocina', () => api.sfx('honk'));
-    const again = api.button('🔁', 'Otra', () => { again.hidden = true; build(); st.phase = 'run'; api.sfx('go'); });
-    again.hidden = true; api.controls.append(color.el, horn, bj, again);
+    let mark = api.mark();
+    const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
+    const again = api.button('🔁', 'Otra', () => { again.hidden = true; done.hidden = true; build(); st.phase = 'run'; api.sfx('go'); });
+    again.hidden = true; api.controls.append(color.el, horn, bj, again, done);
 
     const scene = api.scene({
       label: 'Un camión corre por una pista con colinas, charcos, rocas y estrellas. Toca para saltar',
@@ -117,7 +120,7 @@ WE.register('saltarin', {
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x - c, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1;
         /* marcador y progreso */
-        star(ctx, 46, 44, 22, 0); ctx.fillStyle = L === 2 ? '#fff' : INK; ctx.font = '800 40px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(st.stars, 80, 46);
+        star(ctx, 46, 44, 22, 0); ctx.fillStyle = L === 2 ? '#fff' : INK; ctx.font = '800 40px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(st.stars, 80, 46); if (mark) { ctx.font = '800 24px Nunito, sans-serif'; ctx.fillText('🚩 ' + mark, 150, 48); }
         ctx.fillStyle = 'rgba(255,255,255,.5)'; A.rr(ctx, 300, 36, 400, 14, 7); ctx.fill(); ctx.fillStyle = '#ffc93c'; A.rr(ctx, 300, 36, Math.max(14, 400 * Math.min(1, (c + TX) / (LEN - 420))), 14, 7); ctx.fill();
         if (st.phase === 'ready') { ctx.fillStyle = L === 2 ? '#fff' : INK; ctx.font = '800 44px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👆', 500, 250 + Math.sin(t * 4) * 10); }
       }

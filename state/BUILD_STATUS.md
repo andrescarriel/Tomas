@@ -36,6 +36,11 @@
 - Ampliada con Roblox/Fortnite y videos cortos (2 informes más). Propuesta ajustada: personaje propio + base que crece como centro de la capa de plataforma; aperturas «en mitad de la acción».
 - Siguiente propuesto: capa de plataforma (álbum con siluetas, creaciones guardadas, despedida con misión, ficha de observación) y luego juegos nuevos de «construir y probar».
 
+## Capa de plataforma (2026-12-09, v12)
+- Chispa (guía con voz; reglas en `docs/character.md`), explorador propio opcional (`#yo`), base con un objeto por descubrimiento y siluetas (`#base`), despedida con la misión real, ficha de observación en la zona de adultos, marca propia + botón Terminar en `saltarin`, `nave` y `lupo`.
+- Pendiente de lo aprobado: finales con drama por sucesos del mundo, historia por capítulos, aperturas «en mitad de la acción», explorador dentro de los juegos, guardar creaciones (mapa del robot, puente), retos «te reto», pistas con «una idea y un giro» en los juegos de acción.
+- Sin confirmar en iPad: que `localStorage` sobreviva entre días (el adulto respondió «ok» sin detalle).
+
 ## Sin probar (requiere una persona)
 - Safari en iPad real: toques, voz en español, sonido, áreas seguras, rendimiento.
 - Que un niño de 5 años entienda cada juego en < 30 s sin ayuda.

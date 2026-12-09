@@ -204,7 +204,25 @@
 
   const found = id => store.get('disc.' + id, []);
 
+  /* ---------- Chispa (guía recurrente) y explorador propio: dibujos SVG originales ---------- */
+  const K = 'stroke="#16264a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const CHISPA = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6q12 14 4 26-16-8-4-26z" fill="#ff7b00" ${K}/><circle cx="48" cy="60" r="32" fill="#ffd23f" ${K}/><circle cx="38" cy="56" r="5" fill="#16264a"/><circle cx="58" cy="56" r="5" fill="#16264a"/><path d="M38 70q10 9 20 0" fill="none" ${K}/><rect x="66" y="66" width="24" height="28" rx="5" fill="#fff" ${K}/><path d="M72 75h12M72 83h12" fill="none" stroke="#16264a" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const AVC = ['#ff8c42', '#3aa0e8', '#2fbf71', '#b388eb', '#ff8fb1', '#ffc93c'], AVN = [AVC.length, 4, 3, 4];
+  function avatarSVG(a) {
+    const col = AVC[a[0]];
+    const ears = ['', `<path d="M38 46 28 14l30 16zM82 46l10-32-30 16z" fill="${col}" ${K}/>`, `<path d="M46 38q-8-26-18-22M74 38q8-26 18-22" fill="none" ${K}/><circle cx="27" cy="15" r="6" fill="#ffc93c" ${K}/><circle cx="93" cy="15" r="6" fill="#ffc93c" ${K}/>`, `<ellipse cx="44" cy="22" rx="10" ry="24" fill="${col}" ${K}/><ellipse cx="76" cy="22" rx="10" ry="24" fill="${col}" ${K}/>`][a[1]];
+    const eyes = ['<circle cx="48" cy="68" r="6" fill="#16264a"/><circle cx="72" cy="68" r="6" fill="#16264a"/>', `<circle cx="47" cy="68" r="11" fill="#fff" ${K}/><circle cx="73" cy="68" r="11" fill="#fff" ${K}/><circle cx="49" cy="69" r="4.5" fill="#16264a"/><circle cx="75" cy="69" r="4.5" fill="#16264a"/>`, `<path d="M40 70a8 8 0 0 1 16 0M64 70a8 8 0 0 1 16 0" fill="none" ${K}/>`][a[2]];
+    const acc = ['', `<path d="M36 42h48l-9-22H45z" fill="#e63946" ${K}/>`, `<rect x="33" y="58" width="25" height="19" rx="6" fill="rgba(255,255,255,.4)" ${K}/><rect x="62" y="58" width="25" height="19" rx="6" fill="rgba(255,255,255,.4)" ${K}/>`, `<path d="M26 100q34 16 68 0l4 14q-38 14-76 0z" fill="#3aa0e8" ${K}/>`][a[3]];
+    return `<svg viewBox="0 -6 120 136" aria-hidden="true">${ears}<ellipse cx="60" cy="80" rx="42" ry="44" fill="${col}" ${K}/><ellipse cx="60" cy="96" rx="24" ry="20" fill="#fff" opacity=".45"/>${eyes}<path d="M50 90q10 10 20 0" fill="none" ${K}/>${acc}</svg>`;
+  }
+  const avatar = () => { const a = store.get('avatar', [0, 0, 0, 0]); return Array.isArray(a) && a.length === 4 && a.every((v, i) => v >= 0 && v < AVN[i]) ? a : [0, 0, 0, 0]; };
+  const LINES = ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.'];
+  let line = 0;
+  function chispaSay(text, parts) { $('chispa-t').textContent = text; if (parts) speak(parts); }
+  for (const n of document.querySelectorAll('.chispa')) n.innerHTML = CHISPA;
+
   function renderHome() {
+    $('me-mini').innerHTML = avatarSVG(avatar());
     const chips = $('chips'), grid = $('grid'); chips.textContent = ''; grid.textContent = '';
     const used = ['todos', ...Object.keys(CATS).filter(k => catalog.some(g => g.category === k))];
     if (used.length > 2) for (const k of used) chips.append(el('button', { cls: 'chip', 'aria-pressed': String(k === cat), on: { click() { cat = k; WE.sfx('tap'); renderHome(); } } }, CATS[k]));
@@ -244,10 +262,15 @@
       scene(o) { return WE.scene(stage, o); },
       after(ms, f) { setTimeout(() => { if (alive()) f(); }, ms); },
       has(id) { return found(game.id).includes(id); },
+      home() { if (alive()) $('b-home').onclick(); },
+      /* marca propia por juego y nivel (sin reloj): best(v) guarda si mejora y devuelve la marca anterior */
+      mark() { return store.get('best.' + game.id + '.' + level, 0); },
+      best(v) { const k = 'best.' + game.id + '.' + level, p = store.get(k, 0); if (v > p) store.set(k, v); return p; },
       /* registra un descubrimiento (una sola vez) y muestra su tarjeta */
       discover(id, icon, title, text, then) {
         if (!alive()) return false;
-        const d = found(game.id);
+        const d = found(game.id), toys = store.get('toy.' + game.id, {});
+        if (!toys[id]) { toys[id] = [icon, title]; store.set('toy.' + game.id, toys); } // objeto para la base
         if (d.includes(id)) { if (then) then(); return false; }
         d.push(id); store.set('disc.' + game.id, d); setStars();
         showCard({ icon, kicker: '¡Descubrimiento!', title, text, then: () => {
@@ -294,7 +317,10 @@
     $('g-title').textContent = cur.title; setStars();
     inst = WE.games[cur.id].mount(makeApi()) || {};
   }
+  let openedAt = 0;
+  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; };
   function openGame(g) {
+    hideExtra(); openedAt = performance.now();
     cur = g; store.set('seen.' + g.id, true); $('grown').hidden = true; $('home').hidden = true; $('play').hidden = false; document.title = g.title + ' · Mundo Explorador';
     if (WE.games[g.id]) return mount();
     $('bubble-t').textContent = 'Cargando…';
@@ -303,10 +329,42 @@
     s.onerror = () => { $('bubble-t').textContent = 'No se pudo cargar el juego. Vuelve al inicio e inténtalo otra vez.'; };
     document.head.append(s);
   }
-  function showHome() { $('grown').hidden = true; $('b-wipe').textContent = 'Borrar progreso guardado en este iPad'; unmount(); cur = null; queue.length = 0; cardOpen = false; $('card').hidden = true; $('play').hidden = true; $('home').hidden = false; document.title = 'Mundo Explorador'; renderHome(); }
-  function route() { const g = catalog.find(g => g.id === location.hash.slice(1)); if (g) openGame(g); else showHome(); }
+  function showHome() { hideExtra(); $('grown').hidden = true; $('b-wipe').textContent = 'Borrar progreso guardado en este iPad'; unmount(); cur = null; queue.length = 0; cardOpen = false; $('card').hidden = true; $('play').hidden = true; $('home').hidden = false; document.title = 'Mundo Explorador'; renderHome(); }
+  /* base: un estante por juego; cada descubrimiento es un objeto que se puede tocar, y lo que falta se ve en silueta */
+  function showBase() {
+    showHome(); $('home').hidden = true; $('base').hidden = false; document.title = 'Mi base · Mundo Explorador'; window.scrollTo(0, 0);
+    $('base-me').innerHTML = avatarSVG(avatar());
+    const list = $('base-list'), tip = t => { $('base-t').textContent = t; }; list.textContent = ''; let n = 0;
+    for (const g of catalog) {
+      const d = found(g.id), toys = store.get('toy.' + g.id, {}), row = el('div', { cls: 'shelf' }); n += d.length;
+      for (const id of d) {
+        const t = toys[id] || ['⭐', 'Descubrimiento'];
+        row.append(el('button', { cls: 'toy', 'aria-label': t[1], on: { click(e) { unlock(); const b = e.currentTarget; b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); WE.sfx('pop'); tip(t[1]); speak(t[1]); } } }, t[0]));
+      }
+      for (let i = d.length; i < g.discoveries; i++) row.append(el('button', { cls: 'toy miss', 'aria-label': 'Por descubrir', on: { click() { unlock(); WE.sfx('tap'); const m = 'Este todavía es un misterio. ¡Se descubre jugando!'; tip(m); speak(m); } } }, '?'));
+      list.append(el('section', { cls: 'shelf-box' }, el('button', { cls: 'shelf-h', on: { click() { WE.sfx('pop'); location.hash = g.id; } } }, el('img', { src: 'games/' + g.id + '/thumb.svg', alt: '' }), el('b', null, g.title)), row));
+    }
+    tip(n ? 'Esta es tu base. Aquí guardas lo que descubres. Toca cada cosa.' : 'Tu base está vacía. ¡Juega y descubre para llenarla!');
+  }
+  /* explorador propio (opcional): se arma con piezas, sin escribir nada */
+  function showMe() {
+    showHome(); $('home').hidden = true; $('me').hidden = false; document.title = 'Mi explorador · Mundo Explorador'; window.scrollTo(0, 0);
+    const a = avatar(), draw = () => { $('me-big').innerHTML = avatarSVG(a); }, ctl = $('me-ctl'); ctl.textContent = ''; draw();
+    [['🎨', 'Color'], ['🐾', 'Forma'], ['👀', 'Ojos'], ['🎩', 'Adorno']].forEach((o, i) => ctl.append(el('button', { cls: 'btn', on: { click() { unlock(); a[i] = (a[i] + 1) % AVN[i]; store.set('avatar', a); WE.sfx('pop'); draw(); } } }, el('i', null, o[0]), o[1])));
+  }
+  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else showHome(); }
 
-  $('b-home').onclick = () => { WE.sfx('tap'); if (location.hash) location.hash = ''; showHome(); };
+  $('b-home').onclick = () => {
+    WE.sfx('tap'); const g = cur, long = performance.now() - openedAt > 40000;
+    if (location.hash) location.hash = ''; showHome();
+    /* despedida: Chispa cierra la sesión apuntando al mundo real; nunca pide quedarse */
+    if (g && long) { const m = '¡Qué buen rato! Tu misión en la vida real: '; chispaSay(m + g.mission.title + '.', [m, g.mission.title]); }
+    else chispaSay(LINES[0]);
+  };
+  $('b-chispa').onclick = () => { unlock(); WE.sfx('tap'); chispaSay(LINES[line], LINES[line]); line = (line + 1) % LINES.length; };
+  $('b-base').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'base'; };
+  $('b-me').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'yo'; speak('Arma tu explorador como tú quieras.'); };
+  $('b-base-close').onclick = $('b-me-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
   $('b-mission').onclick = () => missionCard();
   $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) { stopSpeech(); if (hush) hush.pause(); } else { unlock(); WE.sfx('tap'); } };
@@ -326,7 +384,7 @@
         p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text)));
     }
     $('snd-state').textContent = soundState();
-    $('home').hidden = true; $('grown').hidden = false; window.scrollTo(0, 0);
+    hideExtra(); $('home').hidden = true; $('grown').hidden = false; window.scrollTo(0, 0);
   };
   gate.addEventListener('pointerdown', () => { gate.classList.add('holding'); hold = setTimeout(openGrown, 2000); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) gate.addEventListener(ev, () => { gate.classList.remove('holding'); clearTimeout(hold); });

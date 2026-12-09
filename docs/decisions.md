@@ -13,3 +13,6 @@
 | 2026-12-08 | Narración pregrabada con ElevenLabs (MP3 mono 64 kbps en `site/audio/`, reproducidos con Web Audio); voz del sistema como respaldo | Voz consistente y apta para quien aún no lee, sin costo al jugar. Las frases se detectan de los textos del código (`scripts/gen-voice.mjs`); los textos compuestos se arman con trozos grabados. |
 
 - 2026-12-08 · Categoría `jugar` («Solo jugar»): juegos de diversión sin objetivo didáctico fuerte, a pedido del adulto. Siguen sin vidas, cronómetros ni recompensas compulsivas, y terminan en pausas naturales.
+
+- 2026-12-09 · Tras la investigación de engagement (`docs/engagement-patterns.md`), el adulto aprueba: (1) explorador propio opcional, sin texto libre; (2) personaje recurrente con voz — Chispa, con lista de lo que nunca dice en `docs/character.md`; (3) finales con drama por sucesos del mundo y «superar tu propia marca», sin reloj visible; (4) apoyarse en el guardado local (`localStorage`).
+- 2026-12-09 · Capa de plataforma: base con un objeto por descubrimiento (`we.toy.<id>`), siluetas de lo que falta, explorador (`we.avatar`), marca propia por juego y nivel (`we.best.<id>.<nivel>`), despedida de Chispa con la misión real al volver al portal tras ≥ 40 s de juego, ficha de observación en la zona de adultos. Rutas nuevas: `#base`, `#yo`. Audio del portal en el paquete `core`.

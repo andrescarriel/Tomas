@@ -47,7 +47,7 @@ for (const vp of [{ name: 'landscape', width: 1024, height: 768 }, { name: 'port
   await page.goto(base + '#' + catalog[0].id); await page.waitForSelector('#stage canvas'); await page.locator('#b-home').tap();
   ok(await page.locator('#home').isVisible(), `[${vp.name}] el botón de inicio no vuelve al portal`);
   await page.locator('#b-grown').dispatchEvent('pointerdown'); await page.waitForTimeout(2200);
-  ok(await page.locator('#grown article').count() === catalog.length, `[${vp.name}] la zona de adultos no muestra todas las fichas`);
+  ok(await page.locator('#grown-list article').count() === catalog.length, `[${vp.name}] la zona de adultos no muestra todas las fichas`);
   await page.locator('#b-wipe').tap(); ok(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('we.')).length === 0), `[${vp.name}] borrar progreso no limpió el almacenamiento`);
   await page.locator('#b-grown-close').tap(); ok(await page.locator('#home').isVisible(), `[${vp.name}] no se pudo salir de la zona de adultos`);
   await ctx.close();

@@ -35,7 +35,8 @@ WE.register('nave', {
     function finish() {
       st.phase = 'done'; api.sfx('good'); again.hidden = false;
       for (let i = 0; i < 60; i++) st.fx.push({ x: st.cam + 200 + Math.random() * 600, y: 100 + Math.random() * 300, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, col: COLS[i % 4], life: 2 + Math.random(), r: 6 + Math.random() * 5 });
-      api.say('¡Llegaste al planeta! ¿Otro viaje?');
+      const prev = api.best(st.stars); done.hidden = false;
+      api.say((prev && st.stars > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste al planeta! ¿Otro viaje?'); mark = Math.max(prev, st.stars);
       api.after(900, () => {
         if (L === 2) api.discover('cueva', '💎', 'Piloto de cuevas', 'Cruzaste la cueva de cristales siguiendo sus curvas. ¡Qué buen pulso!');
         if (st.rings >= 3) api.discover('anillos', '⭕', 'Atraviesa anillos', 'Para pasar por un anillo hay que subir o bajar con tiempo, antes de llegar a él.');
@@ -85,8 +86,10 @@ WE.register('nave', {
 
     const color = api.choice('Color', COLS.map(() => ({ icon: '■', label: '' })), 0, i => { st.col = i; });
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
-    const again = api.button('🔁', 'Otro', () => { again.hidden = true; build(); st.phase = 'run'; api.sfx('go'); }, 'go');
-    again.hidden = true; api.controls.append(color.el, again);
+    let mark = api.mark();
+    const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
+    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; build(); st.phase = 'run'; api.sfx('go'); }, 'go');
+    again.hidden = true; api.controls.append(color.el, again, done);
 
     const scene = api.scene({
       label: 'Una nave vuela hacia la derecha entre estrellas, anillos y rocas. Mantén el dedo para subir y suelta para bajar',
@@ -117,7 +120,7 @@ WE.register('nave', {
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x - c, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1;
         ship(ctx, TX, st.y, Math.max(-.5, Math.min(.5, st.vy / 700)) + st.spin * Math.PI * 2, t);
-        star(ctx, 46, 44, 22, 0); ctx.fillStyle = L ? '#fff' : INK; ctx.font = '800 40px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(st.stars, 80, 46);
+        star(ctx, 46, 44, 22, 0); ctx.fillStyle = L ? '#fff' : INK; ctx.font = '800 40px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(st.stars, 80, 46); if (mark) { ctx.font = '800 24px Nunito, sans-serif'; ctx.fillText('🚩 ' + mark, 150, 48); }
         ctx.fillStyle = 'rgba(255,255,255,.5)'; A.rr(ctx, 300, 36, 400, 14, 7); ctx.fill(); ctx.fillStyle = '#ffc93c'; A.rr(ctx, 300, 36, Math.max(14, 400 * Math.min(1, (c + TX) / (LEN - 420))), 14, 7); ctx.fill();
         if (st.phase === 'ready') { ctx.font = '800 44px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👆', 500, 420 + Math.sin(t * 4) * 10); }
       }
