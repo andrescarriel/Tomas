@@ -10,7 +10,7 @@ WE.register('fuerzas', {
     const L = api.level, A = api.art, INK = '#16264a';   // 0 Pista · 1 Rutas · 2 Taller
     const SURF = ['#5b6275', '#8a5a3a', '#cfefff'];                    // 0 liso · 1 barro · 2 hielo
     const MU = [[1, .5, .12], [.9, .9, .25], [.85, .6, .8]];           // agarre por rueda (0 lisas · 1 tacos · 2 clavos) y suelo
-    const RES = [[0, .55, 0], [.18, .1, .05], [.2, .4, .05]];          // resistencia al rodar
+    const RES = [[0, .7, 0], [.14, .08, .05], [.2, .4, .05]];          // resistencia al rodar
     const CARS = [
       { say: 'Rayo: ruedas lisas. Vuela en pista lisa.', col: '#e63946', w: 0, top: 1.14, m: 1, need: 0 },
       { say: 'Trepador: ruedas con tacos. Le gusta el barro.', col: '#2fbf71', w: 1, top: 1, m: 1.1, need: 0 },
@@ -26,33 +26,34 @@ WE.register('fuerzas', {
       { say: 'Hoy la pista es casi toda lisa. ¿Qué carro eliges?', s: [0, 0, 1, 0, 0, 0, 2, 0] },
       { say: 'Hoy la pista tiene de todo. ¿Qué carro eliges?', s: [1, 2, 0, 1, 2, 0, 1, 2] }
     ];
-    const LY = [197, 330, 463], TX = 220, SEG = 900, TU = 365;
-    const st = { phase: 'garage', car: 0, wheel: 0, heavy: 0, run: 0, x: 0, y: 330, ty: 330, v: 0, tu: 0, tv: 0, tuDone: false, segs: [], obs: [], fx: [], len: 0, d: [0, 0, 0], tm: [0, 0, 0], boxes: 0, cones: 0, slid: 0, f: {}, told: {}, spin: 0 };
+    const LY = [197, 330, 463], TX = 220, SEG = 900, TUS = [365, 405]; let TU = TUS[0];   // Tuerca tranquila o rápida
+    const bolt = (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); [[6, -26], [-14, 4], [-2, 4], [-8, 26], [14, -6], [2, -6]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
+    const st = { phase: 'garage', car: 0, wheel: 0, heavy: 0, run: 0, x: 0, y: 330, ty: 330, v: 0, tu: 0, tv: 0, tuDone: false, segs: [], obs: [], fx: [], len: 0, d: [0, 0, 0], tm: [0, 0, 0], boxes: 0, cones: 0, slid: 0, f: {}, told: {}, spin: 0, turbo: 0 };
     const me = () => L === 2 ? { col: '#ff7f50', w: st.wheel, top: st.heavy ? .96 : 1.06, m: st.heavy ? 2.2 : 1, shape: 6 } : Object.assign({ shape: st.car }, CARS[st.car]);
     const lane = y => Math.max(0, Math.min(2, Math.floor((y - 130) / 133.4)));
     const segAt = x => st.segs[Math.max(0, Math.min(st.segs.length - 1, Math.floor((x - 600) / SEG) + 1))];
     const surf = (x, y) => x < 600 ? 0 : segAt(x).s[lane(y)];
 
     function build() {
-      const th = THEMES[L === 0 ? st.run % 4 : 3], segs = [{ x: 0, w: 600, s: [0, 0, 0] }], obs = [];
+      const th = THEMES[L === 0 ? st.run % 4 : 3], segs = [{ x: 0, w: 600, s: [0, 0, 0] }], obs = []; let ti = 0;   // el carril libre rota: quedarse en un solo carril no alcanza
       for (let i = 0; i < 8; i++) {
         const x = 600 + i * SEG; let s;
         if (L === 1) { s = [1, 2, 0]; for (let k = 2; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [s[k], s[j]] = [s[j], s[k]]; } }
-        else s = [th.s[i], th.s[i], th.s[i]];
-        segs.push({ x, w: SEG, s });
+        else { s = [th.s[i], th.s[i], th.s[i]]; if (th.s[i]) s[(ti++ + st.run) % 3] = 0; }   // en barro o hielo siempre queda un carril liso: con habilidad, cualquier carro puede ganar
+        segs.push({ x, w: SEG, s }); obs.push({ k: 'bolt', x: x + 640, l: (i * 2 + st.run + 1) % 3 });   // rayo de turbo
         for (let l = 0; l < 3; l++) {
-          if (s[l] === 2 && L !== 1) { if (l === 0) for (let k = 0; k < 3; k++) { const free = (i + k) % 3; for (let q = 0; q < 3; q++) if (q !== free) obs.push({ k: 'cone', x: x + 150 + k * 300, l: q }); } }
-          else if (s[l] === 0 && (L > 0 || st.run % 4 === 3) && (i + l) % 2 === 0) obs.push({ k: 'box', x: x + 300 + ((i * 7 + l * 5) % 4) * 100, l });
+          if (s[l] === 2 && L !== 1) { for (let k = 0; k < 3; k++) obs.push({ k: 'cone', x: x + 150 + k * 300, l }); }
+          else if (s[l] === 0 && (L === 1 || (th.s[i] === 0 && (L > 0 || st.run % 4 === 3))) && (i + l) % 2 === 0) obs.push({ k: 'box', x: x + 300 + ((i * 7 + l * 5) % 4) * 100, l });
         }
       }
       st.len = 600 + 8 * SEG; segs.push({ x: st.len, w: 900, s: [0, 0, 0] });
-      Object.assign(st, { segs, obs, fx: [], x: 0, y: 330, ty: 330, v: 0, tu: 0, tv: 0, tuDone: false, d: [0, 0, 0], tm: [0, 0, 0], boxes: 0, cones: 0, slid: 0, f: {}, spin: 0 });
+      Object.assign(st, { segs, obs, fx: [], x: 0, y: 330, ty: 330, v: 0, tu: 0, tv: 0, tuDone: false, d: [0, 0, 0], tm: [0, 0, 0], boxes: 0, cones: 0, slid: 0, f: {}, spin: 0, turbo: 0 });
     }
     function garage() {
-      st.phase = 'garage'; build(); go.hidden = false; again.hidden = true; done.hidden = true; if (L === 2) { wheels.el.hidden = false; load.el.hidden = false; }
+      st.phase = 'garage'; build(); go.hidden = false; rival.el.hidden = false; again.hidden = true; done.hidden = true; if (L === 2) { wheels.el.hidden = false; load.el.hidden = false; }
       api.say(L === 0 ? THEMES[st.run % 4].say : L === 1 ? 'Cada carril tiene un suelo distinto. Elige un carro y busca su mejor camino.' : 'Arma tu carro: elige las ruedas y la carga. Luego toca Correr.');
     }
-    function start() { if (st.phase !== 'garage') return; st.phase = 'run'; go.hidden = true; wheels.el.hidden = true; load.el.hidden = true; api.sfx('go'); api.say('¡A correr! Mueve el dedo para cambiar de carril.'); }
+    function start() { if (st.phase !== 'garage') return; st.phase = 'run'; go.hidden = true; rival.el.hidden = true; wheels.el.hidden = true; load.el.hidden = true; api.sfx('go'); api.say('¡A correr! Mueve el dedo para cambiar de carril.'); }
     function puff(x, y, col, n) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: -Math.random() * 260, vy: (Math.random() - .5) * 260, col, life: .4 + Math.random() * .4, r: 4 + Math.random() * 6 }); }
     function once(k, text) { if (!st.told[k]) { st.told[k] = 1; api.say(text); } }
 
@@ -86,7 +87,9 @@ WE.register('fuerzas', {
       if (!st.tuDone) { st.tv = Math.min(TU, st.tv + 300 * dt); st.tu += st.tv * dt; if (st.tu >= st.len && run) st.tuDone = true; }
       const s = surf(st.x, st.y), mu = MU[c.w][s], res = RES[c.w][s];
       if (run) {
-        const vmax = 430 * c.top * (1 - res), acc = Math.min(520 / c.m, 900 * mu);
+        const tb = st.turbo > 0; st.turbo -= dt;   // turbo = más empuje; sin agarre (hielo) el empuje extra casi no sirve
+        const vmax = 430 * c.top * (1 - res) * (tb ? 1.4 : 1), acc = Math.min(520 / c.m * (tb ? 2.5 : 1), 900 * mu);
+        if (tb && Math.random() < dt * 40) puff(st.x - 50, st.y + (Math.random() - .5) * 20, Math.random() < .5 ? '#ffd60a' : '#ff7f50', 1);
         st.v = st.v < vmax ? Math.min(vmax, st.v + acc * dt) : Math.max(vmax, st.v - (150 + 1400 * res) * dt);
         const want = st.ty - st.y, lat = 520 * mu; st.y += Math.max(-lat * dt, Math.min(lat * dt, want)); st.y = Math.max(160, Math.min(500, st.y));
         st.d[s] += st.v * dt; st.tm[s] += dt;
@@ -99,8 +102,9 @@ WE.register('fuerzas', {
         if (s === 2 && mu < .3 && Math.random() < dt * 12) puff(st.x - 40, st.y, '#fff', 1);
         for (const o of st.obs) {
           if (o.hit || Math.abs(o.x - st.x) > 46 || Math.abs(LY[o.l] - st.y) > (o.k === 'cone' ? 66 : 52)) continue;
+          if (o.k === 'bolt') { o.hit = true; o.gone = true; o.vx = o.vy = 0; st.turbo = 1.8; api.sfx('go'); once('turbo', '¡Turbo! El rayo te da más empuje.'); continue; }
           o.hit = true; o.vx = st.v * 1.1; o.vy = (LY[o.l] > st.y ? 1 : -1) * 160;
-          if (o.k === 'cone') { st.cones++; st.v *= .4; st.spin = .5; api.sfx('drop'); }
+          if (o.k === 'cone') { st.cones++; st.v *= .35; st.spin = .5; api.sfx('drop'); }
           else { st.boxes++; st.v *= c.m / (c.m + .7); api.sfx('drop'); if (c.m >= 2) st.f.peso = 1; else once('caja', '¡Las cajas frenan a los carros livianos!'); puff(o.x, LY[o.l], '#c98f4a', 6); }
         }
         if (st.x >= st.len) finish();
@@ -146,7 +150,8 @@ WE.register('fuerzas', {
     const again = api.button('🔁', 'Otra', () => { api.sfx('tap'); garage(); });
     const wheels = api.choice('Ruedas', [{ icon: '⚪', label: 'Lisas' }, { icon: '🛞', label: 'Tacos' }, { icon: '📌', label: 'Clavos' }], 0, i => { st.wheel = i; });
     const load = api.choice('Carga', [{ icon: '🪶', label: 'Liviano' }, { icon: '📦', label: 'Pesado' }], 0, i => { st.heavy = i; });
-    wheels.el.hidden = load.el.hidden = true; api.controls.append(wheels.el, load.el, go, again, done);
+    const rival = api.choice('Tuerca', [{ icon: '🐢', label: 'Tranquila' }, { icon: '🐇', label: 'Rápida' }], 0, i => { TU = TUS[i]; });
+    wheels.el.hidden = load.el.hidden = true; api.controls.append(rival.el, wheels.el, load.el, go, again, done);
 
     const scene = api.scene({
       label: 'Garaje con carros de ruedas distintas y una pista con suelo liso, barro y hielo. Elige un carro y corre contra Tuerca',
@@ -181,7 +186,8 @@ WE.register('fuerzas', {
         const fx = st.len - cam; if (fx < 1100) for (let i = 0; i < 18; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#fff' : INK; ctx.fillRect(fx + j * 26, 62 + i * 26, 26, 26); }
         for (const o of st.obs) {
           const x = o.x - cam, y = LY[o.l] + (o.fy || 0); if (x < -60 || x > 1060) continue; ctx.strokeStyle = INK; ctx.lineWidth = 4;
-          if (o.k === 'cone') { ctx.fillStyle = '#ff7f50'; ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill(); ctx.stroke(); }
+          if (o.k === 'bolt') { if (!o.gone) bolt(ctx, x, y + Math.sin(t * 5 + o.x) * 4, 1.15); }
+          else if (o.k === 'cone') { ctx.fillStyle = '#ff7f50'; ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill(); ctx.stroke(); }
           else { ctx.fillStyle = '#c98f4a'; A.rr(ctx, x - 30, y - 30, 60, 60, 6); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 30, y - 30); ctx.lineTo(x + 30, y + 30); ctx.moveTo(x + 30, y - 30); ctx.lineTo(x - 30, y + 30); ctx.stroke(); }
         }
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x - cam, p.y, p.r, 0, 7); ctx.fill(); }

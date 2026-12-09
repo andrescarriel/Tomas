@@ -29,7 +29,10 @@ WE.register('carreritas', {
       if (L && st.seen.size >= 5 && !st.said) { st.said = 1; api.after(1600, () => api.discover('lugares', '🗺️', 'Explorador de la ciudad', 'Entraste al lavadero, al taller, al garaje, al lodo y al túnel. ¡Conoces toda la ciudad!')); }
     }
 
+    const bolt = (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); [[6, -26], [-14, 4], [-2, 4], [-8, 26], [14, -6], [2, -6]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
+    const BOLTS = (L === 0 ? [[500, 135], [500, 485]] : [[350, 250], [650, 470]]).map(q => ({ x: q[0], y: q[1], off: 0 }));   // rayos de turbo: vuelven a aparecer
     function step(dt) {
+      for (const b of BOLTS) { b.off -= dt; if (b.off <= 0 && Math.hypot(b.x - st.x, b.y - st.y) < 46) { b.off = 6; st.turbo = 3; api.sfx('go'); } }
       st.cool -= dt; st.turbo = Math.max(0, st.turbo - dt); st.shine = Math.max(0, st.shine - dt);
       if (st.hide > 0) { st.hide -= dt; if (st.hide <= 0) { st.x = st.out[0]; st.y = st.out[1]; st.sp = 260; api.sfx('pop'); puff(st.x, st.y, '#fff', 14, 300); } return; }
       const MAX = (st.turbo > 0 ? 520 : 340) * (L === 0 && !onTrack(st.x, st.y) ? .6 : 1);
@@ -109,6 +112,7 @@ WE.register('carreritas', {
           ctx.fillStyle = '#2f9e5b'; for (const [x, y] of [[350, 110], [650, 110], [175, 330], [895, 330]]) { ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fill(); }
         }
         for (const p of PLACES) place(ctx, p, t);
+        for (const b of BOLTS) if (b.off <= 0) bolt(ctx, b.x, b.y + Math.sin(t * 5 + b.x) * 3, 1);
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1;
         for (const r of rivals) { const [rx, ry] = rpos(r); car(ctx, rx, ry, r.a + Math.PI / 2 + r.spin * Math.PI * 2, r.col, 0, 0, t); }

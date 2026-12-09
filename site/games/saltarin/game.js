@@ -22,6 +22,7 @@ WE.register('saltarin', {
         else if (r < .42) { st.obj.push({ k: 'rock', x }); st.obj.push({ k: 'star', x, h: 150 }); }
         else if (r < .75) for (let i = 0; i < 3; i++) st.obj.push({ k: 'star', x: x + i * 70, h: [110, 170, 110][i] / (W.g < 1 ? .7 : 1) });
         else st.obj.push({ k: 'star', x, h: 250 / (W.g < 1 ? .6 : 1) }, { k: 'star', x: x + 60, h: 40 });
+        if (st.obj.length % 5 === 0) st.obj.push({ k: 'bolt', x: x + 150, h: 60 });   // rayo de turbo
       }
       st.y = gy(TX);
     }
@@ -49,7 +50,9 @@ WE.register('saltarin', {
     function step(dt) {
       if (st.phase === 'ready') { st.y = gy(TX); return; }
       const run = st.phase === 'run';
-      if (run) st.cam += SPEED * dt; else { st.doneT += dt; st.cam += SPEED * Math.max(0, 1 - st.doneT) * dt; }
+      st.turbo = Math.max(0, (st.turbo || 0) - dt); const TB = st.turbo > 0 ? 1.6 : 1;
+      if (run && TB > 1 && Math.random() < dt * 40) st.fx.push({ x: st.cam + TX - 60, y: st.y - 20, vx: -200, vy: (Math.random() - .5) * 80, col: Math.random() < .5 ? '#ffd60a' : '#ff7f50', life: .4, r: 7 });
+      if (run) st.cam += SPEED * TB * dt; else { st.doneT += dt; st.cam += SPEED * Math.max(0, 1 - st.doneT) * dt; }
       const wx = st.cam + TX, ground = gy(wx);
       st.rot += SPEED * dt / 14;
       if (st.air) {
@@ -60,7 +63,8 @@ WE.register('saltarin', {
       } else { st.y = ground; if (run && Math.random() < dt * 14) st.fx.push({ x: wx - 55, y: ground - 4, vx: -60, vy: -40, col: 'rgba(255,255,255,.6)', life: .5, r: 5 }); }
       for (const o of st.obj) {
         if (o.hit || Math.abs(o.x - wx) > 60) continue;
-        if (o.k === 'star') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 62) { o.hit = true; st.stars++; api.sfx('star'); puff(o.x, gy(o.x) - o.h, '#ffc93c', 8, 260); } }
+        if (o.k === 'bolt') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 70) { o.hit = true; st.turbo = 2; api.sfx('go'); } }
+        else if (o.k === 'star') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 62) { o.hit = true; st.stars++; api.sfx('star'); puff(o.x, gy(o.x) - o.h, '#ffc93c', 8, 260); } }
         else if (!st.air && Math.abs(o.x - wx) < 34) {
           o.hit = true;
           if (o.k === 'puddle') { api.sfx('splash'); puff(o.x, ground, '#5bc0f8', 22, 520); }
@@ -72,6 +76,7 @@ WE.register('saltarin', {
       st.fx = st.fx.filter(p => p.life > 0);
     }
 
+    const bolt = (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); [[6, -26], [-14, 4], [-2, 4], [-8, 26], [14, -6], [2, -6]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
     function star(ctx, x, y, r, t) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3 + x) * .2); ctx.fillStyle = '#ffc93c'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath();
       for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
@@ -115,7 +120,8 @@ WE.register('saltarin', {
           for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { ctx.fillStyle = (i + j) % 2 ? '#fff' : INK; ctx.fillRect(fx + 4 + i * 22, fy - 190 + j * 22 + Math.sin(t * 5 + i) * 3, 22, 22); } }
         for (const o of st.obj) {
           const x = o.x - c; if (x < -80 || x > 1080) continue; const y = gy(o.x);
-          if (o.k === 'star') { if (!o.hit) star(ctx, x, y - o.h + Math.sin(t * 3 + o.x) * 5, 24, t); }
+          if (o.k === 'bolt') { if (!o.hit) bolt(ctx, x, y - o.h + Math.sin(t * 5 + o.x) * 4, 1.1); }
+          else if (o.k === 'star') { if (!o.hit) star(ctx, x, y - o.h + Math.sin(t * 3 + o.x) * 5, 24, t); }
           else if (o.k === 'puddle') { ctx.fillStyle = o.hit ? '#3d8fc4' : '#5bc0f8'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 8, 50, 11, 0, 0, 7); ctx.fill(); ctx.stroke(); }
           else { ctx.fillStyle = W.rock; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y - 14, 30, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); }
         }
