@@ -38,6 +38,34 @@ Nunca, aunque enganchen: rachas y premios diarios · azar con rarezas · número
 | 9-10 | Estrategia, sistemas con varias variables, creación ambiciosa, secretos, juego de a dos | Tono infantil, tutoriales obligatorios, retos triviales | Modo experto, herramientas abiertas, guardar y mejorar otro día |
 | 11-12 | Identidad, crear para otros, maestría y récords personales | Sentirse vigilado, poca profundidad | Editor, estética sobria; muchos ya prefieren productos generalistas |
 
+## Qué aprovechar de Roblox, Fortnite y los videos cortos
+Detalle en `research/roblox-fortnite.md` y `research/videos-cortos-y-narrativa.md`. Misma advertencia: solo buscador, evidencia casi toda de 7-14 años.
+
+**Lo que tienen en común lo más jugado por menores en Roblox:** se entiende mirando, cada acción deja algo visible y propio, nadie pierde y siempre hay algo que enseñar a otro. **Fortnite** engancha por estructura más que por disparar: elegir dónde caer, final garantizado, partidas cortas, bailes y humor. Parte grande del tirón de ambos es cultural (amigos, youtubers) y no se puede ni conviene replicar.
+
+**De los videos cortos sirve la estructura, no la entrega.** Promesa en 1-3 s, pregunta abierta, remate que la paga. Lo dañino es autoplay, feed y recomendación. En un juego la pregunta vale más: el niño provoca la respuesta.
+
+| Mecanismo | Cómo se vería aquí | Coste | Cuidado |
+|---|---|---|---|
+| Entrar en mitad de la acción | 3 s de algo que ya está pasando + pregunta hablada ≤ 6 palabras; el niño causa algo antes del segundo 25 | Bajo | Que el gancho se pague siempre |
+| "Mira lo que pasa si…" | Invitación en vez de instrucción | Bajo | — |
+| Cadena "pero / por eso" | Cada nivel nace del anterior, no "y luego" | Bajo | — |
+| Oficios de mayor | "Hoy eres la ingeniera del puente" | Bajo | — |
+| Elegir dónde empezar | Mapa pequeño con 3-4 puntos de entrada | Bajo | — |
+| Gestos y bailes del personaje | Celebración y remate cómico al fallar | Bajo | No convertirlos en premios coleccionables al azar |
+| El "casi" honesto | Mostrar cuánto faltó de verdad | Bajo | Nunca fabricar el casi |
+| Marca propia en la escena | Una banderita donde llegó antes, sin marcador | Bajo | Sin reloj visible |
+| **Personaje propio que viaja entre juegos** | Elegido con piezas (sin texto libre: nunca un nombre real) | Medio-alto | Decidir si aparece dentro de cada juego o solo en portal y despedida |
+| **Base o laboratorio que crece** | Objetos ganados por descubrimiento que funcionan como juguetes; sustituye a las estrellas sin significado | Medio | Sin moneda ni tienda; depende de que el guardado sobreviva |
+| Editor de retos y "te reto" | El niño arma un reto y entrega la tablet | Medio | — |
+| Dos jugadores asimétricos | Uno construye, otro prueba | Medio | — |
+| Personaje recurrente con deseo y muletilla | Aparece en todos los juegos | Medio (voz) | **Riesgo alto**: escribir antes qué nunca dice (nunca necesita al niño, nunca se entristece si se va) |
+| Historia por capítulos con cabo suelto honesto | Cada juego resuelve un problema y deja una pregunta | Medio | Sin evidencia en 5-7 de si dificulta parar: probar con y sin |
+
+**Topes:** máximo ~20 s seguidos sin que el niño toque nada. La historia ayuda a empezar y volver; no garantiza aprender.
+
+**Descartado:** ciudad de roleplay completa · jardín o tycoon en tiempo real · temporadas por calendario · votaciones · robar y defender · eliminación · moneda y tienda · final en suspenso que enlaza solo · catálogo enorme de minijuegos.
+
 ## Cómo mezclar una mecánica divertida con un tema
 Método completo de 10 pasos y 8 fusiones de ejemplo en `research/etica-e-integracion.md` (sección B3). Los tres filtros que deciden:
 - **Isomorfismo**: lo que el jugador controla con el verbo central *es* la variable del concepto, y lo que decide si gana es su efecto. Si el concepto solo cabe en un menú o una pregunta, cambiar de mecánica.
@@ -58,5 +86,7 @@ Cinco observaciones del adulto: **parada** (¿para sin angustia?) · **día sigu
 | Portal | Sin presión, salida siempre visible | Álbum con siluetas, despedida que apunte a la misión real, ficha de observación para el adulto, juego de a dos |
 
 ## Decisiones abiertas (del adulto)
+- ¿Personaje propio y/o personaje recurrente? Si es sí: sin texto libre, y escribir primero la lista de lo que nunca dice.
+- ¿Final dramático por un suceso del mundo (sube la marea, se hace de noche)? Roza la regla de sin cronómetros, igual que superar tu marca.
 - ¿Se admite "superar tu propia marca" (fantasma, menos piezas que la última vez) pese a la regla de sin cronómetros? Propuesta: sí como reto opcional y sin reloj visible, solo en Inventor/Científico.
 - Comprobar en el iPad que el progreso guardado sobrevive entre días antes de apoyarse en álbum y creaciones.

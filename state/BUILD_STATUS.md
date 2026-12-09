@@ -33,6 +33,7 @@
 
 ## Investigación de engagement (2026-12-09)
 - Tres informes en `docs/research/` y síntesis en `docs/engagement-patterns.md` (12 patrones, tabla por edad, filtros de fusión, auditoría de los 11 juegos). Solo se pudo usar el buscador; ver límites en la guía.
+- Ampliada con Roblox/Fortnite y videos cortos (2 informes más). Propuesta ajustada: personaje propio + base que crece como centro de la capa de plataforma; aperturas «en mitad de la acción».
 - Siguiente propuesto: capa de plataforma (álbum con siluetas, creaciones guardadas, despedida con misión, ficha de observación) y luego juegos nuevos de «construir y probar».
 
 ## Sin probar (requiere una persona)
