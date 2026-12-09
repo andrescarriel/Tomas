@@ -142,6 +142,7 @@
         if (!dark && c.w === 2) { ctx.fillStyle = '#fff'; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(wx + i * 7, wy + (wy < 0 ? -wh / 2 : wh / 2), 3, 0, 7); ctx.fill(); } }
       }
       ctx.fillStyle = dark ? '#aab4c5' : c.col; rr(ctx, -44 - long, -22, 88 + long, 44, [0, 4, 6, 8].includes(c.shape) ? 18 : 9); ctx.fill(); ctx.stroke();
+      if (!dark && c.fl) { ctx.fillStyle = '#ff7f50'; ctx.beginPath(); [[-42 - long, -19], [-6, -13], [-28, -7], [0, 0], [-28, 7], [-6, 13], [-42 - long, 19]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffd60a'; ctx.beginPath(); [[-42 - long, -9], [-22, -5], [-34, 0], [-22, 5], [-42 - long, 9]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); }
       if (!dark) {
         ctx.fillStyle = '#d9f2ff'; rr(ctx, 4, -16, 18, 32, 5); ctx.fill(); ctx.stroke();
         if ([0, 4, 6].includes(c.shape)) { ctx.fillStyle = '#16264a'; rr(ctx, -50, -24, 9, 48, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-36, -4, 34, 8); }
@@ -230,19 +231,35 @@
   /* ---------- Chispa (guía recurrente) y explorador propio: dibujos SVG originales ---------- */
   const K = 'stroke="#16264a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
   const CHISPA = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6q12 14 4 26-16-8-4-26z" fill="#ff7b00" ${K}/><circle cx="48" cy="60" r="32" fill="#ffd23f" ${K}/><circle cx="38" cy="56" r="5" fill="#16264a"/><circle cx="58" cy="56" r="5" fill="#16264a"/><path d="M38 70q10 9 20 0" fill="none" ${K}/><rect x="66" y="66" width="24" height="28" rx="5" fill="#fff" ${K}/><path d="M72 75h12M72 83h12" fill="none" stroke="#16264a" stroke-width="3" stroke-linecap="round"/></svg>`;
-  const AVC = ['#ff8c42', '#3aa0e8', '#2fbf71', '#b388eb', '#ff8fb1', '#ffc93c'], AVN = [AVC.length, 4, 3, 4];
+  const AVC = ['#ff8c42', '#3aa0e8', '#2fbf71', '#b388eb', '#ff8fb1', '#ffc93c', '#ffd700', '#7fe0c3'], AVN = [AVC.length, 4, 3, 8];   // colores 6-7 y adornos 4-7 se canjean en el taller
   function avatarSVG(a) {
     const col = AVC[a[0]];
     const ears = ['', `<path d="M38 46 28 14l30 16zM82 46l10-32-30 16z" fill="${col}" ${K}/>`, `<path d="M46 38q-8-26-18-22M74 38q8-26 18-22" fill="none" ${K}/><circle cx="27" cy="15" r="6" fill="#ffc93c" ${K}/><circle cx="93" cy="15" r="6" fill="#ffc93c" ${K}/>`, `<ellipse cx="44" cy="22" rx="10" ry="24" fill="${col}" ${K}/><ellipse cx="76" cy="22" rx="10" ry="24" fill="${col}" ${K}/>`][a[1]];
     const eyes = ['<circle cx="48" cy="68" r="6" fill="#16264a"/><circle cx="72" cy="68" r="6" fill="#16264a"/>', `<circle cx="47" cy="68" r="11" fill="#fff" ${K}/><circle cx="73" cy="68" r="11" fill="#fff" ${K}/><circle cx="49" cy="69" r="4.5" fill="#16264a"/><circle cx="75" cy="69" r="4.5" fill="#16264a"/>`, `<path d="M40 70a8 8 0 0 1 16 0M64 70a8 8 0 0 1 16 0" fill="none" ${K}/>`][a[2]];
-    const acc = ['', `<path d="M36 42h48l-9-22H45z" fill="#e63946" ${K}/>`, `<rect x="33" y="58" width="25" height="19" rx="6" fill="rgba(255,255,255,.4)" ${K}/><rect x="62" y="58" width="25" height="19" rx="6" fill="rgba(255,255,255,.4)" ${K}/>`, `<path d="M26 100q34 16 68 0l4 14q-38 14-76 0z" fill="#3aa0e8" ${K}/>`][a[3]];
+    const acc = ['', `<path d="M36 42h48l-9-22H45z" fill="#e63946" ${K}/>`, `<rect x="33" y="58" width="25" height="19" rx="6" fill="rgba(255,255,255,.4)" ${K}/><rect x="62" y="58" width="25" height="19" rx="6" fill="rgba(255,255,255,.4)" ${K}/>`, `<path d="M26 100q34 16 68 0l4 14q-38 14-76 0z" fill="#3aa0e8" ${K}/>`,
+      `<path d="M38 42l4-26 12 13 6-17 6 17 12-13 4 26z" fill="#ffd60a" ${K}/>`, `<path d="M24 98q36 14 72 0l10 26q-46 12-92 0z" fill="#e63946" ${K}/><circle cx="60" cy="108" r="6" fill="#ffd60a" ${K}/>`,
+      `<path d="M20 72a40 40 0 0 1 80 0" fill="none" ${K}/><rect x="10" y="62" width="17" height="28" rx="8" fill="#3d4457" ${K}/><rect x="93" y="62" width="17" height="28" rx="8" fill="#3d4457" ${K}/>`,
+      `<path d="M34 44a26 24 0 0 1 52 0z" fill="#3aa0e8" ${K}/><path d="M60 20V8M38 8h44" fill="none" ${K}/>`][a[3]];
     return `<svg viewBox="0 -6 120 136" aria-hidden="true">${ears}<ellipse cx="60" cy="80" rx="42" ry="44" fill="${col}" ${K}/><ellipse cx="60" cy="96" rx="24" ry="20" fill="#fff" opacity=".45"/>${eyes}<path d="M50 90q10 10 20 0" fill="none" ${K}/>${acc}</svg>`;
   }
-  const avatar = () => { const a = store.get('avatar', [0, 0, 0, 0]); return Array.isArray(a) && a.length === 4 && a.every((v, i) => v >= 0 && v < AVN[i]) ? a : [0, 0, 0, 0]; };
+  const avOk = (i, v) => i === 0 ? v < 6 || WE.shop.has('co' + v) : i === 3 ? v < 4 || WE.shop.has('ac' + v) : true;
+  const avatar = () => { const a = store.get('avatar', [0, 0, 0, 0]); return Array.isArray(a) && a.length === 4 && a.every((v, i) => v >= 0 && v < AVN[i]) ? a.map((v, i) => avOk(i, v) ? v : 0) : [0, 0, 0, 0]; };
+  /* taller de Chispa: las chispas se ganan solo por entender algo nuevo (descubrimientos, capítulos, juegos completos, misiones reales confirmadas por un adulto).
+     No hay azar, ofertas ni nada que caduque; repetir o jugar más tiempo no da chispas. El saldo se calcula: ganadas − precio de lo canjeado. */
+  const SHOP = [['ac4', 'yo', 3, 'av', 4], ['ac5', 'yo', 3, 'av', 5], ['ac6', 'yo', 2, 'av', 6], ['ac7', 'yo', 4, 'av', 7], ['co6', 'yo', 2, 'col', '#ffd700'], ['co7', 'yo', 2, 'col', '#7fe0c3'],
+    ['st4', 'car', 1, 'emo', '👀'], ['st5', 'car', 1, 'emo', '🌈'], ['st6', 'car', 1, 'emo', '💥'], ['st7', 'car', 2, 'emo', '🚀'], ['st8', 'car', 2, 'emo', '😎'], ['st9', 'car', 2, 'emo', '🦖'], ['st10', 'car', 3, 'emo', '👑'], ['st11', 'car', 3, 'emo', '🍕'],
+    ['pa9', 'car', 2, 'col', '#ffd700'], ['pa10', 'car', 2, 'col', '#2ec4b6'], ['pa11', 'car', 2, 'col', '#16264a'], ['fl', 'car', 4, 'emo', '🔥'],
+    ['de0', 'base', 2, 'emo', '🪴'], ['de1', 'base', 2, 'emo', '💡'], ['de2', 'base', 2, 'emo', '🖼️'], ['de3', 'base', 3, 'emo', '🛋️'], ['de4', 'base', 3, 'emo', '🔭'], ['de5', 'base', 4, 'emo', '🐠'], ['de6', 'base', 4, 'emo', '🌍'], ['de7', 'base', 5, 'emo', '🚀']];
+  const owned = () => { const o = store.get('shop', []); return Array.isArray(o) ? o.filter(id => SHOP.some(i => i[0] === id)) : []; };
+  WE.shop = {
+    has(id) { return owned().includes(id); },
+    earned() { return catalog.reduce((n, g) => n + found(g.id).length + (found(g.id).length >= g.discoveries ? 3 : 0) + (store.get('mdone.' + g.id, false) ? 2 : 0), 0) + 2 * storyAt(); },
+    left() { return WE.shop.earned() - owned().reduce((n, id) => n + SHOP.find(i => i[0] === id)[2], 0); }
+  };
   /* garaje: un carro nuevo cada cierto número de descubrimientos de TODA la plataforma (nunca al azar ni por volver). Pintura y calcomanías son solo adorno. */
   const CARS = [['Rayo', '#e63946', 0, 1.14, 1, 0], ['Trepador', '#2fbf71', 1, 1, 1.1, 0], ['Erizo', '#3aa0e8', 2, 1, 1, 0], ['Mamut', '#ffb703', 1, .96, 2.2, 4], ['Cometa', '#b388eb', 0, 1.25, .7, 8],
     ['Yeti', '#ff8fb1', 2, 1.06, 1.5, 13], ['Bólido', '#ff7f50', 0, 1.2, 1.3, 19], ['Tanque', '#8d99ae', 1, .92, 2.8, 26], ['Pingüino', '#f4f4f4', 2, 1.12, .8, 34]];
-  const PAINT = ['#e63946', '#ff7f50', '#ffb703', '#2fbf71', '#3aa0e8', '#b388eb', '#ff8fb1', '#f4f4f4', '#3d4457'], STICK = ['⚡', '⭐', '🔥', '❤️', '👀', '🌈', '💥', '🚀', '😎', '🦖', '👑', '🍕'];
+  const PAINT = ['#e63946', '#ff7f50', '#ffb703', '#2fbf71', '#3aa0e8', '#b388eb', '#ff8fb1', '#f4f4f4', '#3d4457', '#ffd700', '#2ec4b6', '#16264a'], STICK = ['⚡', '⭐', '🔥', '❤️', '👀', '🌈', '💥', '🚀', '😎', '🦖', '👑', '🍕'];
   const gar = () => { const g = store.get('garage', {}); return g && typeof g === 'object' && g.p && typeof g.p === 'object' ? g : { sel: 0, p: {} }; };
   WE.garage = {
     count: CARS.length,
@@ -250,8 +267,8 @@
     need(i) { return CARS[i][5]; },
     open(i) { return CARS[i][5] <= WE.garage.total(); },
     sel() { const s = gar().sel | 0; return CARS[s] && WE.garage.open(s) ? s : 0; },
-    get(i) { const m = CARS[i], p = gar().p[i] || {}; return { name: m[0], col: PAINT.includes(p.col) ? p.col : m[1], w: m[2], top: m[3], m: m[4], need: m[5], shape: i, st: Array.isArray(p.st) ? p.st.filter(s => Array.isArray(s) && STICK.includes(s[0])).slice(0, 8) : [] }; },
-    stickers() { return Math.min(STICK.length, 4 + Math.floor(WE.garage.total() / 3)); }
+    get(i) { const m = CARS[i], p = gar().p[i] || {}; return { name: m[0], col: PAINT.includes(p.col) ? p.col : m[1], w: m[2], top: m[3], m: m[4], need: m[5], shape: i, fl: !!p.fl && WE.shop.has('fl'), st: Array.isArray(p.st) ? p.st.filter(s => Array.isArray(s) && STICK.includes(s[0])).slice(0, 8) : [] }; },
+    sticker(i) { return i < 4 || WE.shop.has('st' + i); }
   };
   const LINES = ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.'];
   let line = 0;
@@ -259,7 +276,7 @@
   for (const n of document.querySelectorAll('.chispa')) n.innerHTML = CHISPA;
 
   function renderHome() {
-    $('me-mini').innerHTML = avatarSVG(avatar());
+    $('me-mini').innerHTML = avatarSVG(avatar()); $('shop-n').textContent = WE.shop.left();
     const chips = $('chips'), grid = $('grid'); chips.textContent = ''; grid.textContent = '';
     const used = ['todos', ...Object.keys(CATS).filter(k => catalog.some(g => g.category === k))];
     if (used.length > 2) for (const k of used) chips.append(el('button', { cls: 'chip', 'aria-pressed': String(k === cat), on: { click() { cat = k; WE.sfx('tap'); renderHome(); } } }, CATS[k]));
@@ -310,7 +327,7 @@
         if (!toys[id]) { toys[id] = [icon, title]; store.set('toy.' + game.id, toys); } // objeto para la base
         if (d.includes(id)) { const ch = storyDone(); if (ch) storyCard(ch, then); else if (then) then(); return false; }
         d.push(id); store.set('disc.' + game.id, d); setStars();
-        showCard({ icon, kicker: '¡Descubrimiento!', title, text, then: () => {
+        showCard({ icon, kicker: '¡Descubrimiento! +1 ✨', title, text, then: () => {
           const ch = storyDone(); if (ch) storyCard(ch);
           if (then && alive()) then();
           if (game.missionAuto !== false && d.length >= 2 && !store.get('mis.' + game.id, false)) { store.set('mis.' + game.id, true); missionCard(); }
@@ -357,7 +374,7 @@
   }
   let openedAt = 0;
   let garScene = null;
-  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; $('story').hidden = true; $('garage').hidden = true; if (garScene) { garScene.destroy(); garScene = null; } };
+  const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; $('story').hidden = true; $('garage').hidden = true; $('shop').hidden = true; if (garScene) { garScene.destroy(); garScene = null; } };
   function openGame(g) {
     hideExtra(); openedAt = performance.now();
     cur = g; store.set('seen.' + g.id, true); $('grown').hidden = true; $('home').hidden = true; $('play').hidden = false; document.title = g.title + ' · Mundo Explorador';
@@ -374,6 +391,8 @@
     showHome(); $('home').hidden = true; $('base').hidden = false; document.title = 'Mi base · Mundo Explorador'; window.scrollTo(0, 0);
     $('base-me').innerHTML = avatarSVG(avatar());
     const list = $('base-list'), tip = t => { $('base-t').textContent = t; }; list.textContent = ''; let n = 0;
+    const deco = SHOP.filter(i => i[1] === 'base' && WE.shop.has(i[0]));
+    if (deco.length) { const row = el('div', { cls: 'shelf' }); for (const i of deco) row.append(el('button', { cls: 'toy deco', 'aria-label': 'Adorno de tu base', on: { click(e) { unlock(); const b = e.currentTarget; b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); WE.sfx('pop'); } } }, i[4])); list.append(el('section', { cls: 'shelf-box' }, row)); }
     for (const g of catalog) {
       const d = found(g.id), toys = store.get('toy.' + g.id, {}), row = el('div', { cls: 'shelf' }); n += d.length;
       for (const id of d) {
@@ -389,7 +408,7 @@
   function showMe() {
     showHome(); $('home').hidden = true; $('me').hidden = false; document.title = 'Mi explorador · Mundo Explorador'; window.scrollTo(0, 0);
     const a = avatar(), draw = () => { $('me-big').innerHTML = avatarSVG(a); }, ctl = $('me-ctl'); ctl.textContent = ''; draw();
-    [['🎨', 'Color'], ['🐾', 'Forma'], ['👀', 'Ojos'], ['🎩', 'Adorno']].forEach((o, i) => ctl.append(el('button', { cls: 'btn', on: { click() { unlock(); a[i] = (a[i] + 1) % AVN[i]; store.set('avatar', a); WE.sfx('pop'); draw(); } } }, el('i', null, o[0]), o[1])));
+    [['🎨', 'Color'], ['🐾', 'Forma'], ['👀', 'Ojos'], ['🎩', 'Adorno']].forEach((o, i) => ctl.append(el('button', { cls: 'btn', on: { click() { unlock(); do a[i] = (a[i] + 1) % AVN[i]; while (!avOk(i, a[i])); store.set('avatar', a); WE.sfx('pop'); draw(); } } }, el('i', null, o[0]), o[1])));
   }
   /* historia: capítulos encadenados (pero… por eso…). Un capítulo se cierra cuando el niño lo empezó y ya tiene su descubrimiento.
      Nunca avanza solo: al cerrar un capítulo queda un cabo suelto y el niño decide si sigue. */
@@ -414,6 +433,29 @@
     const c = just || story[n];
     $('story-t').textContent = just ? just.outro : c ? c.intro : story.length ? story[story.length - 1].outro : '';
   }
+  function showShop() {
+    showHome(); $('home').hidden = true; $('shop').hidden = false; document.title = 'El taller de Chispa · Mundo Explorador'; window.scrollTo(0, 0);
+    const tip = (t, say) => { $('shop-t').textContent = t; if (say) speak(t); }, av = avatar(); let pick = null;
+    function draw() {
+      const left = WE.shop.left(); $('shop-big').textContent = '✨ ' + left;
+      for (const [zone, box] of [['yo', $('shop-yo')], ['car', $('shop-car')], ['base', $('shop-base')]]) {
+        box.textContent = '';
+        for (const it of SHOP.filter(i => i[1] === zone)) {
+          const [id, , price, kind, v] = it, has = WE.shop.has(id), pic = el('span', { cls: 'pic' });
+          if (kind === 'av') pic.innerHTML = avatarSVG([av[0], av[1], av[2], v]); else if (kind === 'col') { pic.className = 'pic dot'; pic.style.background = v; } else pic.textContent = v;
+          box.append(el('button', { cls: 'item' + (has ? ' has' : '') + (pick === id ? ' pick' : ''), 'data-id': id, 'aria-label': (has ? 'Ya es tuyo' : 'Cuesta ' + price + ' chispas'), on: { click() {
+            unlock();
+            if (has) { WE.sfx('tap'); tip('Ya es tuyo. Úsalo cuando quieras.', true); }
+            else if (left < price) { WE.sfx('tap'); pick = null; tip('Todavía no alcanza. Cada descubrimiento trae una chispa.', true); }
+            else if (pick !== id) { WE.sfx('pop'); pick = id; tip('¿Lo quieres? Tócalo otra vez para canjearlo.', true); }
+            else { store.set('shop', owned().concat(id)); store.set('shop.told', WE.shop.left()); pick = null; WE.sfx('good'); tip('¡Canjeado! Ya es tuyo.', true); }
+            draw();
+          } } }, pic, el('b', null, has ? '✓' : '✨ ' + price)));
+        }
+      }
+    }
+    draw(); tip('Este es el taller de Chispa. Aquí canjeas tus chispas.');
+  }
   function showGarage() {
     showHome(); $('home').hidden = true; $('garage').hidden = false; document.title = 'Mi garaje · Mundo Explorador'; window.scrollTo(0, 0);
     const G = WE.garage, g = gar(), tip = (t, say) => { $('garage-t').textContent = t; if (say) speak(t); }; let cur = G.sel(), pick = null;
@@ -424,9 +466,10 @@
       el('button', { cls: 'btn', on: { click() { unlock(); WE.sfx('drop'); if (G.open(cur)) { mine().st = []; save(); } } } }, el('i', null, '🧽'), 'Limpiar'));
     function draw() {
       paint.textContent = stick.textContent = ''; if (!G.open(cur)) return;
-      PAINT.forEach((c, i) => { const b = el('button', { cls: 'sw', 'aria-label': 'Color ' + (i + 1), 'aria-pressed': String(G.get(cur).col === c), on: { click() { unlock(); WE.sfx('pop'); mine().col = c; save(); draw(); } } }); b.style.background = c; paint.append(b); });
-      STICK.forEach((e, i) => stick.append(i < G.stickers() ? el('button', { cls: 'stk', 'aria-label': 'Calcomanía ' + (i + 1), 'aria-pressed': String(pick === e), on: { click() { unlock(); WE.sfx('tap'); pick = pick === e ? null : e; if (pick) tip('Ahora toca tu carro para pegarla.', true); draw(); } } }, e)
-        : el('button', { cls: 'stk miss', 'aria-label': 'Calcomanía por descubrir', on: { click() { unlock(); WE.sfx('tap'); tip('Este todavía es un misterio. ¡Se descubre jugando!', true); } } }, '?')));
+      if (WE.shop.has('fl')) paint.append(el('button', { cls: 'stk', 'aria-label': 'Llamas', 'aria-pressed': String(!!mine().fl), on: { click() { unlock(); WE.sfx('pop'); mine().fl = !mine().fl; save(); draw(); } } }, '🔥'));
+      PAINT.forEach((c, i) => { if (i > 8 && !WE.shop.has('pa' + i)) return; const b = el('button', { cls: 'sw', 'aria-label': 'Color ' + (i + 1), 'aria-pressed': String(G.get(cur).col === c), on: { click() { unlock(); WE.sfx('pop'); mine().col = c; save(); draw(); } } }); b.style.background = c; paint.append(b); });
+      STICK.forEach((e, i) => stick.append(G.sticker(i) ? el('button', { cls: 'stk', 'aria-label': 'Calcomanía ' + (i + 1), 'aria-pressed': String(pick === e), on: { click() { unlock(); WE.sfx('tap'); pick = pick === e ? null : e; if (pick) tip('Ahora toca tu carro para pegarla.', true); draw(); } } }, e)
+        : el('button', { cls: 'stk miss', 'aria-label': 'Calcomanía por descubrir', on: { click() { unlock(); WE.sfx('tap'); tip('Esta se canjea en el taller de Chispa.', true); } } }, '?')));
     }
     garScene = WE.scene($('garage-stage'), { w: 1000, h: 420, label: 'Tu carro visto desde arriba. Elige una calcomanía y toca el carro para pegarla; toca una calcomanía pegada para quitarla',
       down(x, y) {
@@ -444,7 +487,7 @@
       } });
     draw(); tip('Este es tu garaje. Pinta tu carro y ponle calcomanías.');
   }
-  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else if (h === 'historia') showStory(); else if (h === 'garaje') showGarage(); else showHome(); }
+  function route() { const h = location.hash.slice(1), g = catalog.find(g => g.id === h); if (g) openGame(g); else if (h === 'base') showBase(); else if (h === 'yo') showMe(); else if (h === 'historia') showStory(); else if (h === 'garaje') showGarage(); else if (h === 'taller') showShop(); else showHome(); }
 
   $('b-home').onclick = () => {
     WE.sfx('tap'); const g = cur, long = performance.now() - openedAt > 40000;
@@ -454,13 +497,15 @@
     else chispaSay(LINES[0]);
     const open = CARS.filter((c, i) => WE.garage.open(i)).length;
     if (open > store.get('garage.seen', 3)) { store.set('garage.seen', open); const m = '¡Hay un carro nuevo en tu garaje!'; chispaSay(m, m); }
+    else { const left = WE.shop.left(); if (left >= store.get('shop.told', 0) + 3 && SHOP.some(i => !WE.shop.has(i[0]) && i[2] <= left)) { store.set('shop.told', left); const m = 'Tienes chispas para canjear. ¿Vamos al taller?'; chispaSay(m, m); } }   // lo dice una vez por cada 3 chispas nuevas; nunca insiste
   };
   $('b-chispa').onclick = () => { unlock(); WE.sfx('tap'); chispaSay(LINES[line], LINES[line]); line = (line + 1) % LINES.length; };
   $('b-base').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'base'; };
   $('b-me').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'yo'; speak('Arma tu explorador como tú quieras.'); };
   $('b-story').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'historia'; const c = story[storyAt()]; if (c) speak(c.intro); };
+  $('b-shop').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'taller'; speak('Este es el taller de Chispa. Aquí canjeas tus chispas.'); };
   $('b-garage').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'garaje'; speak('Este es tu garaje. Pinta tu carro y ponle calcomanías.'); };
-  $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = $('b-garage-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
+  $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = $('b-garage-close').onclick = $('b-shop-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
   $('b-mission').onclick = () => missionCard();
   $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) { stopSpeech(); if (hush) hush.pause(); } else { unlock(); WE.sfx('tap'); } };
@@ -477,7 +522,8 @@
       const p = g.parents || {};
       box.append(el('article', null, el('h3', null, g.title + ' · ' + (g.ages || '') + ' años'), el('p', null, el('b', null, 'Aprende: '), g.concept),
         p.real ? el('p', null, el('b', null, 'Fenómeno real: '), p.real) : null, p.model ? el('p', null, el('b', null, 'Lo que simplificamos: '), p.model) : null,
-        p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text)));
+        p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text),
+        (() => { const b = el('button', { cls: 'mdone', on: { click() { store.set('mdone.' + g.id, !store.get('mdone.' + g.id, false)); lab(); } } }), lab = () => { const on = store.get('mdone.' + g.id, false); b.textContent = on ? '✓ Misión hecha juntos (+2 ✨ entregadas)' : 'Marcar la misión como hecha juntos (+2 ✨)'; b.setAttribute('aria-pressed', String(on)); }; lab(); return b; })()));
     }
     $('snd-state').textContent = soundState();
     hideExtra(); $('home').hidden = true; $('grown').hidden = false; window.scrollTo(0, 0);

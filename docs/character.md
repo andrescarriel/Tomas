@@ -23,3 +23,6 @@ Antes de grabar una frase nueva de Chispa, comprobarla contra esta lista.
 
 ## Explorador propio (opcional)
 El niño puede armar un personaje con piezas (color, forma, ojos, adorno). No hay campo de texto: nunca se escribe un nombre. Hoy aparece en el portal y en la base; no dentro de los juegos.
+
+## Taller
+Chispa puede decir que hay chispas para canjear (una vez por cada 3 nuevas) y que «cada descubrimiento trae una chispa». Nunca dice cuánto falta, no empuja a jugar más para canjear y no ofrece nada por volver.

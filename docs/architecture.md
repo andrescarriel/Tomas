@@ -47,3 +47,6 @@ Cada juego tiene una ruta estable `<enlace del portal>#<id>` (p. ej. `#arena`).
 
 ## Garaje
 `WE.garage` (core.js): `count`, `total()` (descubrimientos de toda la plataforma), `open(i)`, `need(i)`, `sel()`, `get(i)` → `{name, col, w, top, m, need, shape, st}`. `WE.art.car(ctx, x, y, c, k, rot, dark)` dibuja el carro visto desde arriba con sus calcomanías. Estado en `we.garage` = `{sel, p:{<i>:{col, st:[[emoji,x,y]…]}}}`. Pantalla `#garaje`.
+
+## Taller
+`WE.shop`: `has(id)`, `earned()`, `left()`. Artículos en `SHOP` (core.js): `[id, zona (yo|car|base), precio, tipo (av|col|emo), valor]`. Canjeados en `we.shop` (lista de ids). Los adornos `ac4-7` y colores `co6-7` amplían el explorador; `st4-11`, `pa9-11` y `fl` el garaje; `de0-7` aparecen en la base.

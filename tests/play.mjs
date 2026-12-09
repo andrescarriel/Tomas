@@ -217,6 +217,17 @@ await page.locator('.sw').nth(4).tap(); await page.locator('.stk:not(.miss)').fi
   const g = await page.evaluate(() => JSON.parse(localStorage.getItem('we.garage'))); expect(g && g.p[0] && g.p[0].col === '#3aa0e8' && g.p[0].st.length === 1, 'garaje: debía guardar pintura y calcomanía → ' + JSON.stringify(g));
   expect(await page.locator('.stk:not(.miss)').count() >= 4, 'garaje: debía haber calcomanías disponibles'); }
 
+// Taller: el saldo sale de lo descubierto; canjear pide dos toques, descuenta el precio y lo canjeado aparece en el garaje y en la base
+await page.goto(base + '#taller'); await page.waitForSelector('.item');
+{ const n = async () => +(await page.locator('#shop-big').textContent()).replace(/\D/g, ''), before = await n();
+  expect(before >= 20, 'taller: con tantos descubrimientos debía haber chispas → ' + before);
+  await page.locator('.item[data-id="st7"]').tap(); expect(await n() === before, 'taller: el primer toque solo debía elegir'); expect(/otra vez/.test(await page.locator('#shop-t').textContent()), 'taller: debía pedir confirmar');
+  await page.locator('.item[data-id="st7"]').tap(); expect(await n() === before - 2, 'taller: canjear debía descontar 2 → ' + await n());
+  await page.locator('.item[data-id="de4"]').tap(); await page.locator('.item[data-id="de4"]').tap(); expect(await n() === before - 5, 'taller: el adorno debía costar 3');
+  await page.locator('.item[data-id="st7"]').tap(); expect(await n() === before - 5 && /Ya es tuyo/.test(await page.locator('#shop-t').textContent()), 'taller: lo canjeado no se cobra dos veces');
+  await page.goto(base + '#garaje'); await page.waitForSelector('.stk'); expect(await page.locator('.stk:not(.miss)').count() === 5, 'garaje: debía aparecer la calcomanía canjeada');
+  await page.goto(base + '#base'); await page.waitForSelector('.toy'); expect(await page.locator('.toy.deco').count() === 1, 'base: debía aparecer el adorno canjeado'); }
+
 // Historia: no avanza sola; el capítulo 2 se cierra al volver de un juego cuyo descubrimiento ya se tiene
 await page.goto(base + '#historia'); await page.waitForSelector('#b-story-go');
 expect(await page.locator('.chap.done').count() === 1, 'historia: debía haber 1 capítulo terminado');
