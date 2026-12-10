@@ -216,6 +216,21 @@ await open('cuento', 0);
   await page.goto(base); await page.waitForSelector('.game'); expect(await page.locator('#b-pocket').isVisible(), 'portal: Pocket debía aparecer tras el primer cuento');
   await page.locator('#b-pocket').tap(); expect(/Pocket/.test(await page.locator('#chispa-t').textContent()), 'portal: Pocket debía saludar en inglés'); }
 
+// Torres de bloques: armar el número de todas las formas pedidas; pasarse no se castiga; la suma se dice y se guarda en el cuaderno
+await open('torres', 0);
+{ const T = async () => JSON.parse(await page.locator('#stage').getAttribute('data-t'));
+  const tapV = async v => { const t = await T(), i = t.tray.indexOf(v), n = t.tray.length; await world(500 + (i - (n - 1) / 2) * Math.min(150, 880 / n), 530); await page.waitForTimeout(150); };
+  const ways = (n, ps) => { const out = []; (function go(rest, from, acc) { if (!rest) { out.push(acc.slice()); return; } for (let i = from; i < ps.length; i++) if (ps[i] <= rest) { acc.push(ps[i]); go(rest - ps[i], i, acc); acc.pop(); } })(n, 0, []); return out; };
+  let t = await T(); const big = Math.max(...t.tray);
+  for (let i = 0; i <= t.n / big; i++) await tapV(big);
+  expect((await T()).total <= t.n && /pasa/.test(await bubble()), 'torres: pasarse debía rechazarse con una pista → ' + await bubble());
+  await page.getByRole('button', { name: /Otro/ }).tap(); await page.waitForTimeout(300);
+  t = await T(); const all = ways(t.n, t.tray.slice().sort((a, b) => b - a)); let eq = '';
+  for (let k = 0; k < t.w; k++) { for (const v of all[k]) await tapV(v); eq += await bubble() + ' | '; await page.waitForTimeout(3200); await closeCards(); await page.waitForTimeout(300); await closeCards(); }
+  expect(/hacen \d+\./.test(eq), 'torres: debía decir la suma armada → ' + eq);
+  expect((await T()).found >= t.w, 'torres: las formas encontradas debían guardarse');
+  expect(cards.includes('Los números se arman'), 'torres: faltó el descubrimiento de armar un número'); }
+
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');
 expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');

@@ -44,3 +44,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 ## fuerzas
 - **Cierto:** la fricción entre rueda y suelo es lo que permite acelerar, frenar y girar; en hielo es muy baja y los clavos la aumentan. En suelo blando, los tacos se agarran y una rueda lisa patina y se hunde. Con poca fricción un cuerpo conserva su velocidad (inercia). En un choque, el cuerpo con más masa cambia menos su velocidad; con la misma fuerza, más masa acelera menos (a = F/m).
 - **Simplificado:** valores fijos de agarre y resistencia por rueda y suelo, elegidos para que la diferencia se vea (no medidos). Sin aire, sin derrape ni motor real. La rival va a velocidad constante. Fuente: física escolar (leyes de Newton, fricción); no se consultó una fuente externa nueva.
+
+## torres
+- **Modelo:** un número natural es una cantidad que se puede armar de muchas formas con partes (composición aditiva, relación parte-todo); sumar varias veces lo mismo es multiplicar; diez unidades forman una decena y una decena se puede volver a partir (valor posicional, reagrupar).
+- **Simplificado:** no se muestra resta ni escritura de operaciones con signos; el orden de las piezas no cuenta como forma nueva (2 y 3 es lo mismo que 3 y 2).
+- **Fuente:** citado de memoria, no consultado en línea: enfoque parte-todo y «number bonds» de los currículos de primaria (p. ej. Singapur) y materiales base diez.

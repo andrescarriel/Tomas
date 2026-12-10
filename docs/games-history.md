@@ -53,3 +53,6 @@ Pedido del adulto: carrera con elección de distintos carros (le encanta en Robl
 
 ## diferencias — Busca las diferencias (2026-12-09)
 Pedido del adulto: diferencias entre dos imágenes, mínimo 39 imágenes, de 7 a 20 diferencias. Comprobado en Chromium: 39 imágenes distintas y conteos 7→20. Sin feedback real todavía; vigilar si 16–20 en media pantalla de iPad resulta demasiado denso.
+
+## torres — Torres de bloques (2026-12-10)
+Pedido del adulto: juego de números que suba de dificultad (¿de cuántos 2 y 3 se arma un 5?, ¿un 20 con 5, 10, 3 y 2?), con decenas y luego centenas, y descomponer cuando haga falta («3 de 10 hacen un gran 30»). Decisión del adulto: pares con dos ojos, impares con uno. Comprobado con bot en Chromium: todos los retos de los 4 niveles tienen solución con las formas pedidas; fusión y martillo funcionan. Pendiente: centenas. Sin feedback real todavía.

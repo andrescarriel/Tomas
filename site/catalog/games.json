@@ -1,5 +1,43 @@
 [
   {
+    "id": "torres",
+    "title": "Torres de bloques",
+    "category": "logica",
+    "question": "¿De cuántas formas se arma un número?",
+    "concept": "Componer y descomponer números: un número se arma juntando otros más chicos, de varias formas; diez unos forman un diez y un diez se puede partir",
+    "ages": "5-9",
+    "discoveries": 6,
+    "status": "live",
+    "mission": {
+      "title": "Torres en la mesa",
+      "text": "Con bloques, tapas o porotos, armen el 7 de tres formas distintas. Luego junten diez y amárrenlos con un elástico: eso es un diez. ¿Cuántos dieces y cuántos sueltos hay en 23?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🐣",
+        "Hasta 5"
+      ],
+      [
+        "🖐️",
+        "Hasta 10"
+      ],
+      [
+        "🧱",
+        "Hasta 20"
+      ],
+      [
+        "🔟",
+        "Decenas"
+      ]
+    ],
+    "parents": {
+      "real": "Descomponer números (5 es 2 y 3, o 4 y 1) es la base del cálculo mental. Agrupar de a diez y poder desagrupar es la idea central del sistema decimal y de sumar o restar «llevando» y «pidiendo».",
+      "model": "Cada número es una fila de bloques iguales; armar un número es sumar piezas. La torre tiene tamaño exacto, así que una pieza que se pasa no entra. Se piden varias formas distintas del mismo número. Centenas: todavía no.",
+      "sources": "Didáctica de la matemática inicial: relación parte-todo, pares que suman diez, valor posicional con material concreto (bloques base diez)."
+    }
+  },
+  {
     "id": "cuento",
     "title": "Silly Story",
     "category": "historias",
@@ -79,7 +117,6 @@
       "title": "¿Qué cambió en la mesa?",
       "text": "Pongan cinco cosas sobre la mesa. Uno cierra los ojos y el otro cambia una sola: la quita, la gira o la cambia de lugar. ¿Cuál fue? Luego prueben con ocho cosas."
     },
-    "isNew": true,
     "levels": [
       [
         "🔎",
