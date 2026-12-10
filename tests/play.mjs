@@ -231,6 +231,21 @@ await open('torres', 0);
   expect((await T()).found >= t.w, 'torres: las formas encontradas debían guardarse');
   expect(cards.includes('Los números se arman'), 'torres: faltó el descubrimiento de armar un número'); }
 
+// La máquina loca: soltar con huecos vacíos falla con pista; con las piezas correctas la pelota entra al aro; otra combinación también vale
+await open('maquina', 0);
+{ const M = async () => JSON.parse(await page.locator('#stage').getAttribute('data-m'));
+  const run = async () => { await page.getByRole('button', { name: /Soltar/ }).tap(); for (let n = 0; n < 80 && (await M()).state === 'run'; n++) await page.waitForTimeout(150); return (await M()).state; };
+  const slot = async j => { const m = await M(); await world(20 + m.s[j][0] * 80 + 40, 20 + m.s[j][1] * 80 + 40); await page.waitForTimeout(120); };
+  expect(await run() === 'fail' && /afuera/.test(await bubble()), 'maquina: sin piezas debía fallar con una pista → ' + await bubble());
+  await page.waitForTimeout(2000); await slot(0); await slot(1);
+  expect(await run() === 'won', 'maquina: con dos rampas la pelota debía entrar al aro → ' + await bubble());
+  await page.waitForTimeout(2800); await closeCards(); await page.waitForTimeout(400); await closeCards();
+  expect(cards.includes('Una cosa mueve a la otra') && cards.includes('Fallar da pistas'), 'maquina: faltaron los descubrimientos de cadena y de fallar');
+  await slot(1); await slot(1);
+  expect(await run() === 'won' && (await M()).wins === 2, 'maquina: la segunda forma (rampa + piso) también debía funcionar');
+  await page.waitForTimeout(2800); await closeCards(); await page.waitForTimeout(400); await closeCards();
+  expect(cards.includes('Hay más de un camino'), 'maquina: faltó el descubrimiento de la segunda forma'); }
+
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');
 expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');

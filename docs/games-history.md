@@ -56,3 +56,6 @@ Pedido del adulto: diferencias entre dos imágenes, mínimo 39 imágenes, de 7 a
 
 ## torres — Torres de bloques (2026-12-10)
 Pedido del adulto: juego de números que suba de dificultad (¿de cuántos 2 y 3 se arma un 5?, ¿un 20 con 5, 10, 3 y 2?), con decenas y luego centenas, y descomponer cuando haga falta («3 de 10 hacen un gran 30»). Decisión del adulto: pares con dos ojos, impares con uno. Comprobado con bot en Chromium: todos los retos de los 4 niveles tienen solución con las formas pedidas; fusión y martillo funcionan. Pendiente: centenas. Sin feedback real todavía.
+
+## maquina — La máquina loca (2026-12-10)
+Pedido del adulto: juego de lógica para armar recorridos donde una pelotita active un botón, una tijera corte el hilo de un globo que empuje algo y otra pelotita entre en un aro; máquinas a medio formar donde el niño adivina qué pieza usar, con varias formas de hacerlo bien o mal para aprender qué pasa en cada caso. Ficha: PREGUNTA ¿qué pieza falta? → PREDICCIÓN elegir la pieza del hueco → EXPERIMENTO soltar → OBSERVACIÓN ver dónde se detiene → DESCUBRIMIENTO (7) → NUEVO RETO otra forma o siguiente máquina. Comprobado en Chromium: un bot resolvió los 11 retos; un verificador contó las soluciones de cada uno. Pendiente si gusta: más retos, piezas nuevas (dominó, balancín, polea) y un modo libre para inventar máquinas. Sin feedback real todavía.

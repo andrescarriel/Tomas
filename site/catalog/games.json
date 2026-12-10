@@ -1,5 +1,39 @@
 [
   {
+    "id": "maquina",
+    "title": "La máquina loca",
+    "category": "logica",
+    "question": "¿Qué pieza falta para que la máquina funcione?",
+    "concept": "Causa y efecto en cadena: cada pieza mueve a la siguiente; probar, observar dónde falla y cambiar una pieza",
+    "ages": "5-9",
+    "discoveries": 7,
+    "status": "live",
+    "mission": {
+      "title": "Una máquina loca en casa",
+      "text": "Con libros, una regla como rampa, fichas de dominó y una pelotita, armen una cadena de tres pasos que termine con la pelota dentro de un vaso. Si falla, miren juntos dónde se detuvo y cambien solo una cosa."
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🛝",
+        "Rampas"
+      ],
+      [
+        "🌀",
+        "Inventos"
+      ],
+      [
+        "🎈",
+        "Cadena"
+      ]
+    ],
+    "parents": {
+      "real": "Las máquinas de reacción en cadena (tipo Rube Goldberg) entrenan el pensamiento causal: prever qué pasará, observar dónde falla y cambiar una sola cosa cada vez. Es la misma forma de pensar que se usa al depurar un programa o hacer un experimento.",
+      "model": "Mundo por casillas: la pelota cae si no tiene nada debajo, la rampa la manda hacia su lado bajo, sobre un piso sigue rodando y si llega sin impulso se queda quieta; el resorte la lanza, el ventilador la empuja, el botón abre una puerta o hace cortar el hilo, y el globo suelto sube levantando una caja liviana. No hay rozamiento ni rebotes reales, y la pelota no pierde velocidad al rodar.",
+      "sources": "Citado de memoria, no consultado en línea: mecánica elemental (gravedad, plano inclinado, energía elástica, flotación de un globo de helio en el aire) y didáctica del pensamiento causal y la depuración en primaria."
+    }
+  },
+  {
     "id": "torres",
     "title": "Torres de bloques",
     "category": "logica",
@@ -50,7 +84,6 @@
       "title": "Cuéntame tu cuento",
       "text": "Pídele que te cuente el cuento que armó con Pocket, con sus palabras y mostrando con las manos. Si mezcla español e inglés, está perfecto: lo importante es que quiera contarlo."
     },
-    "isNew": true,
     "levels": [
       [
         "🐣",

@@ -49,3 +49,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - **Modelo:** un número natural es una cantidad que se puede armar de muchas formas con partes (composición aditiva, relación parte-todo); sumar varias veces lo mismo es multiplicar; diez unidades forman una decena y una decena se puede volver a partir (valor posicional, reagrupar).
 - **Simplificado:** no se muestra resta ni escritura de operaciones con signos; el orden de las piezas no cuenta como forma nueva (2 y 3 es lo mismo que 3 y 2).
 - **Fuente:** citado de memoria, no consultado en línea: enfoque parte-todo y «number bonds» de los currículos de primaria (p. ej. Singapur) y materiales base diez.
+
+## maquina
+- **Modelo:** causa y efecto en cadena. Gravedad (la pelota cae si nada la sostiene), plano inclinado (la rampa desvía hacia su lado bajo), energía elástica (el resorte devuelve el empujón), empuje del aire (ventilador), flotación (un globo con gas menos denso que el aire sube al soltarlo y puede levantar algo liviano).
+- **Simplificado:** mundo por casillas; sin rozamiento ni rebotes; la pelota no pierde velocidad al rodar y solo se detiene si llega sin impulso o choca; el resorte siempre lanza igual; el globo levanta la caja sin importar su peso real.
+- **Fuente:** citado de memoria, no consultado en línea (mecánica elemental de primaria).
