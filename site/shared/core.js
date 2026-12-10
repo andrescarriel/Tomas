@@ -230,6 +230,9 @@
 
   /* ---------- Chispa (guía recurrente) y explorador propio: dibujos SVG originales ---------- */
   const K = 'stroke="#16264a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  /* Pocket: amigo que solo habla inglés. Lleva las cosas de los cuentos en su bolsillo. Aparece en el portal después del primer cuento. */
+  const POCKET = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="#9b7bea" ${K}/><circle cx="76" cy="26" r="16" fill="#9b7bea" ${K}/><circle cx="24" cy="26" r="7" fill="#ffb3c9"/><circle cx="76" cy="26" r="7" fill="#ffb3c9"/><ellipse cx="50" cy="60" rx="34" ry="36" fill="#9b7bea" ${K}/><circle cx="39" cy="48" r="5" fill="#16264a"/><circle cx="61" cy="48" r="5" fill="#16264a"/><path d="M42 58q8 8 16 0" fill="none" ${K}/><path d="M31 75h38v6a19 13 0 0 1-38 0z" fill="#fff" ${K}/><path d="M50 67l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd60a" stroke="#16264a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  WE.pocketSVG = POCKET;
   const CHISPA = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6q12 14 4 26-16-8-4-26z" fill="#ff7b00" ${K}/><circle cx="48" cy="60" r="32" fill="#ffd23f" ${K}/><circle cx="38" cy="56" r="5" fill="#16264a"/><circle cx="58" cy="56" r="5" fill="#16264a"/><path d="M38 70q10 9 20 0" fill="none" ${K}/><rect x="66" y="66" width="24" height="28" rx="5" fill="#fff" ${K}/><path d="M72 75h12M72 83h12" fill="none" stroke="#16264a" stroke-width="3" stroke-linecap="round"/></svg>`;
   const AVC = ['#ff8c42', '#3aa0e8', '#2fbf71', '#b388eb', '#ff8fb1', '#ffc93c', '#ffd700', '#7fe0c3'], AVN = [AVC.length, 4, 3, 8];   // colores 6-7 y adornos 4-7 se canjean en el taller
   function avatarSVG(a) {
@@ -274,8 +277,10 @@
   let line = 0;
   function chispaSay(text, parts) { $('chispa-t').textContent = text; if (parts) speak(parts); }
   for (const n of document.querySelectorAll('.chispa')) n.innerHTML = CHISPA;
+  $('b-pocket').innerHTML = POCKET;
 
   function renderHome() {
+    $('b-pocket').hidden = !store.get('friend', false);
     $('me-mini').innerHTML = avatarSVG(avatar()); $('shop-n').textContent = WE.shop.left();
     const chips = $('chips'), grid = $('grid'); chips.textContent = ''; grid.textContent = '';
     const used = ['todos', ...Object.keys(CATS).filter(k => catalog.some(g => g.category === k))];
@@ -317,6 +322,8 @@
       after(ms, f) { setTimeout(() => { if (alive()) f(); }, ms); },
       has(id) { return found(game.id).includes(id); },
       home() { if (alive()) $('b-home').onclick(); },
+      setLevel(i) { if (alive() && i >= 0 && i < levelsOf(game).length) { store.set(levelKey(game), i); mount(); } },   // el juego puede proponer el nivel siguiente
+      friend() { store.set('friend', true); },   // Pocket ya es amigo: aparece en el portal
       /* marca propia por juego y nivel (sin reloj): best(v) guarda si mejora y devuelve la marca anterior */
       mark() { return store.get('best.' + game.id + '.' + level, 0); },
       best(v) { const k = 'best.' + game.id + '.' + level, p = store.get(k, 0); if (v > p) store.set(k, v); return p; },
@@ -503,6 +510,7 @@
   $('b-base').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'base'; };
   $('b-me').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'yo'; speak('Arma tu explorador como tú quieras.'); };
   $('b-story').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'historia'; const c = story[storyAt()]; if (c) speak(c.intro); };
+  $('b-pocket').onclick = () => { unlock(); WE.sfx('pop'); const m = 'Hi! I am Pocket. Let us make a story!'; chispaSay(m, m); };
   $('b-shop').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'taller'; speak('Este es el taller de Chispa. Aquí canjeas tus chispas.'); };
   $('b-garage').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'garaje'; speak('Este es tu garaje. Pinta tu carro y ponle calcomanías.'); };
   $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = $('b-garage-close').onclick = $('b-shop-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };

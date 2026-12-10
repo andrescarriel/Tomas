@@ -199,6 +199,23 @@ await open('diferencias', 0);
   await page.waitForTimeout(1500); await closeCards(); await page.waitForTimeout(400); await closeCards(); expect(cards.includes('Ojo de explorador') && cards.includes('Mirar por zonas'), 'diferencias: faltaron descubrimientos');
   await page.getByRole('button', { name: /Siguiente/ }).tap(); expect((await left()).length === 7, 'diferencias: debía cargar la imagen siguiente'); }
 
+// Silly Story: armar un cuento en inglés eligiendo dibujos, responder las preguntas, releerlo; Pocket aparece luego en el portal
+await open('cuento', 0);
+{ const said = []; let t0 = Date.now();
+  while (!(await page.getByRole('button', { name: /Leer/ }).isVisible()) && Date.now() - t0 < 120000) {
+    const b = await bubble(); if (said[said.length - 1] !== b) said.push(b);
+    const n = +(await page.locator('#stage').getAttribute('data-n') || 0); if (n) await world(500 + (0 - (n - 1) / 2) * 250, 500);
+    await page.waitForTimeout(250);
+  }
+  const all = said.join(' | ');
+  expect(/A cat!/.test(all) && /The cat is big\./.test(all) && /The cat wants pizza\./.test(all) && /The cat has pizza!/.test(all) && /The end!/.test(all), 'cuento: el cuento debía armarse con las elecciones → ' + all);
+  expect(/Is the cat (big|small)\?/.test(all) && /(Yes|No)! The cat is big\./.test(all), 'cuento: debía haber pregunta en círculo con la frase repetida → ' + all);
+  await page.getByRole('button', { name: /Leer/ }).tap(); for (let i = 0; i < 80 && !/Great story/.test(await bubble()); i++) await page.waitForTimeout(500);
+  await page.waitForTimeout(3500); await closeCards(); await page.waitForTimeout(400); await closeCards();
+  expect(cards.includes('Tu primer cuento en inglés'), 'cuento: faltó el descubrimiento del primer cuento');
+  await page.goto(base); await page.waitForSelector('.game'); expect(await page.locator('#b-pocket').isVisible(), 'portal: Pocket debía aparecer tras el primer cuento');
+  await page.locator('#b-pocket').tap(); expect(/Pocket/.test(await page.locator('#chispa-t').textContent()), 'portal: Pocket debía saludar en inglés'); }
+
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');
 expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');

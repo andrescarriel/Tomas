@@ -6,6 +6,8 @@ import { readFile, writeFile, mkdir, readdir, rm, access } from 'node:fs/promise
 import { execFileSync } from 'node:child_process';
 const root = new URL('../', import.meta.url), out = new URL('site/audio/', root), cutDir = new URL('voice/cut/', root), rawDir = new URL('voice/raw/', root); // raw = voz original sin procesar (permite cambiar el tono sin gastar créditos)
 const VOICE = '22VndfJPBU7AZORAZZTT', MODEL = 'eleven_multilingual_v2', PITCH = 1.12; // Valeria, ~2 semitonos más aguda
+const VOICE_EN = 'cgSgspJ2msm6clMCkdW9', PITCH_EN = 1.06; // Pocket (inglés): voz prefabricada «Jessica», un poco más aguda
+const en = new Set(); // frases que dice Pocket
 const SETTINGS = { stability: 0.4, similarity_boost: 0.8, style: 0.5, use_speaker_boost: true };
 const norm = s => s.replace(/\s+/g, ' ').trim();
 export const hash = s => { let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
@@ -26,9 +28,11 @@ for (let n = 7; n <= 20; n++) add(`Hay ${n} diferencias.`, 'diferencias');
 ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.', '¡Qué buen rato! Tu misión en la vida real:',
   'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!', 'Este es tu garaje. Pinta tu carro y ponle calcomanías.', 'Este carro llega con más descubrimientos.', 'Ahora toca tu carro para pegarla.', '¡Hay un carro nuevo en tu garaje!', 'Este es el taller de Chispa. Aquí canjeas tus chispas.', 'Ya es tuyo. Úsalo cuando quieras.', 'Todavía no alcanza. Cada descubrimiento trae una chispa.', '¿Lo quieres? Tócalo otra vez para canjearlo.', '¡Canjeado! Ya es tuyo.', 'Tienes chispas para canjear. ¿Vamos al taller?', 'Esta se canjea en el taller de Chispa.'].forEach(t => add(t, 'core'));
 for (const c of JSON.parse(await readFile(new URL('site/catalog/story.json', root), 'utf8'))) [c.title, c.intro, c.outro].forEach(t => add(norm(t), 'core'));
+{ const t = 'Hi! I am Pocket. Let us make a story!'; add(t, 'core'); en.add(t); }
 for (const g of cat) {
   add(norm(g.mission.title), g.id); add(norm(g.mission.text), g.id);
   const src = await readFile(new URL(`site/games/${g.id}/game.js`, root), 'utf8');
+  for (const blk of src.matchAll(/\/\*EN\*\/([\s\S]*?)\/\*NE\*\//g)) for (const m of blk[1].matchAll(/'([^'\n]*)'/g)) { const t = norm(m[1]); if (/[A-Za-z]{2}/.test(t) && !/^#|^[a-z]+$/.test(t)) { add(t, g.id); en.add(t); } }
   for (const m of src.matchAll(/(label: |ctx, (?:'\d?', )?)?'([^'\n]*)'/g)) {
     const t = norm(m[2]);
     if (m[1] || SKIP.has(t) || !/[a-záéíóúñ]/.test(t) || !(t.includes(' ') || /^[¡¿]/.test(t)) || /^Descubrimiento \d|^[a-z-]+$|^rgba?\(|^\d|^\+|px /.test(t)) continue;
@@ -47,11 +51,11 @@ for (const text of list) {
   const raw = new URL(h + '.mp3', rawDir).pathname;
   if (await exists(file) && !redo) continue;
   const say = text.replace(/^[\s.,;:]+/, '');
-  const code = await exists(new URL(h + '.mp3', rawDir)) ? '200' : execFileSync('curl', ['-sS', '-m', '90', '-o', raw, '-w', '%{http_code}', '-X', 'POST', `https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`,
+  const code = await exists(new URL(h + '.mp3', rawDir)) ? '200' : execFileSync('curl', ['-sS', '-m', '90', '-o', raw, '-w', '%{http_code}', '-X', 'POST', `https://api.elevenlabs.io/v1/text-to-speech/${en.has(text) ? VOICE_EN : VOICE}?output_format=mp3_44100_128`,
     '-H', 'Content-Type: application/json', '-d', JSON.stringify({ text: say, model_id: MODEL, voice_settings: SETTINGS })]).toString();
   if (code !== '200') { console.error(`FALLÓ (${code}): ${text}`); delete cut[text]; await rm(raw, { force: true }); continue; }
   const trim = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse';
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${trim},asetrate=${Math.round(44100 * PITCH)},aresample=44100,atempo=${(1 / PITCH * 1.04).toFixed(4)},loudnorm=I=-16:TP=-1.5`, '-ac', '1', '-b:a', '64k', file.pathname]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${trim},asetrate=${Math.round(44100 * (en.has(text) ? PITCH_EN : PITCH))},aresample=44100,atempo=${(1 / (en.has(text) ? PITCH_EN : PITCH) * (en.has(text) ? .96 : 1.04)).toFixed(4)},loudnorm=I=-16:TP=-1.5`, '-ac', '1', '-b:a', '64k', file.pathname]);
   made++; process.stdout.write('.');
 }
 // borra audios de frases que ya no existen

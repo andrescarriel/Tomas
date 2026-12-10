@@ -1,5 +1,39 @@
 [
   {
+    "id": "cuento",
+    "title": "Silly Story",
+    "category": "historias",
+    "question": "¿Qué cuento loco armamos en inglés?",
+    "concept": "Inglés por comprensión (método TPRS): armar un cuento decidiendo qué pasa, oír la misma frase varias veces en preguntas y volver a escuchar el cuento completo",
+    "ages": "5-10",
+    "discoveries": 5,
+    "status": "live",
+    "mission": {
+      "title": "Cuéntame tu cuento",
+      "text": "Pídele que te cuente el cuento que armó con Pocket, con sus palabras y mostrando con las manos. Si mezcla español e inglés, está perfecto: lo importante es que quiera contarlo."
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🐣",
+        "Easy"
+      ],
+      [
+        "🐥",
+        "Medium"
+      ],
+      [
+        "🦅",
+        "Hard"
+      ]
+    ],
+    "parents": {
+      "real": "TPRS (Teaching Proficiency through Reading and Storytelling) propone adquirir un idioma entendiendo mensajes interesantes muchas veces: se fija el significado, se co-crea un cuento con preguntas repetidas y luego se lee. La evidencia es prometedora pero modesta: estudios pequeños, con mejores resultados en motivación y comprensión.",
+      "model": "Sin micrófono: el niño responde tocando dibujos, no hablando. El significado lo dan las imágenes. La lectura es escuchar el cuento con la frase escrita. Hablar queda para la misión en casa. Seis moldes de cuento (dos por nivel) con tres personajes.",
+      "sources": "B. Ray y C. Seely, Fluency Through TPR Storytelling; revisión de K. Lichtman sobre la investigación en TPRS. Ver docs/research/tprs.md."
+    }
+  },
+  {
     "id": "fuerzas",
     "title": "Carrera de las fuerzas",
     "category": "ciencia",
@@ -12,7 +46,6 @@
       "title": "Carrera de suelos",
       "text": "Empujen el mismo carrito de juguete, con la misma fuerza, sobre piso liso, una alfombra y una toalla. ¿Dónde llega más lejos? Miren también las suelas de sus zapatos: ¿cuál se agarra mejor?"
     },
-    "isNew": true,
     "levels": [
       [
         "🏁",

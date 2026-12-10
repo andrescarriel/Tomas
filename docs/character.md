@@ -26,3 +26,6 @@ El niño puede armar un personaje con piezas (color, forma, ojos, adorno). No ha
 
 ## Taller
 Chispa puede decir que hay chispas para canjear (una vez por cada 3 nuevas) y que «cada descubrimiento trae una chispa». Nunca dice cuánto falta, no empuja a jugar más para canjear y no ofrece nada por volver.
+
+# Pocket — amigo que habla inglés
+Criatura morada de orejas redondas con un bolsillo del que salen las cosas de los cuentos. Solo habla inglés, con frases cortas y completas. Mismas reglas que Chispa: nunca necesita al niño, nunca se entristece si se va, nunca corrige con juicio (repite la frase correcta). Aparece en el portal tras el primer cuento; pendiente llevarlo a otros juegos.
