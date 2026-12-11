@@ -246,6 +246,25 @@ await open('maquina', 0);
   await page.waitForTimeout(2800); await closeCards(); await page.waitForTimeout(400); await closeCards();
   expect(cards.includes('Hay más de un camino'), 'maquina: faltó el descubrimiento de la segunda forma'); }
 
+// La tiendita (nivel Vuelto): servir el pedido, pasarse con el vuelto no castiga, dar el vuelto exacto
+await open('tiendita', 2);
+{ const S = async () => JSON.parse(await page.locator('#stage').getAttribute('data-s'));
+  const coinTap = async (s, v) => { const i = s.coins.indexOf(v); await world(560 + (i - (s.coins.length - 1) / 2) * 120, 552); await page.waitForTimeout(250); };
+  let over = false, served = 0;
+  for (let n = 0; n < 200 && served < 2; n++) {
+    await closeCards(); const s = await S();
+    if (s.phase === 'serve' && s.want.length) await world(340 + s.want[0] * 150, 120);
+    else if (s.phase === 'change' && s.need > 0) {
+      if (!over && s.need < 10) { await coinTap(s, 10); over = /mucho vuelto/.test(await bubble()) && (await S()).need === s.need; expect(over, 'tiendita: pasarse con el vuelto debía rechazarse con una pista → ' + await bubble()); }
+      expect(s.paid > s.total && s.need <= s.paid - s.total, 'tiendita: el vuelto debía ser lo pagado menos el precio');
+      await coinTap(s, s.coins.filter(c => c <= s.need).pop()); if ((await S()).phase === 'bye') served++;
+    }
+    await page.waitForTimeout(250);
+  }
+  expect(served === 2, 'tiendita: debía poder atender a dos clientes con vuelto exacto');
+  await page.waitForTimeout(1800); await closeCards(); await page.waitForTimeout(400); await closeCards();
+  expect(cards.includes('Contar lo que piden') && cards.includes('El vuelto es lo que falta'), 'tiendita: faltaron los descubrimientos de pedido y vuelto'); }
+
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');
 expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');

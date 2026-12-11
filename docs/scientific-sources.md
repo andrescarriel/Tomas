@@ -54,3 +54,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - **Modelo:** causa y efecto en cadena. Gravedad (la pelota cae si nada la sostiene), plano inclinado (la rampa desvía hacia su lado bajo), energía elástica (el resorte devuelve el empujón), empuje del aire (ventilador), flotación (un globo con gas menos denso que el aire sube al soltarlo y puede levantar algo liviano).
 - **Simplificado:** mundo por casillas; sin rozamiento ni rebotes; la pelota no pierde velocidad al rodar y solo se detiene si llega sin impulso o choca; el resorte siempre lanza igual; el globo levanta la caja sin importar su peso real.
 - **Fuente:** citado de memoria, no consultado en línea (mecánica elemental de primaria).
+
+## tiendita
+- **Modelo:** el precio total es la suma de los precios; una moneda de mayor valor equivale a varias de 1; el vuelto es la diferencia entre lo pagado y el precio, hallada completando (contar hacia adelante).
+- **Simplificado:** monedas genéricas sin nombre de país, solo enteros, precios de 1 a 5, monedas ilimitadas en la caja.
+- **Fuente:** citado de memoria, no consultado en línea (didáctica de la matemática inicial).

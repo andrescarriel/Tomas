@@ -27,6 +27,8 @@ for (let n = 7; n <= 20; n++) add(`Hay ${n} diferencias.`, 'diferencias');
 // torres: las sumas se dicen por trozos («2 y» + «3 hacen» + «5.»)
 for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 50]) { add(v + ' y', 'torres'); add(v + ' hacen', 'torres'); }
 for (let c = 2; c <= 10; c++) add(c + ' de', 'torres');
+// tiendita: «Son 7.» + la instrucción
+for (let n = 1; n <= 19; n++) add('Son ' + n + '.', 'tiendita');
 for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 23, 30, 34, 35, 40, 50, 60, 100]) add(n + '.', 'torres');
 // frases de Chispa y del portal (paquete "core")
 ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.', '¡Qué buen rato! Tu misión en la vida real:',

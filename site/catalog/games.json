@@ -1,5 +1,39 @@
 [
   {
+    "id": "tiendita",
+    "title": "La tiendita",
+    "category": "logica",
+    "question": "¿Cuánto es y cuánto vuelto doy?",
+    "concept": "Contar, sumar precios y restar como «lo que falta»: cobrar juntando monedas hasta el precio y dar el vuelto",
+    "ages": "5-8",
+    "discoveries": 6,
+    "status": "live",
+    "mission": {
+      "title": "Tiendita en casa",
+      "text": "Armen un puesto con tres cosas de la cocina y pónganles precio de 1 a 5 con papelitos. Usen botones o tapas como monedas. Un adulto compra dos cosas y paga con «una moneda de 10»: ¿cuánto vuelto le toca?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🪙",
+        "Cobrar"
+      ],
+      [
+        "➕",
+        "Sumar"
+      ],
+      [
+        "🔁",
+        "Vuelto"
+      ]
+    ],
+    "parents": {
+      "real": "Manejar dinero junta tres ideas de la matemática inicial: contar, sumar varios precios y restar. Dar el vuelto «completando» desde el precio hasta lo pagado es como lo hacen los cajeros y es una forma natural de entender la resta.",
+      "model": "Cada producto vale cierta cantidad de monedas de 1; una barra muestra el precio y se llena con monedas de 1, 2, 5 o 10. En el nivel de vuelto, la barra mide lo que pagó el cliente y hay que llenar lo que falta. Las monedas son genéricas, no una moneda real, y no hay decimales. Los clientes esperan sin apuro: no hay reloj.",
+      "sources": "Citado de memoria, no consultado en línea: didáctica de la matemática inicial (composición aditiva, resta como complemento o «contar hacia adelante»)."
+    }
+  },
+  {
     "id": "maquina",
     "title": "La máquina loca",
     "category": "logica",
@@ -46,7 +80,6 @@
       "title": "Torres en la mesa",
       "text": "Con bloques, tapas o porotos, armen el 7 de tres formas distintas. Luego junten diez y amárrenlos con un elástico: eso es un diez. ¿Cuántos dieces y cuántos sueltos hay en 23?"
     },
-    "isNew": true,
     "levels": [
       [
         "🐣",
