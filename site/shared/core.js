@@ -323,7 +323,16 @@
       has(id) { return found(game.id).includes(id); },
       home() { if (alive()) $('b-home').onclick(); },
       setLevel(i) { if (alive() && i >= 0 && i < levelsOf(game).length) { store.set(levelKey(game), i); mount(); } },   // el juego puede proponer el nivel siguiente
-      friend() { store.set('friend', true); },   // Pocket ya es amigo: aparece en el portal
+      friend() { store.set('friend', true); },
+      /* variantes: mismo nivel, distinto desafío. Devuelve un índice 0..n-1 sin repetir hasta agotar la bolsa; la primera vez siempre 0 (la versión base).
+         Solo para pruebas: `we.variant` fuerza un índice, y un navegador automatizado sin esa clave recibe siempre 0. */
+      bag(key, n) {
+        const forced = store.get('variant', null); if (forced != null) return forced % n; if (navigator.webdriver || n < 2) return 0;
+        const k = 'bag.' + game.id + '.' + level + '.' + key; let b = store.get(k, null), v = 0;
+        if (b) { if (!b.left.length) { b.left = [...Array(n).keys()].sort(() => Math.random() - .5); if (b.left[0] === b.last) b.left.push(b.left.shift()); } v = b.left.shift(); }
+        else b = { left: [...Array(n - 1).keys()].map(i => i + 1).sort(() => Math.random() - .5) };
+        b.last = v; store.set(k, b); return v;
+      },   // Pocket ya es amigo: aparece en el portal
       /* marca propia por juego y nivel (sin reloj): best(v) guarda si mejora y devuelve la marca anterior */
       mark() { return store.get('best.' + game.id + '.' + level, 0); },
       best(v) { const k = 'best.' + game.id + '.' + level, p = store.get(k, 0); if (v > p) store.set(k, v); return p; },
@@ -512,6 +521,11 @@
   $('b-story').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'historia'; const c = story[storyAt()]; if (c) speak(c.intro); };
   $('b-pocket').onclick = () => { unlock(); WE.sfx('pop'); const m = 'Hi! I am Pocket. Let us make a story!'; chispaSay(m, m); };
   $('b-shop').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'taller'; speak('Este es el taller de Chispa. Aquí canjeas tus chispas.'); };
+  /* Sorpresa: abre un juego con descubrimientos pendientes (o cualquiera si no quedan), sin repetir el anterior. No cuenta días ni da premios. */
+  $('b-dice').onclick = () => {
+    unlock(); WE.sfx('pop'); const last = store.get('dice', ''), open = catalog.filter(g => found(g.id).length < (g.discoveries || 1)), pool = (open.length > 1 ? open : catalog).filter(g => g.id !== last);
+    const g = pool[Math.floor(Math.random() * pool.length)]; if (!g) return; store.set('dice', g.id); speak('¡Sorpresa! Probemos este juego.'); location.hash = g.id;
+  };
   $('b-garage').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'garaje'; speak('Este es tu garaje. Pinta tu carro y ponle calcomanías.'); };
   $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = $('b-garage-close').onclick = $('b-shop-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
   $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };

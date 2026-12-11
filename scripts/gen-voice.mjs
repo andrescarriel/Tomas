@@ -29,10 +29,10 @@ for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 50]) { add(v + ' y', 'torres
 for (let c = 2; c <= 10; c++) add(c + ' de', 'torres');
 // tiendita: «Son 7.» + la instrucción
 for (let n = 1; n <= 19; n++) add('Son ' + n + '.', 'tiendita');
-for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 23, 30, 34, 35, 40, 50, 60, 100]) add(n + '.', 'torres');
+for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 20, 23, 26, 30, 32, 34, 35, 40, 45, 50, 60, 70, 90, 100]) add(n + '.', 'torres');
 // frases de Chispa y del portal (paquete "core")
 ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.', '¡Qué buen rato! Tu misión en la vida real:',
-  'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!', 'Este es tu garaje. Pinta tu carro y ponle calcomanías.', 'Este carro llega con más descubrimientos.', 'Ahora toca tu carro para pegarla.', '¡Hay un carro nuevo en tu garaje!', 'Este es el taller de Chispa. Aquí canjeas tus chispas.', 'Ya es tuyo. Úsalo cuando quieras.', 'Todavía no alcanza. Cada descubrimiento trae una chispa.', '¿Lo quieres? Tócalo otra vez para canjearlo.', '¡Canjeado! Ya es tuyo.', 'Tienes chispas para canjear. ¿Vamos al taller?', 'Esta se canjea en el taller de Chispa.'].forEach(t => add(t, 'core'));
+  'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!', 'Este es tu garaje. Pinta tu carro y ponle calcomanías.', '¡Sorpresa! Probemos este juego.', 'Este carro llega con más descubrimientos.', 'Ahora toca tu carro para pegarla.', '¡Hay un carro nuevo en tu garaje!', 'Este es el taller de Chispa. Aquí canjeas tus chispas.', 'Ya es tuyo. Úsalo cuando quieras.', 'Todavía no alcanza. Cada descubrimiento trae una chispa.', '¿Lo quieres? Tócalo otra vez para canjearlo.', '¡Canjeado! Ya es tuyo.', 'Tienes chispas para canjear. ¿Vamos al taller?', 'Esta se canjea en el taller de Chispa.'].forEach(t => add(t, 'core'));
 for (const c of JSON.parse(await readFile(new URL('site/catalog/story.json', root), 'utf8'))) [c.title, c.intro, c.outro].forEach(t => add(norm(t), 'core'));
 { const t = 'Hi! I am Pocket. Let us make a story!'; add(t, 'core'); en.add(t); }
 for (const g of cat) {

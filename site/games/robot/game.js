@@ -16,7 +16,8 @@ WE.register('robot', {
 
     function load(i) {
       st.m = i; st.rock.clear(); st.star.clear(); st.prog = []; st.bad = -1;
-      MAPS[i].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') st.rock.add(key(x, y)); if (c === '*') st.star.add(key(x, y)); if (c === 'R') st.start = [x, y]; }));
+      const v = api.bag('m' + i, 3), rows = v === 1 ? MAPS[i].slice().reverse() : v === 2 ? MAPS[i].map(r => [...r].reverse().join('')) : MAPS[i];   // variante: mismo mapa volteado o en espejo
+      rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') st.rock.add(key(x, y)); if (c === '*') st.star.add(key(x, y)); if (c === 'R') st.start = [x, y]; }));
       home();
     }
     function home() { st.x = st.start[0]; st.y = st.start[1]; st.got.clear(); st.run = null; st.cur = -1; st.face = 0; go.disabled = false; }

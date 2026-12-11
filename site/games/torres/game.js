@@ -14,13 +14,20 @@ WE.register('torres', {
       [{ n: 12, p: [2, 3, 5], w: 3 }, { n: 15, p: [5, 10], w: 2 }, { n: 14, p: [2, 5, 10], w: 3 }, { n: 16, p: [2, 3, 10], w: 3 }, { n: 18, p: [3, 5, 10], w: 3 }, { n: 20, p: [2, 3, 5, 10], w: 4 }],
       [{ n: 10, p: [1], w: 1 }, { n: 20, p: [10], w: 1 }, { n: 30, p: [10], w: 1 }, { n: 23, p: [10, 1], w: 1 }, { n: 35, p: [10, 5], w: 2 }, { n: 34, p: [10], w: 1, brk: true }, { n: 40, p: [10, 20], w: 3 }, { n: 60, p: [10, 20], w: 3 }, { n: 50, p: [5, 10], w: 2 }, { n: 100, p: [10, 20, 50], w: 3 }]
     ][L];
+    /* variantes: otro número del mismo rango para cada reto (misma dificultad, distinto desafío) */
+    const ALT = [
+      [{ n: 3, p: [1, 2], w: 2 }, { n: 4, p: [1, 3], w: 2 }, { n: 5, p: [1, 4], w: 2 }, { n: 5, p: [1, 3], w: 2 }, { n: 4, p: [1, 2, 3], w: 3 }, { n: 5, p: [1, 2], w: 3 }],
+      [{ n: 6, p: [2, 4], w: 2 }, { n: 7, p: [1, 2, 5], w: 3 }, { n: 8, p: [2, 3, 5], w: 3 }, { n: 9, p: [3, 6], w: 2 }, { n: 10, p: [2, 4], w: 3 }, { n: 10, p: [1, 2, 3, 4, 5, 6, 7, 8, 9], w: 4, max: 2 }],
+      [{ n: 12, p: [2, 4, 6], w: 3 }, { n: 15, p: [3, 5], w: 2 }, { n: 13, p: [3, 5, 10], w: 2 }, { n: 16, p: [2, 4, 10], w: 3 }, { n: 18, p: [2, 6, 10], w: 3 }, { n: 20, p: [4, 5, 10], w: 4 }],
+      [{ n: 10, p: [1], w: 1 }, { n: 30, p: [10], w: 1 }, { n: 40, p: [10], w: 1 }, { n: 32, p: [10, 1], w: 1 }, { n: 45, p: [10, 5], w: 2 }, { n: 26, p: [10], w: 1, brk: true }, { n: 50, p: [10, 20], w: 3 }, { n: 70, p: [10, 20], w: 3 }, { n: 60, p: [5, 10], w: 2 }, { n: 90, p: [10, 20, 50], w: 3 }]
+    ][L];
     const st = { idx: Math.min(api.mark(), SETS.length - 1), ch: null, got: [], found: [], units: 0, win: 0, shake: 0, fuse: 0, told: {}, done: false };
     const total = () => st.got.reduce((a, b) => a + b, 0), tray = () => st.ch.p.concat(st.units > 0 && !st.ch.p.includes(1) ? [1] : []);
     const publish = () => { api.stage.dataset.t = JSON.stringify({ n: st.ch.n, total: total(), tray: tray(), found: st.found.length, w: st.ch.w }); };   // para las pruebas automáticas
     const once = (k, t) => { if (!st.told[k]) { st.told[k] = 1; api.say(t); return true; } };
 
     function load() {
-      st.ch = SETS[st.idx]; st.got = []; st.found = []; st.units = 0; st.win = 0; st.done = false; next.hidden = true; done.hidden = true; hammer.hidden = !st.ch.brk; publish();
+      st.ch = (api.bag('t' + st.idx, 2) ? ALT : SETS)[st.idx]; st.got = []; st.found = []; st.units = 0; st.win = 0; st.done = false; next.hidden = true; done.hidden = true; hammer.hidden = !st.ch.brk; publish();
       api.say(st.ch.max ? 'Arma este número con solo dos piezas.' : 'Arma este número con las piezas de abajo.');
     }
     function add(v) {

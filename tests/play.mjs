@@ -265,6 +265,21 @@ await open('tiendita', 2);
   await page.waitForTimeout(1800); await closeCards(); await page.waitForTimeout(400); await closeCards();
   expect(cards.includes('Contar lo que piden') && cards.includes('El vuelto es lo que falta'), 'tiendita: faltaron los descubrimientos de pedido y vuelto'); }
 
+// Variantes: con la variante 1 forzada, la máquina sale en espejo y se resuelve igual; torres ofrece otro reto resoluble; el botón Sorpresa abre un juego
+await page.evaluate(() => localStorage.setItem('we.variant', '1'));
+await open('maquina', 0);
+{ const M = async () => JSON.parse(await page.locator('#stage').getAttribute('data-m'));
+  await page.getByRole('button', { name: /Antes/ }).tap(); await page.getByRole('button', { name: /Otra/ }).tap(); await page.waitForTimeout(300);
+  let m = await M(); for (let i = 0; i < 12 && m.i !== 0; i++) { await page.getByRole('button', { name: /Otra/ }).tap(); await page.waitForTimeout(150); m = await M(); }
+  expect(m.s[0][0] === 10, 'variantes: la primera máquina debía salir en espejo (hueco en la columna 10) → ' + JSON.stringify(m.s));
+  for (const j of [0, 1]) { await world(20 + m.s[j][0] * 80 + 40, 20 + m.s[j][1] * 80 + 40); await page.waitForTimeout(120); }
+  await page.getByRole('button', { name: /Soltar/ }).tap(); for (let n = 0; n < 80 && (await M()).state === 'run'; n++) await page.waitForTimeout(150);
+  expect((await M()).state === 'won', 'variantes: la máquina en espejo debía resolverse con las mismas piezas → ' + await bubble());
+  await page.waitForTimeout(2800); await closeCards(); }
+await page.evaluate(() => localStorage.removeItem('we.variant'));
+await page.goto(base); await page.waitForSelector('.game'); await page.locator('#b-dice').tap(); await page.waitForSelector('#stage canvas');
+expect(/^#[a-z]+$/.test(await page.evaluate(() => location.hash)), 'portal: Sorpresa debía abrir un juego');
+
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');
 expect(await page.locator('.toy:not(.miss)').count() >= 10, 'base: debía mostrar los descubrimientos ganados');

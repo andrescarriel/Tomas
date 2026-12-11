@@ -11,7 +11,8 @@ WE.register('rampas', {
     ];
     const HS = L === 2 ? [1, 1.5, 2, 2.5, 3] : [1, 2, 3];
     const predictMode = L !== 1;
-    const st = { h: 2, surf: 0, pred: null, phase: 'setup', t: 0, x: 0, y: 0, ang: 0, rot: 0, dist: 0, runs: [], target: null, hits: 0, drag: false, run: null };
+    const V0 = [[2, 0], [1, 1], [3, 2], [3, 1]][api.bag('ini', 4)];   // variante: se empieza con otra altura y otro suelo
+    const st = { h: V0[0], surf: V0[1], pred: null, phase: 'setup', t: 0, x: 0, y: 0, ang: 0, rot: 0, dist: 0, runs: [], target: null, hits: 0, drag: false, run: null };
 
     const flagName = d => Number.isInteger(d) ? 'la bandera ' + d : 'entre la ' + Math.floor(d) + ' y la ' + Math.ceil(d);
     const top = () => [RX, G - st.h * HU];
@@ -68,8 +69,8 @@ WE.register('rampas', {
 
     /* ---- controles ---- */
     const hIcons = HS.map(h => ({ icon: L === 2 ? '' : ['◺', '◣', '▲'][h - 1], label: L === 2 ? String(h).replace('.5', '½') : ['Baja', 'Media', 'Alta'][h - 1] }));
-    const height = api.choice('Altura', hIcons, HS.indexOf(2), i => { st.h = HS[i]; if (st.phase !== 'run') { const p = st.pred; reset(); st.pred = p; } });
-    const surf = api.choice('Suelo', SURF, 0, i => { st.surf = i; if (st.phase !== 'run') { const p = st.pred; reset(); st.pred = p; } });
+    const height = api.choice('Altura', hIcons, HS.indexOf(st.h), i => { st.h = HS[i]; if (st.phase !== 'run') { const p = st.pred; reset(); st.pred = p; } });
+    const surf = api.choice('Suelo', SURF, st.surf, i => { st.surf = i; if (st.phase !== 'run') { const p = st.pred; reset(); st.pred = p; } });
     const go = api.button('▶', '¡Soltar!', launch, 'go');
     const log = api.el('div', { cls: 'log', 'aria-label': 'Tabla de pruebas' });
     function renderLog() {

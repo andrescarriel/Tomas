@@ -50,3 +50,5 @@ Cada juego tiene una ruta estable `<enlace del portal>#<id>` (p. ej. `#arena`).
 
 ## Taller
 `WE.shop`: `has(id)`, `earned()`, `left()`. Artículos en `SHOP` (core.js): `[id, zona (yo|car|base), precio, tipo (av|col|emo), valor]`. Canjeados en `we.shop` (lista de ids). Los adornos `ac4-7` y colores `co6-7` amplían el explorador; `st4-11`, `pa9-11` y `fl` el garaje; `de0-7` aparecen en la base.
+
+- `api.bag(clave, n)`: variantes de un mismo reto sin repetir (ver `docs/decisions.md`, 2026-12-11). Botón `#b-dice` del portal: juego sorpresa.

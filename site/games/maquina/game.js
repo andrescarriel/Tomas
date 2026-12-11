@@ -84,8 +84,11 @@
       const publish = () => { api.stage.dataset.m = JSON.stringify({ i: st.idx, state: st.state, wins: st.ways.length, s: slots().map(s => [s.c, s.r, s.o.length]) }); };   // para las pruebas automáticas
       const rest = () => simulate(st.lv, st.picks).frames[0];
 
+      /* variante: la misma máquina en espejo (misma dificultad, otro lado) */
+      const SW = { '\\': '/', '/': '\\', '>': '<', '<': '>' }, flip = t => t.split('').map(c => SW[c] || c).join('');
+      const mirror = lv => ({ map: lv.map.map(r => flip(r.split('').reverse().join(''))), slots: Object.fromEntries(Object.entries(lv.slots).map(([k, o]) => [k, flip(o)])) });
       function load() {
-        st.lv = SET[st.idx]; st.picks = {}; st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; next.hidden = true; done.hidden = true; go.hidden = false; publish();
+        st.lv = api.bag('m' + st.idx, 2) ? mirror(SET[st.idx]) : SET[st.idx]; st.picks = {}; st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; next.hidden = true; done.hidden = true; go.hidden = false; publish();
         api.say(st.told++ ? 'Elige las piezas y suelta la pelota.' : 'Mira la máquina. Toca los huecos para elegir las piezas. Luego suelta la pelota.');
       }
       function cycle(s) {
