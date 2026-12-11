@@ -158,7 +158,12 @@ await page.locator('#controls').getByRole('button', { name: /Otra/ }).tap();
 // Nave: subir y bajar con toques largos hasta llegar al planeta; no se puede perder
 await open('nave', 1);
 { const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-  for (let i = 0; i < 40; i++) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(350); await page.mouse.up(); await page.waitForTimeout(550); } }
+  /* primero se deja caer: tocar el suelo es perder el viaje y volver a empezar; luego un piloto que sube cuando baja de la mitad */
+  await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(200); await page.mouse.up();
+  for (let i = 0; i < 40 && !/se cayó/.test(await bubble()); i++) await page.waitForTimeout(200);
+  expect(/se cayó/.test(await bubble()), 'nave: tocar el suelo debía perder el viaje → ' + await bubble()); await page.waitForTimeout(2600);
+  let held = false; for (let i = 0; i < 700 && !/planeta/.test(await bubble()); i++) { const yy = +(await page.locator('#stage').getAttribute('data-y')).split(',')[0]; if (yy > 300 && !held) { await page.mouse.down(); held = true; } else if (yy < 260 && held) { await page.mouse.up(); held = false; } await page.waitForTimeout(50); }
+  if (held) await page.mouse.up(); }
 await page.waitForTimeout(1500); expect(/planeta/.test(await bubble()), 'nave: debía llegar al planeta → ' + await bubble()); await closeCards();
 expect(cards.includes('¡Aterrizaje!'), 'nave: faltó el descubrimiento de aterrizaje');
 
@@ -185,7 +190,7 @@ await open('fuerzas', 0);
   expect(/barro/.test(await bubble()), 'fuerzas: la primera pista debía ser de barro → ' + await bubble());
   let b = await run(1); expect(/antes que Tuerca/.test(b), 'fuerzas: Trepador debía ganar en el barro → ' + b); expect(cards.includes('Tacos para el barro'), 'fuerzas: faltó el descubrimiento de los tacos');
   await page.getByRole('button', { name: 'Otra' }).tap(); expect(/hielo/.test(await bubble()), 'fuerzas: la segunda pista debía ser de hielo');
-  b = await run(0); expect(/hielo tu carro resbaló/.test(b), 'fuerzas: Rayo debía perder en el hielo con una pista → ' + b);
+  b = await run(0); expect(/hielo tu carro resbaló|Chocaste con un cono/.test(b), 'fuerzas: Rayo debía perder en el hielo (resbala o choca con un cono) → ' + b);
 }
 
 // Diferencias: 7 en la primera imagen; un toque fuera no resta; al tocarlas todas (en cualquiera de los dos lados) se completa
@@ -193,6 +198,10 @@ await open('diferencias', 0);
 { const left = async () => (await page.locator('#stage').getAttribute('data-d')).split(' ').filter(Boolean);
   let d = await left(); expect(d.length === 7, 'diferencias: la imagen 1 debía tener 7 → ' + d.length); expect(/Hay 7 diferencias/.test(await bubble()), 'diferencias: debía decir cuántas hay');
   await world(500, 300); expect((await left()).length === 7, 'diferencias: tocar fuera no debía cambiar nada');
+  { const d0 = await left(), [fx, fy] = d0[0].split(',').map(Number); await world(fx, fy); expect((await left()).length === 6, 'diferencias: debía marcar una');
+    const free = [[60, 90], [60, 500], [440, 90], [440, 500], [250, 300]].filter(([px, py]) => d0.every(q => { const [qx, qy] = q.split(',').map(Number); return Math.hypot(qx - px, qy - py) > 70; }));
+    await world(free[0][0], free[0][1]); await page.waitForTimeout(150); await world(free[1][0], free[1][1]); await page.waitForTimeout(150);
+    expect(/Perdiste esta ronda/.test(await bubble()) && (await left()).length === 7, 'diferencias: tres toques donde no hay diferencia debían perder la ronda y reiniciarla → ' + await bubble()); }
   await page.getByRole('button', { name: /Pista/ }).tap(); expect(/zona/.test(await bubble()), 'diferencias: la pista debía señalar una zona');
   for (const [i, q] of d.entries()) { const [x, y] = q.split(',').map(Number); await world(x + (i % 2 ? 500 : 0), y); await page.waitForTimeout(80); }
   expect((await left()).length === 0 && /todas/.test(await bubble()), 'diferencias: debía completarse → ' + await bubble());
@@ -287,6 +296,21 @@ await open('maquina', 0);
 await page.evaluate(() => localStorage.removeItem('we.variant'));
 await page.goto(base); await page.waitForSelector('.game'); await page.locator('#b-dice').tap(); await page.waitForSelector('#stage canvas');
 expect(/^#[a-z]+$/.test(await page.evaluate(() => location.hash)), 'portal: Sorpresa debía abrir un juego');
+
+// Trivia: tres preguntas de un juego ya jugado; fallar deja probar otra respuesta; 3 de 3 a la primera da 2 chispas una sola vez
+await page.goto(base); await page.waitForSelector('.game');
+{ const quiz = await page.evaluate(() => fetch('catalog/quiz.json').then(r => r.json())), sparks = async () => +(await page.locator('#shop-n').textContent());
+  const answer = async wrongFirst => { const q = Object.values(quiz).flat().find(q => q.q === qText), right = q.o[q.a][1], bs = page.locator('.quiz-b');
+    if (wrongFirst) { await bs.filter({ hasNotText: right }).first().tap(); expect(/Casi/.test(await page.locator('#quiz-w').textContent()), 'trivia: fallar debía invitar a probar otra respuesta'); }
+    await bs.filter({ hasText: right }).first().tap(); expect((await page.locator('#quiz-w').textContent()) === q.why, 'trivia: acertar debía explicar el porqué'); await page.locator('#quiz-n').tap(); };
+  let qText = '';
+  const s0 = await sparks(); await page.locator('#b-quiz').tap(); await page.waitForSelector('#quiz');
+  for (let i = 0; i < 3; i++) { qText = await page.locator('#quiz-q').textContent(); await answer(i === 0); }
+  expect(/^2 de 3/.test(await page.locator('#quiz-q').textContent()), 'trivia: con un fallo debía quedar 2 de 3 → ' + await page.locator('#quiz-q').textContent());
+  await page.locator('#quiz-done').tap(); expect(await sparks() === s0, 'trivia: 2 de 3 no debía dar chispas');
+  let won = false; for (let k = 0; k < 40 && !won; k++) { await page.locator('#b-quiz').tap(); await page.waitForSelector('#quiz'); for (let i = 0; i < 3; i++) { qText = await page.locator('#quiz-q').textContent(); await answer(false); }
+    won = true; await page.locator('#quiz-done').tap(); }
+  expect(await sparks() === s0 + 2, 'trivia: 3 de 3 a la primera debía dar 2 chispas → ' + s0 + ' → ' + await sparks()); }
 
 // Plataforma: la base muestra los descubrimientos como objetos y siluetas; el explorador se guarda; Chispa habla al tocarla
 await page.goto(base + '#base'); await page.waitForSelector('.toy');

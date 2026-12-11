@@ -21,6 +21,9 @@ for (const [i, c] of JSON.parse(await readFile(new URL('catalog/story.json', roo
   if (!(await readFile(new URL(`games/${c.game}/game.js`, root), 'utf8')).includes(`('${c.disc}'`)) errs.push(`historia ${i + 1}: "${c.disc}" no es un descubrimiento de ${c.game}`);
   if (!(c.level >= 0 && c.level < (g.levels || [0, 0, 0]).length)) errs.push(`historia ${i + 1}: nivel inválido`);
 }
+// trivia: cada juego en vivo tiene 3 preguntas con respuesta válida
+{ const quiz = JSON.parse(await readFile(new URL('catalog/quiz.json', root), 'utf8'));
+  for (const g of cat.filter(g => g.status === 'live')) { const qs = quiz[g.id]; if (!qs || qs.length !== 3) errs.push(`trivia: ${g.id} debe tener 3 preguntas`); else qs.forEach((q, i) => { if (!(q.q && q.why && q.o.length >= 2 && q.o.length <= 3 && q.a >= 0 && q.a < q.o.length)) errs.push(`trivia: ${g.id} pregunta ${i + 1} inválida`); }); } }
 // narración: cada entrada del manifiesto tiene su archivo
 const man = JSON.parse(await readFile(new URL('audio/manifest.json', root), 'utf8').catch(() => '{}'));
 const { stat } = await import('node:fs/promises');

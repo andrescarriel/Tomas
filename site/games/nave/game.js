@@ -1,5 +1,5 @@
 /* La nave saltaestrellas — juego de pura diversión: tocar para subir, soltar para bajar, pasar por anillos y atrapar estrellas.
-   Sin vidas, sin reloj y sin forma de perder: los obstáculos se rompen y la nave solo rebota. Cada viaje termina en un planeta (pausa natural).
+   Sin vidas ni reloj; tocar el suelo pierde el viaje y se vuelve a empezar; las rocas se rompen y solo la desvían. Cada viaje termina en un planeta (pausa natural).
    No pretende enseñar física: en el espacio real una nave no "cae" hacia abajo de la pantalla. */
 WE.register('nave', {
   mount(api) {
@@ -44,7 +44,15 @@ WE.register('nave', {
       });
     }
 
+    /* perder: si la nave toca el suelo, el viaje termina y se vuelve a empezar (sin vidas ni castigo acumulado) */
+    function lose(wx, b0) {
+      st.phase = 'lost'; st.hold = false; st.spin = 1; api.sfx('drop'); puff(wx, b0 + 20, '#ffb703', 26, 520); puff(wx, b0 + 20, 'rgba(255,255,255,.8)', 14, 300);
+      api.say('¡La nave se cayó! Perdiste este viaje. Mantén el dedo para que suba.');
+      api.after(2200, () => { if (st.phase === 'lost') { build(); st.phase = 'ready'; } });
+    }
     function step(dt) {
+      api.stage.dataset.y = Math.round(st.y) + ',' + st.phase;   // para las pruebas automáticas
+      if (st.phase === 'lost') { if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 1.8); return; }
       if (st.phase === 'ready') { st.y = 300 + Math.sin(performance.now() / 400) * 12; return; }
       const run = st.phase === 'run';
       if (run) st.cam += SPEED * dt; else { st.doneT += dt; st.cam += SPEED * Math.max(0, 1 - st.doneT / 1.5) * dt; st.hold = false; }
@@ -53,7 +61,7 @@ WE.register('nave', {
       else { st.y += (300 - st.y) * Math.min(1, dt * 3); st.vy *= .9; }
       const t0 = top(wx) + 34, b0 = bot(wx) - 34;
       if (st.y < t0) { st.y = t0; if (st.vy < -80) api.sfx('tap'); st.vy = Math.abs(st.vy) * .5; }
-      if (st.y > b0) { st.y = b0; if (st.vy > 80) { api.sfx('tap'); puff(wx, b0 + 30, 'rgba(255,255,255,.7)', 6, 200); } st.vy = -Math.abs(st.vy) * .6 - 60; }
+      if (st.y > b0) { if (run && st.cam > 250) { st.y = b0; return lose(wx, b0); } st.y = b0; if (st.vy > 80) { api.sfx('tap'); puff(wx, b0 + 30, 'rgba(255,255,255,.7)', 6, 200); } st.vy = -Math.abs(st.vy) * .6 - 60; }
       if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 1.8);
       if (run && Math.random() < dt * 30) st.fx.push({ x: wx - 46, y: st.y + 4, vx: -160 - Math.random() * 80, vy: (Math.random() - .5) * 60, col: st.hold ? '#ffb703' : 'rgba(255,255,255,.6)', life: .45, r: st.hold ? 8 : 4 });
       for (const o of st.obj) {
@@ -133,7 +141,7 @@ WE.register('nave', {
     });
 
     build();
-    api.say(L === 2 ? 'Una cueva de cristales. Sigue sus curvas sin apuro: la nave solo rebota.' : 'Mantén el dedo para que la nave suba. Suelta y baja despacio. ¡Pasa por los anillos!');
+    api.say(L === 2 ? 'Una cueva de cristales. Sigue sus curvas sin apuro y no toques el suelo.' : 'Mantén el dedo para que la nave suba. Suelta y baja despacio. ¡Que no toque el suelo!');
     return { destroy() { scene.destroy(); } };
   }
 });

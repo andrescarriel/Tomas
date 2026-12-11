@@ -3,11 +3,11 @@
    hacia donde iba y, si llega sin impulso, se queda quieta; el resorte la lanza por encima de una casilla; el ventilador empuja una pelota quieta;
    el botón abre la puerta o hace que la tijera corte el hilo; el globo suelto sube y levanta la caja liviana. No hay rozamiento ni rebotes.
    No hay reloj ni puntos: fallar muestra qué pasó y da una pista. Varios retos tienen más de una solución.
-   Niveles: 0 rampas · 1 resorte, ventilador, botón y puerta · 2 cadena completa con tijera, globo y caja. */
+   Niveles: 0 rampas · 1 resorte, ventilador, botón y puerta · 2 cadena con tijera, globo y caja · 3 máquinas locas: ascensor de globo, empujar la caja, tapar hoyos. */
 (() => {
   /*SIM*/
   /* Mapa de 12 × 7 casillas. . vacío · # piso · \ rampa que manda a la derecha · / rampa que manda a la izquierda · S resorte · o pelota · O aro
-     B botón · D puerta (se abre con el botón) · G globo · | hilo · X tijera (corta el hilo con el botón) · C caja liviana · > < ventilador · 1-9 hueco para elegir */
+     B botón · D puerta (se abre con el botón) · G globo · | hilo · X tijera (corta el hilo con el botón) · C caja liviana (se puede empujar) · r l rampa liviana (el globo la sube) · > < ventilador · 1-9 hueco para elegir */
   const W = 12, H = 7, SOLID = '#\\/SBD<>';
   function simulate(lv, picks) {
     const g = lv.map.map(row => row.split('')), ents = [], ev = [], frames = [];
@@ -18,12 +18,13 @@
       else if (ch === 'o') { ents.push({ t: 'ball', c, r, d: 0 }); g[r][c] = '.'; }
       else if (ch === 'G') { ents.push({ t: 'bal', c, r, free: false }); g[r][c] = '.'; }
       else if (ch === 'C') { ents.push({ t: 'box', c, r }); g[r][c] = '.'; }
+      else if (ch === 'r' || ch === 'l') { ents.push({ t: 'box', ramp: ch === 'r' ? '\\' : '/', c, r }); g[r][c] = '.'; }   // rampa liviana: el globo la puede subir
       else if (ch === 'B') hasBtn = true;
     }
     ents.sort((a, b) => 'ball bal box'.indexOf(a.t) - 'ball bal box'.indexOf(b.t));
     const entAt = (c, r) => ents.find(e => !e.gone && e.c === c && e.r === r);
     const solid = (c, r) => c < 0 || c >= W || r < 0 || (r < H && (SOLID.includes(g[r][c]) || !!entAt(c, r)));
-    const snap = () => frames.push({ e: ents.map(e => ({ c: e.c, r: e.r, arc: e.arc, gone: e.gone })), ev: ev.splice(0), open: pressed });
+    const snap = () => frames.push({ e: ents.map(e => ({ c: e.c, r: e.r, arc: e.arc, gone: e.gone, ramp: e.ramp })), ev: ev.splice(0), open: pressed });
     snap();
     for (let tick = 0, quiet = 0; tick < 90 && quiet < 2 && !won; tick++) {
       let moved = false;
@@ -34,21 +35,23 @@
           if (r + 1 >= H) { e.r++; e.gone = e.out = true; ev.push('out'); moved = true; continue; }
           if (!solid(c, r + 1)) e.r++;
           else {
-            const k = entAt(c, r + 1) ? '#' : g[r + 1][c];
+            const en = entAt(c, r + 1), k = en ? en.ramp || '#' : g[r + 1][c];
             if (k === '\\' || k === '/') { const dd = k === '\\' ? 1 : -1; if (!solid(c + dd, r) && !solid(c + dd, r + 1)) { e.c += dd; e.r++; e.d = dd; } else e.d = 0; }
             else if (k === 'S') { const d = e.d; if (d && !solid(c, r - 1) && !solid(c + d, r - 1) && !solid(c + 2 * d, r - 1)) { e.c += 2 * d; e.r--; e.arc = 1; ev.push('spring'); } else e.d = 0; }
             else {
               if (k === 'B' && !pressed) { pressed = true; moved = true; ev.push('btn'); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (g[y][x] === 'D') g[y][x] = '.'; if (g[y][x] === '|') { g[y][x] = '.'; cut = true; } } if (cut) { ev.push('cut'); ents.forEach(b => { if (b.t === 'bal') b.free = true; }); } }
               if (!e.d) for (const fd of [1, -1]) for (let i = 1; i <= 3; i++) { const x = c - fd * i; if (x < 0 || x >= W) break; if (g[r][x] === (fd > 0 ? '>' : '<')) { e.d = fd; ev.push('fan'); break; } if (solid(x, r)) break; }
-              if (e.d && !solid(c + e.d, r)) e.c += e.d; else e.d = 0;
+              if (e.d && !solid(c + e.d, r)) e.c += e.d;
+              else { const bx = e.d && entAt(c + e.d, r);   // una caja liviana se puede empujar si detrás hay sitio
+                if (bx && bx.t === 'box' && !bx.ramp && !solid(c + 2 * e.d, r)) { bx.c += e.d; e.c += e.d; ev.push('push'); } else e.d = 0; }
             }
           }
           if (e.r < H && g[e.r][e.c] === 'O') { e.inn = true; won = true; ev.push('win'); }
         } else if (e.t === 'bal') {
           if (!e.free) continue;
-          const b = entAt(c, r - 1);
-          if (r - 1 >= 0 && !solid(c, r - 1)) e.r--;
-          else if (b && b.t === 'box' && r - 2 >= 0 && !solid(c, r - 2)) { b.r--; e.r--; }
+          /* el globo suelto sube y levanta todo lo que tenga apilado encima (caja, rampa liviana, pelota) mientras haya sitio arriba */
+          const stack = []; let y = r - 1, en; while ((en = entAt(c, y))) { stack.push(en); y--; }
+          if (y >= 0 && !solid(c, y)) { stack.forEach(q => q.r--); e.r--; if (stack.length) moved = true; }
         } else if (r + 1 < H && !solid(c, r + 1)) e.r++;
         if (e.c !== c || e.r !== r) moved = true;
       }
@@ -73,6 +76,10 @@
     { map: ['.o..........', '.\\..........', '......oC....', '......\\G....', '..1....|X...', '...#B..|..O.', '.......#2#..'], slots: { 1: R3, 2: '#S\\' } },
     { map: ['o...........', '\\...........', '........oC..', '.1......\\G..', '........X|..', '..#23B...#4O', '............'], slots: { 1: R3, 2: 'S#\\', 3: '#S', 4: '#\\/' } },
     { map: ['...o........', '............', '.......oC...', '1......\\G...', '...#3B.X|...', '........|.#.', '........#2.O'], slots: { 1: '><#', 2: 'S#\\', 3: '#S\\' } }
+  ], [
+    { map: ['.o..........', '............', '.1..........', '.....o#.....', '.....r#.....', '..2B.G.3....', '....X|..O...'], slots: { 1: R3, 2: R3, 3: R3 } },
+    { map: ['.o..........', '.1....o.....', '..#2..C.....', '....###.#.#.', '.......#.#.O', '............', '............'], slots: { 1: R3, 2: '><#' } },
+    { map: ['o...........', '......o.....', '...1..C.....', '..o####.#.#.', '..r#...#.#.O', '2.G.........', '.B|X........'], slots: { 1: '><#', 2: R3 } }
   ]];
   /*MIS*/
   WE.register('maquina', {
@@ -85,7 +92,7 @@
       const rest = () => simulate(st.lv, st.picks).frames[0];
 
       /* variante: la misma máquina en espejo (misma dificultad, otro lado) */
-      const SW = { '\\': '/', '/': '\\', '>': '<', '<': '>' }, flip = t => t.split('').map(c => SW[c] || c).join('');
+      const SW = { '\\': '/', '/': '\\', '>': '<', '<': '>', r: 'l', l: 'r' }, flip = t => t.split('').map(c => SW[c] || c).join('');
       const mirror = lv => ({ map: lv.map.map(r => flip(r.split('').reverse().join(''))), slots: Object.fromEntries(Object.entries(lv.slots).map(([k, o]) => [k, flip(o)])) });
       function load() {
         st.lv = api.bag('m' + st.idx, 2) ? mirror(SET[st.idx]) : SET[st.idx]; st.picks = {}; st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; next.hidden = true; done.hidden = true; go.hidden = false; publish();
@@ -117,7 +124,8 @@
           };
           api.discover('cadena', '🎯', 'Una cosa mueve a la otra', 'En una máquina, cada pieza empuja a la siguiente. Si una falla, todo se detiene.', () => {
             const a = () => fails ? api.discover('pista', '🔁', 'Fallar da pistas', 'Cuando la máquina falla, mira dónde se detuvo. Ahí está la pieza que hay que cambiar.', b) : b();
-            const b = () => second ? api.discover('formas', '🔀', 'Hay más de un camino', 'La misma máquina puede funcionar con piezas distintas. No hay una sola respuesta.', c) : c();
+            const b = () => second ? api.discover('formas', '🔀', 'Hay más de un camino', 'La misma máquina puede funcionar con piezas distintas. No hay una sola respuesta.', c0) : c0();
+            const c0 = () => used.includes('push') ? api.discover('empuja', '🧱', 'Empujar para destrabar', 'Una pelota puede empujar la caja que estorbaba. Al quitarla, lo que estaba detenido vuelve a moverse.', c) : c();
             const c = () => used.includes('spring') ? api.discover('resorte', '🌀', 'El resorte devuelve el empujón', 'Al aplastarlo, el resorte guarda fuerza. Luego la suelta y lanza la pelota.', d) : d();
             const d = () => used.includes('fan') ? api.discover('viento', '💨', 'El aire empuja', 'El aire que se mueve empuja las cosas livianas, aunque no lo veas.', e) : e();
             const e = () => used.includes('btn') ? api.discover('boton', '🔴', 'Mover algo desde lejos', 'Un botón puede hacer que algo pase en otro lugar. Así funcionan muchas máquinas.', f) : f();
@@ -150,7 +158,7 @@
         else if (ch === 'X') { const a = o && o.open ? .04 : .4 + Math.sin(t * 3) * .1, lf = o && o.left; ctx.save(); ctx.translate(lf ? x + 26 : x + CS - 26, y + 40); ctx.scale(lf ? -1 : 1, 1);
           for (const k of [1, -1]) { ctx.save(); ctx.rotate(k * a); line(ctx, 3); ctx.fillStyle = '#dfe6f5'; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(58, k * -5); ctx.lineTo(2, k * 10); ctx.closePath(); ctx.fill(); ctx.stroke(); line(ctx, 7, '#e63946'); ctx.beginPath(); ctx.arc(-18, k * 13, 12, 0, 7); ctx.stroke(); ctx.restore(); } ctx.restore(); }
       }
-      function ball(ctx, x, y, i, a) { ctx.globalAlpha = a; line(ctx); ctx.fillStyle = i ? '#3aa0e8' : '#e63946'; ctx.beginPath(); ctx.arc(x, y + 12, 26, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(x - 9, y + 3, 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+      function ball(ctx, x, y, i, a) { ctx.globalAlpha = a; line(ctx); ctx.fillStyle = ['#e63946', '#3aa0e8', '#2fbf71'][i % 3]; ctx.beginPath(); ctx.arc(x, y + 12, 26, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(x - 9, y + 3, 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
 
       const scene = api.scene({
         label: 'Una máquina a medio armar con rampas, pisos, una pelota y un aro. Toca los huecos con signo de pregunta para cambiar la pieza y luego el botón Soltar',
@@ -177,7 +185,7 @@
             if (sl) { const p = st.picks[ch]; if (p) piece(ctx, p, c, r, t, { spring: sprung });
               if (st.state === 'edit' || !p) { const x = X0 + c * CS, y = Y0 + r * CS; ctx.setLineDash([9, 8]); line(ctx, 4, '#e07a1f'); A.rr(ctx, x + 3 - st.flash * 12, y + 3 - st.flash * 12, CS - 6 + st.flash * 24, CS - 6 + st.flash * 24, 12); if (!p) { ctx.fillStyle = 'rgba(255,214,10,.25)'; ctx.fill(); } ctx.stroke(); ctx.setLineDash([]); if (!p) { ctx.font = '800 44px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e07a1f'; ctx.fillText('?', x + CS / 2, y + 56); } }
               return; }
-            if (ch === 'o') ents.push('ball'); else if (ch === 'G') ents.push('bal'); else if (ch === 'C') ents.push('box');
+            if (ch === 'o') ents.push('ball'); else if (ch === 'G') ents.push('bal'); else if (ch === 'C' || ch === 'r' || ch === 'l') ents.push('box');
             else if (ch === '|') strings.push([c, r]);
             else if (ch === 'D') { if (!open) piece(ctx, ch, c, r, t); }
             else if (ch === 'X') piece(ctx, ch, c, r, t, { open, left: lv.map[r][c - 1] === '|' });
@@ -191,6 +199,7 @@
             else if (kind === 'bal') { line(ctx, 3); if (!open && strings.length) { const bot = Math.max(...strings.map(s => s[1])); ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.quadraticCurveTo(x + Math.sin(t * 2) * 6, (y + cy(bot)) / 2 + 30, x, Y0 + (bot + 1) * CS); ctx.stroke(); }
               else { ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.quadraticCurveTo(x + Math.sin(t * 5) * 8, y + 50, x + Math.sin(t * 4) * 5, y + 66); ctx.stroke(); }
               line(ctx); ctx.fillStyle = '#ff5d73'; ctx.beginPath(); ctx.ellipse(x, y - 2 + Math.sin(t * 2.5) * 2, 30, 34, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 6, y + 36); ctx.lineTo(x + 6, y + 36); ctx.lineTo(x, y + 28); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(x - 11, y - 14, 6, 10, -.4, 0, 7); ctx.fill(); }
+            else if (a.ramp) { const lf = a.ramp === '\\'; line(ctx); ctx.fillStyle = '#f2d7a6'; ctx.beginPath(); ctx.moveTo(lf ? x - 37 : x + 37, y - 37); ctx.lineTo(x + 37, y + 37); ctx.lineTo(x - 37, y + 37); ctx.closePath(); ctx.fill(); ctx.stroke(); }
             else { line(ctx); ctx.fillStyle = '#f2d7a6'; A.rr(ctx, x - 34, y - 34, 68, 68, 6); ctx.fill(); ctx.stroke(); line(ctx, 3, '#b08a4f'); ctx.beginPath(); ctx.moveTo(x - 34, y - 12); ctx.lineTo(x + 34, y - 12); ctx.moveTo(x, y - 34); ctx.lineTo(x, y - 12); ctx.stroke(); }
           });
           if (st.state === 'won') { const n = 14; for (let i = 0; i < n; i++) { const hx = 500 + Math.cos(i * 2.4 + t) * (120 + i * 22), hy = 300 + Math.sin(i * 1.7 + t * 1.3) * (60 + i * 14); ctx.fillStyle = ['#ffd60a', '#ff7f50', '#2fbf71', '#3aa0e8'][i % 4]; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill(); } }

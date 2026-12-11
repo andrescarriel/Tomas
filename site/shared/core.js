@@ -256,7 +256,7 @@
   const owned = () => { const o = store.get('shop', []); return Array.isArray(o) ? o.filter(id => SHOP.some(i => i[0] === id)) : []; };
   WE.shop = {
     has(id) { return owned().includes(id); },
-    earned() { return catalog.reduce((n, g) => n + found(g.id).length + (found(g.id).length >= g.discoveries ? 3 : 0) + (store.get('mdone.' + g.id, false) ? 2 : 0), 0) + 2 * storyAt(); },
+    earned() { return catalog.reduce((n, g) => n + found(g.id).length + (found(g.id).length >= g.discoveries ? 3 : 0) + (store.get('mdone.' + g.id, false) ? 2 : 0) + (store.get('quiz.' + g.id, -1) >= 3 ? 2 : 0), 0) + 2 * storyAt(); },
     left() { return WE.shop.earned() - owned().reduce((n, id) => n + SHOP.find(i => i[0] === id)[2], 0); }
   };
   /* garaje: un carro nuevo cada cierto número de descubrimientos de TODA la plataforma (nunca al azar ni por volver). Pintura y calcomanías son solo adorno. */
@@ -521,6 +521,42 @@
   $('b-story').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'historia'; const c = story[storyAt()]; if (c) speak(c.intro); };
   $('b-pocket').onclick = () => { unlock(); WE.sfx('pop'); const m = 'Hi! I am Pocket. Let us make a story!'; chispaSay(m, m); };
   $('b-shop').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'taller'; speak('Este es el taller de Chispa. Aquí canjeas tus chispas.'); };
+  /* Trivia: tres preguntas con dibujos sobre un juego ya jugado, para comprobar qué se aprendió. Es opcional y sin reloj; fallar deja probar otra
+     respuesta y luego se explica el porqué. Se guarda cuántas se acertaron a la primera (`we.quiz.<id>`); 3 de 3 da 2 chispas una sola vez. */
+  let quiz = {};
+  function quizNext() {
+    const played = catalog.filter(g => quiz[g.id] && found(g.id).length), open = played.filter(g => store.get('quiz.' + g.id, -1) < 3), pool = open.length ? open : played;
+    const last = store.get('quiz.last', ''), p2 = pool.filter(g => g.id !== last), from = p2.length ? p2 : pool; return from[Math.floor(Math.random() * from.length)];
+  }
+  function showQuiz(g) {
+    const qs = quiz[g.id], box = el('div', { cls: 'card quiz', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Trivia de ' + g.title }), ov = el('div', { cls: 'overlay', id: 'quiz' }, box);
+    let i = 0, right = 0, miss = false; const close = () => { stopSpeech(); ov.remove(); renderHome(); };
+    const x = () => el('button', { cls: 'ib quiz-x', 'aria-label': 'Cerrar la trivia', on: { click() { WE.sfx('tap'); close(); } } }, '✕');
+    const ask = () => {
+      const q = qs[i], ord = q.o.map((o, j) => j).sort(() => Math.random() - .5); miss = false;
+      box.replaceChildren(x(), el('p', { cls: 'card-k' }, 'Trivia · ' + g.title + ' · ' + (i + 1) + ' de ' + qs.length), el('h3', { id: 'quiz-q' }, q.q),
+        el('div', { cls: 'quiz-o' }, ...ord.map(j => el('button', { cls: 'btn quiz-b', on: { click(ev) { pick(j, ev.currentTarget); } } }, el('i', null, q.o[j][0]), q.o[j][1]))), el('p', { id: 'quiz-w', cls: 'quiz-w', 'aria-live': 'polite' }));
+      speak([q.q].concat(ord.map(j => q.o[j][1])));
+    };
+    const pick = (j, b) => {
+      const q = qs[i];
+      if (j !== q.a) { miss = true; WE.sfx('drop'); b.disabled = true; $('quiz-w').textContent = 'Casi. Prueba otra respuesta.'; speak('Casi. Prueba otra respuesta.'); return; }
+      WE.sfx('good'); if (!miss) right++; b.classList.add('ok'); box.querySelectorAll('.quiz-b').forEach(o => { o.disabled = true; }); $('quiz-w').textContent = q.why; speak(q.why);
+      box.append(el('button', { cls: 'btn go', id: 'quiz-n', on: { click() { WE.sfx('tap'); if (++i < qs.length) ask(); else end(); } } }, el('i', null, '▶'), 'Sigue'));
+    };
+    const end = () => {
+      const prev = store.get('quiz.' + g.id, -1), all = right === qs.length; if (right > prev) store.set('quiz.' + g.id, right); store.set('quiz.last', g.id);
+      const msg = all ? (prev >= qs.length ? '¡Todas a la primera otra vez!' : '¡Todas a la primera! Ganaste dos chispas.') : ['Esta vez ninguna salió a la primera. Juega otra vez y vuelve a probar.', 'Acertaste una a la primera. Juega otra vez y vuelve a probar.', 'Acertaste dos a la primera. Juega otra vez y vuelve a probar.'][right];
+      box.replaceChildren(x(), el('div', { cls: 'card-i' }, all ? '🧠' : '🔁'), el('h3', { id: 'quiz-q' }, right + ' de ' + qs.length), el('p', { id: 'quiz-w', cls: 'quiz-w' }, msg),
+        el('div', { cls: 'quiz-o' }, el('button', { cls: 'btn', id: 'quiz-play', on: { click() { WE.sfx('pop'); close(); location.hash = g.id; } } }, el('i', null, '🎮'), 'Jugar'), el('button', { cls: 'btn go', id: 'quiz-done', on: { click() { WE.sfx('tap'); close(); } } }, el('i', null, '✓'), 'Listo')));
+      if (all) WE.sfx('star'); speak(msg);
+    };
+    document.body.append(ov); ask();
+  }
+  $('b-quiz').onclick = () => {
+    unlock(); WE.sfx('pop'); const g = quizNext();
+    if (g) showQuiz(g); else { const m = 'Primero juega un juego. Después te pregunto qué descubriste.'; chispaSay(m, m); }
+  };
   /* Sorpresa: abre un juego con descubrimientos pendientes (o cualquiera si no quedan), sin repetir el anterior. No cuenta días ni da premios. */
   $('b-dice').onclick = () => {
     unlock(); WE.sfx('pop'); const last = store.get('dice', ''), open = catalog.filter(g => found(g.id).length < (g.discoveries || 1)), pool = (open.length > 1 ? open : catalog).filter(g => g.id !== last);
@@ -544,7 +580,7 @@
       const p = g.parents || {};
       box.append(el('article', null, el('h3', null, g.title + ' · ' + (g.ages || '') + ' años'), el('p', null, el('b', null, 'Aprende: '), g.concept),
         p.real ? el('p', null, el('b', null, 'Fenómeno real: '), p.real) : null, p.model ? el('p', null, el('b', null, 'Lo que simplificamos: '), p.model) : null,
-        p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text),
+        p.sources ? el('p', null, el('b', null, 'Fuentes: '), p.sources) : null, quiz[g.id] ? el('p', null, el('b', null, 'Trivia: '), store.get('quiz.' + g.id, -1) < 0 ? 'todavía no la hizo' : store.get('quiz.' + g.id, 0) + ' de 3 acertadas a la primera (mejor intento)') : null, el('p', null, el('b', null, 'Para conversar: '), g.mission.title + '. ' + g.mission.text),
         (() => { const b = el('button', { cls: 'mdone', on: { click() { store.set('mdone.' + g.id, !store.get('mdone.' + g.id, false)); lab(); } } }), lab = () => { const on = store.get('mdone.' + g.id, false); b.textContent = on ? '✓ Misión hecha juntos (+2 ✨ entregadas)' : 'Marcar la misión como hecha juntos (+2 ✨)'; b.setAttribute('aria-pressed', String(on)); }; lab(); return b; })()));
     }
     $('snd-state').textContent = soundState();
@@ -561,6 +597,6 @@
     muted = false; setMuteIcon(); $('b-wipe').textContent = 'Progreso borrado ✓';
   };
 
-  Promise.all([fetch('catalog/games.json').then(r => r.json()), fetch('catalog/story.json').then(r => r.json()).catch(() => [])]).then(([list, st]) => { catalog = list.filter(g => g.status === 'live'); story = st.filter(c => catalog.some(g => g.id === c.game)); route(); })
+  Promise.all([fetch('catalog/games.json').then(r => r.json()), fetch('catalog/story.json').then(r => r.json()).catch(() => []), fetch('catalog/quiz.json').then(r => r.json()).catch(() => ({}))]).then(([list, st, qz]) => { quiz = qz; catalog = list.filter(g => g.status === 'live'); story = st.filter(c => catalog.some(g => g.id === c.game)); route(); })
     .catch(() => { $('grid').textContent = 'No se pudo cargar la lista de juegos. Recarga la página.'; });
 })();

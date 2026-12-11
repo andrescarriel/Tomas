@@ -4,7 +4,7 @@
    · Resistencia al rodar: en barro las ruedas lisas se hunden y frenan; las de tacos casi no.
    · En hielo casi no hay freno: el carro sigue con la velocidad que traía (inercia), pero le cuesta cambiar de carril.
    · Choque con una caja: el carro conserva v·m/(m+caja). Uno pesado casi no frena, pero arranca más lento (a = F/m).
-   Sin vidas, sin reloj y sin forma de perder: Tuerca, la rival, solo sirve de comparación. Los carros nuevos se abren con descubrimientos, nunca al azar. */
+   Sin vidas ni reloj. Se puede perder la carrera (llega antes Tuerca o se choca con un cono) y se vuelve a intentar. Los carros nuevos se abren con descubrimientos, nunca al azar. */
 WE.register('fuerzas', {
   mount(api) {
     const L = api.level, A = api.art, INK = '#16264a';   // 0 Pista · 1 Rutas · 2 Taller
@@ -52,6 +52,11 @@ WE.register('fuerzas', {
     function puff(x, y, col, n) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: -Math.random() * 260, vy: (Math.random() - .5) * 260, col, life: .4 + Math.random() * .4, r: 4 + Math.random() * 6 }); }
     function once(k, text) { if (!st.told[k]) { st.told[k] = 1; api.say(text); } }
 
+    /* perder: chocar con un cono termina la carrera; se vuelve al garaje a intentarlo otra vez */
+    function crash() {
+      st.phase = 'done'; st.run++; api.say('¡Chocaste con un cono! Perdiste esta carrera. Busca el carril libre para esquivarlos.');
+      api.after(1500, () => { again.hidden = false; done.hidden = false; });
+    }
     function finish() {
       st.phase = 'done'; const win = !st.tuDone, c = me(); st.run++; api.sfx(win ? 'good' : 'tap'); api.sfx('honk');
       const lost = [0, 1, 2].map(i => st.tm[i] - st.d[i] / TU), worst = lost.indexOf(Math.max(...lost));   // suelo donde más tiempo cedió frente a Tuerca
@@ -99,7 +104,7 @@ WE.register('fuerzas', {
           if (o.hit || Math.abs(o.x - st.x) > 46 || Math.abs(LY[o.l] - st.y) > (o.k === 'cone' ? 66 : 52)) continue;
           if (o.k === 'bolt') { o.hit = true; o.gone = true; o.vx = o.vy = 0; st.turbo = 1.8; api.sfx('go'); once('turbo', '¡Turbo! El rayo te da más empuje.'); continue; }
           o.hit = true; o.vx = st.v * 1.1; o.vy = (LY[o.l] > st.y ? 1 : -1) * 160;
-          if (o.k === 'cone') { st.cones++; st.v *= .35; st.spin = .5; api.sfx('drop'); }
+          if (o.k === 'cone') { st.cones++; st.v = 0; st.spin = 1; api.sfx('drop'); puff(o.x, LY[o.l], '#ff7f50', 14); return crash(); }
           else { st.boxes++; st.v *= c.m / (c.m + .7); api.sfx('drop'); if (c.m >= 2) st.f.peso = 1; else once('caja', '¡Las cajas frenan a los carros livianos!'); puff(o.x, LY[o.l], '#c98f4a', 6); }
         }
         if (st.x >= st.len) finish();

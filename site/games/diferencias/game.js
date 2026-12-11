@@ -59,7 +59,7 @@ WE.register('diferencias', {
         else { const others = zone.filter(t => t !== o.t); mk(pick(others), b); }
         o.alt = b; o.kind = kind; o.diff = true; return o;
       });
-      Object.assign(st, { theme: th, diffs: st.objs.filter(o => o.diff), found: 0, miss: 0, hint: null, hinted: false, done: false, fx: [] });
+      Object.assign(st, { theme: th, diffs: st.objs.filter(o => o.diff), found: 0, miss: 0, bad: 0, hint: null, hinted: false, done: false, fx: [] });
       publish();
     }
     const publish = () => { api.stage.dataset.d = st.diffs.filter(o => !o.ok).map(o => Math.round(o.x + 10) + ',' + Math.round(o.y + 50)).join(' '); };   // para las pruebas automáticas
@@ -88,7 +88,12 @@ WE.register('diferencias', {
       if (st.done || y < 50) return;
       const px = x < 500 ? x - 10 : x - 510, py = y - 50; let best = null, bd = 56;
       for (const o of st.diffs) { const d = Math.hypot(o.x - px, o.y - py); if (!o.ok && d < bd) { bd = d; best = o; } }
-      if (!best) { api.sfx('tap'); st.fx.push({ q: 1, x, y, life: .5 }); if (++st.miss % 4 === 0) api.say('Compara despacio: mira un pedacito a la izquierda y el mismo pedacito a la derecha.'); return; }
+      if (!best) {
+        api.sfx('tap'); st.fx.push({ q: 1, x, y, life: .5 }); st.bad = (st.bad || 0) + 1; publish();
+        if (st.bad >= 3) { api.sfx('drop'); st.bad = 0; st.found = 0; st.diffs.forEach(o => { o.ok = false; }); st.hint = null; publish(); api.say('Tres toques donde todo estaba igual. Perdiste esta ronda. Empieza de nuevo, mirando con calma.'); }
+        else api.say(st.bad === 1 ? 'Ahí está igual. Te quedan dos intentos.' : 'Ahí también está igual. Te queda un intento.');
+        return;
+      }
       best.ok = true; st.found++; st.miss = 0; st.hint = null; st.kinds.add(best.kind); api.sfx('star'); publish();
       if (st.found === st.diffs.length) finish(); else api.say(KSAY[best.kind]);
     }
@@ -130,6 +135,7 @@ WE.register('diferencias', {
         const n = st.diffs.length, w = Math.min(26, 620 / n); ctx.strokeStyle = INK; ctx.lineWidth = 3;
         for (let i = 0; i < n; i++) { ctx.fillStyle = i < st.found ? '#2fbf71' : '#fff'; ctx.beginPath(); ctx.arc(500 - (n - 1) * w / 2 + i * w, 25, Math.min(10, w / 2 - 2), 0, 7); ctx.fill(); ctx.stroke(); }
         ctx.font = '800 26px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.fillText(st.rand ? '🎲' : '🖼 ' + st.num, 16, 34);
+        ctx.textAlign = 'right'; ctx.font = '22px system-ui, sans-serif'; for (let i = 0; i < 3; i++) { ctx.globalAlpha = i < (st.bad || 0) ? 1 : .22; ctx.fillText('❌', 984 - i * 30, 33); } ctx.globalAlpha = 1;
         for (const p of st.fx) {
           p.life -= dt;
           if (p.q) { ctx.strokeStyle = 'rgba(22,38,74,' + Math.max(0, p.life * 2) + ')'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, 14 + (0.5 - p.life) * 50, 0, 7); ctx.stroke(); }

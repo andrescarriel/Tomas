@@ -1,0 +1,813 @@
+{
+ "rampas": [
+  {
+   "q": "¿Cuándo llega más lejos el camión?",
+   "o": [
+    [
+     "⛰️",
+     "Rampa alta"
+    ],
+    [
+     "🔽",
+     "Rampa baja"
+    ]
+   ],
+   "a": 0,
+   "why": "Desde más alto baja con más fuerza y llega más lejos."
+  },
+  {
+   "q": "¿En qué suelo se frena antes?",
+   "o": [
+    [
+     "🛣️",
+     "Pista lisa"
+    ],
+    [
+     "🏖️",
+     "Arena"
+    ]
+   ],
+   "a": 1,
+   "why": "La arena roza mucho con las ruedas y lo frena pronto."
+  },
+  {
+   "q": "Si quieres que llegue más cerca, ¿qué haces?",
+   "o": [
+    [
+     "🔽",
+     "Bajar la rampa"
+    ],
+    [
+     "⛰️",
+     "Subir la rampa"
+    ]
+   ],
+   "a": 0,
+   "why": "Con la rampa más baja, el camión llega menos lejos."
+  }
+ ],
+ "puentes": [
+  {
+   "q": "¿Qué sostiene una tabla larga?",
+   "o": [
+    [
+     "🧱",
+     "Un pilar debajo"
+    ],
+    [
+     "☁️",
+     "Nada"
+    ]
+   ],
+   "a": 0,
+   "why": "Los pilares llevan el peso hasta el suelo del río."
+  },
+  {
+   "q": "¿Qué forma hace más firme un puente?",
+   "o": [
+    [
+     "🔺",
+     "El triángulo"
+    ],
+    [
+     "⚪",
+     "El círculo"
+    ]
+   ],
+   "a": 0,
+   "why": "Un triángulo no se deforma y reparte el peso."
+  },
+  {
+   "q": "Si el puente se cae, ¿qué hace un ingeniero?",
+   "o": [
+    [
+     "🔍",
+     "Mira dónde falló y lo arregla"
+    ],
+    [
+     "😢",
+     "Se rinde"
+    ]
+   ],
+   "a": 0,
+   "why": "Cada caída da una pista para mejorarlo."
+  }
+ ],
+ "agua": [
+  {
+   "q": "¿Qué hace subir el agua del mar al cielo?",
+   "o": [
+    [
+     "☀️",
+     "El calor del sol"
+    ],
+    [
+     "🌙",
+     "La luna"
+    ]
+   ],
+   "a": 0,
+   "why": "El sol calienta el agua y sube como vapor."
+  },
+  {
+   "q": "¿De qué está hecha una nube?",
+   "o": [
+    [
+     "💧",
+     "Gotitas de agua"
+    ],
+    [
+     "🧶",
+     "Algodón"
+    ]
+   ],
+   "a": 0,
+   "why": "Arriba hace frío y el vapor se junta en gotitas."
+  },
+  {
+   "q": "¿A dónde vuelve el agua del río?",
+   "o": [
+    [
+     "🌊",
+     "Al mar"
+    ],
+    [
+     "🚀",
+     "Al espacio"
+    ]
+   ],
+   "a": 0,
+   "why": "El río lleva el agua al mar y el viaje empieza otra vez."
+  }
+ ],
+ "arena": [
+  {
+   "q": "¿De dónde viene la arena?",
+   "o": [
+    [
+     "🪨",
+     "De rocas que se rompen"
+    ],
+    [
+     "🏭",
+     "De una fábrica"
+    ]
+   ],
+   "a": 0,
+   "why": "Las rocas se rompen en pedazos cada vez más chicos."
+  },
+  {
+   "q": "¿Qué lleva los pedacitos de roca hasta la playa?",
+   "o": [
+    [
+     "🏞️",
+     "El río y el viento"
+    ],
+    [
+     "🚚",
+     "Un camión"
+    ]
+   ],
+   "a": 0,
+   "why": "El agua y el viento los mueven y los van gastando."
+  },
+  {
+   "q": "¿Toda la arena es igual?",
+   "o": [
+    [
+     "🐚",
+     "No, hay de roca, de volcán y de conchas"
+    ],
+    [
+     "🟡",
+     "Sí, toda es igual"
+    ]
+   ],
+   "a": 0,
+   "why": "El color de la arena cuenta de qué está hecha."
+  }
+ ],
+ "gravedad": [
+  {
+   "q": "Si sueltas una pelota, ¿qué pasa?",
+   "o": [
+    [
+     "⬇️",
+     "Cae al suelo"
+    ],
+    [
+     "⬆️",
+     "Sube al cielo"
+    ]
+   ],
+   "a": 0,
+   "why": "La gravedad atrae todo hacia la Tierra."
+  },
+  {
+   "q": "¿Dónde saltas más alto?",
+   "o": [
+    [
+     "🌙",
+     "En la Luna"
+    ],
+    [
+     "🌍",
+     "En la Tierra"
+    ]
+   ],
+   "a": 0,
+   "why": "En la Luna la gravedad es más débil."
+  },
+  {
+   "q": "Sin aire que estorbe, ¿qué cae primero?",
+   "o": [
+    [
+     "🤝",
+     "Caen juntas"
+    ],
+    [
+     "🪨",
+     "La piedra pesada"
+    ],
+    [
+     "🪶",
+     "La pluma"
+    ]
+   ],
+   "a": 0,
+   "why": "Sin aire, lo pesado y lo liviano caen igual."
+  }
+ ],
+ "robot": [
+  {
+   "q": "¿Cómo sigue el robot las instrucciones?",
+   "o": [
+    [
+     "🔢",
+     "Una por una, en orden"
+    ],
+    [
+     "🎲",
+     "Como él quiera"
+    ]
+   ],
+   "a": 0,
+   "why": "Un programa es una lista de pasos en orden."
+  },
+  {
+   "q": "Si el robot choca, ¿qué haces?",
+   "o": [
+    [
+     "🐞",
+     "Busco el paso equivocado y lo cambio"
+    ],
+    [
+     "🗑️",
+     "Borro todo"
+    ]
+   ],
+   "a": 0,
+   "why": "Eso se llama depurar: encontrar el error y arreglarlo."
+  },
+  {
+   "q": "¿Para qué sirve repetir un paso?",
+   "o": [
+    [
+     "🔁",
+     "Para usar menos instrucciones"
+    ],
+    [
+     "🐢",
+     "Para ir más lento"
+    ]
+   ],
+   "a": 0,
+   "why": "Repetir ahorra pasos: es un bucle."
+  }
+ ],
+ "emociones": [
+  {
+   "q": "¿Qué partes de la cara dan pistas de lo que alguien siente?",
+   "o": [
+    [
+     "👀",
+     "Cejas, ojos y boca"
+    ],
+    [
+     "👂",
+     "Las orejas"
+    ]
+   ],
+   "a": 0,
+   "why": "Las cejas, los ojos y la boca cambian con lo que sentimos."
+  },
+  {
+   "q": "¿Qué ayuda al cuerpo a calmarse?",
+   "o": [
+    [
+     "🎈",
+     "Respirar lento"
+    ],
+    [
+     "📢",
+     "Gritar fuerte"
+    ]
+   ],
+   "a": 0,
+   "why": "Soltar el aire despacio ayuda a calmarse."
+  },
+  {
+   "q": "Para saber de verdad cómo se siente alguien, ¿qué es mejor?",
+   "o": [
+    [
+     "💬",
+     "Preguntarle"
+    ],
+    [
+     "🔮",
+     "Adivinar"
+    ]
+   ],
+   "a": 0,
+   "why": "La cara da pistas, pero lo mejor es preguntar."
+  }
+ ],
+ "fuerzas": [
+  {
+   "q": "¿Qué ruedas van mejor en el barro?",
+   "o": [
+    [
+     "🚜",
+     "Ruedas con tacos"
+    ],
+    [
+     "⚪",
+     "Ruedas lisas"
+    ]
+   ],
+   "a": 0,
+   "why": "Los tacos se agarran al barro y no patinan."
+  },
+  {
+   "q": "¿Qué ruedas agarran en el hielo?",
+   "o": [
+    [
+     "📌",
+     "Ruedas con clavos"
+    ],
+    [
+     "⚪",
+     "Ruedas lisas"
+    ]
+   ],
+   "a": 0,
+   "why": "Los clavos se clavan en el hielo y no resbalan."
+  },
+  {
+   "q": "¿Qué carro empuja mejor las cajas?",
+   "o": [
+    [
+     "🐘",
+     "El pesado"
+    ],
+    [
+     "🪶",
+     "El liviano"
+    ]
+   ],
+   "a": 0,
+   "why": "Lo pesado sigue avanzando aunque choque."
+  }
+ ],
+ "diferencias": [
+  {
+   "q": "¿Cuál es un buen truco para encontrar diferencias?",
+   "o": [
+    [
+     "🧭",
+     "Mirar zona por zona"
+    ],
+    [
+     "🌀",
+     "Mirar todo rápido"
+    ]
+   ],
+   "a": 0,
+   "why": "Comparar un pedacito con el mismo pedacito del otro lado."
+  },
+  {
+   "q": "¿Qué puede cambiar entre las dos imágenes?",
+   "o": [
+    [
+     "🎨",
+     "Color, tamaño o cantidad"
+    ],
+    [
+     "🔊",
+     "El sonido"
+    ]
+   ],
+   "a": 0,
+   "why": "Puede cambiar el color, el tamaño, cuántos hay o si falta algo."
+  },
+  {
+   "q": "Si tocas donde todo está igual, ¿qué conviene hacer?",
+   "o": [
+    [
+     "🐢",
+     "Mirar con más calma"
+    ],
+    [
+     "👆",
+     "Tocar por todos lados"
+    ]
+   ],
+   "a": 0,
+   "why": "Mirar con calma sirve más que tocar al azar."
+  }
+ ],
+ "torres": [
+  {
+   "q": "¿Cuánto hacen dos y tres?",
+   "o": [
+    [
+     "5️⃣",
+     "Cinco"
+    ],
+    [
+     "4️⃣",
+     "Cuatro"
+    ],
+    [
+     "6️⃣",
+     "Seis"
+    ]
+   ],
+   "a": 0,
+   "why": "Dos bloques y tres bloques hacen cinco."
+  },
+  {
+   "q": "Si cambias el orden de las piezas, ¿cambia el número?",
+   "o": [
+    [
+     "🟰",
+     "No, sigue igual"
+    ],
+    [
+     "🔀",
+     "Sí, cambia"
+    ]
+   ],
+   "a": 0,
+   "why": "El orden no cambia la suma."
+  },
+  {
+   "q": "¿Cuántos unos hacen un diez?",
+   "o": [
+    [
+     "🔟",
+     "Diez"
+    ],
+    [
+     "5️⃣",
+     "Cinco"
+    ]
+   ],
+   "a": 0,
+   "why": "Diez unos juntos son un diez."
+  }
+ ],
+ "maquina": [
+  {
+   "q": "¿Hacia dónde manda la rampa a la pelota?",
+   "o": [
+    [
+     "↘️",
+     "Hacia su lado bajo"
+    ],
+    [
+     "⬆️",
+     "Hacia arriba"
+    ]
+   ],
+   "a": 0,
+   "why": "La pelota rueda hacia el lado bajo de la rampa."
+  },
+  {
+   "q": "Si cortas el hilo del globo, ¿qué pasa?",
+   "o": [
+    [
+     "🎈",
+     "El globo sube"
+    ],
+    [
+     "⬇️",
+     "El globo cae"
+    ]
+   ],
+   "a": 0,
+   "why": "El globo tiene un gas más liviano que el aire y sube."
+  },
+  {
+   "q": "Si la máquina falla, ¿qué conviene hacer?",
+   "o": [
+    [
+     "🔍",
+     "Mirar dónde se detuvo y cambiar una pieza"
+    ],
+    [
+     "🔄",
+     "Cambiar todo"
+    ]
+   ],
+   "a": 0,
+   "why": "Donde se detuvo está la pista de qué cambiar."
+  }
+ ],
+ "tiendita": [
+  {
+   "q": "Si llevan varias cosas, ¿cómo sabes cuánto es?",
+   "o": [
+    [
+     "➕",
+     "Sumo los precios"
+    ],
+    [
+     "🎲",
+     "Adivino"
+    ]
+   ],
+   "a": 0,
+   "why": "El precio total es la suma de todos los precios."
+  },
+  {
+   "q": "Algo cuesta 7 y pagan con 10. ¿Cuánto vuelto das?",
+   "o": [
+    [
+     "3️⃣",
+     "Tres"
+    ],
+    [
+     "7️⃣",
+     "Siete"
+    ],
+    [
+     "🔟",
+     "Diez"
+    ]
+   ],
+   "a": 0,
+   "why": "De 7 a 10 faltan 3: ese es el vuelto."
+  },
+  {
+   "q": "¿Qué vale lo mismo que una moneda de 5?",
+   "o": [
+    [
+     "🪙",
+     "Cinco monedas de 1"
+    ],
+    [
+     "✌️",
+     "Dos monedas de 1"
+    ]
+   ],
+   "a": 0,
+   "why": "Una moneda de 5 vale por cinco de 1."
+  }
+ ],
+ "cuento": [
+  {
+   "q": "¿Qué es «cat»?",
+   "o": [
+    [
+     "🐱",
+     "Un gato"
+    ],
+    [
+     "🐶",
+     "Un perro"
+    ]
+   ],
+   "a": 0,
+   "why": "«Cat» es gato en inglés."
+  },
+  {
+   "q": "¿Qué quiere decir «big»?",
+   "o": [
+    [
+     "🐘",
+     "Grande"
+    ],
+    [
+     "🐭",
+     "Pequeño"
+    ]
+   ],
+   "a": 0,
+   "why": "«Big» es grande y «small» es pequeño."
+  },
+  {
+   "q": "¿Cómo se dice «sí» en inglés?",
+   "o": [
+    [
+     "👍",
+     "Yes"
+    ],
+    [
+     "👎",
+     "No"
+    ]
+   ],
+   "a": 0,
+   "why": "«Yes» es sí."
+  }
+ ],
+ "nave": [
+  {
+   "q": "¿Qué pasa si mantienes el dedo apretado?",
+   "o": [
+    [
+     "⬆️",
+     "La nave sube"
+    ],
+    [
+     "⬇️",
+     "La nave baja"
+    ]
+   ],
+   "a": 0,
+   "why": "Con el dedo apretado la nave sube; al soltar, baja."
+  },
+  {
+   "q": "Para pasar por un anillo, ¿cuándo conviene moverse?",
+   "o": [
+    [
+     "⏱️",
+     "Antes de llegar"
+    ],
+    [
+     "🐌",
+     "Cuando ya pasó"
+    ]
+   ],
+   "a": 0,
+   "why": "Hay que subir o bajar con tiempo, antes del anillo."
+  },
+  {
+   "q": "¿Qué pasa si la nave toca el suelo?",
+   "o": [
+    [
+     "💥",
+     "Se pierde el viaje"
+    ],
+    [
+     "⭐",
+     "Gana estrellas"
+    ]
+   ],
+   "a": 0,
+   "why": "Si toca el suelo, el viaje termina y se empieza otra vez."
+  }
+ ],
+ "saltarin": [
+  {
+   "q": "¿Dónde salta más alto el camión?",
+   "o": [
+    [
+     "🌙",
+     "En la Luna"
+    ],
+    [
+     "🌱",
+     "En el campo"
+    ]
+   ],
+   "a": 0,
+   "why": "En la Luna la gravedad es más débil y los saltos son más altos."
+  },
+  {
+   "q": "¿Cómo se hace una voltereta?",
+   "o": [
+    [
+     "👆",
+     "Tocando otra vez en el aire"
+    ],
+    [
+     "✋",
+     "Sin tocar"
+    ]
+   ],
+   "a": 0,
+   "why": "Si tocas de nuevo en el aire, el camión da una voltereta."
+  },
+  {
+   "q": "Viene una roca. ¿Qué haces?",
+   "o": [
+    [
+     "🦘",
+     "Salto antes de llegar"
+    ],
+    [
+     "😴",
+     "Espero"
+    ]
+   ],
+   "a": 0,
+   "why": "Hay que saltar un poquito antes."
+  }
+ ],
+ "carreritas": [
+  {
+   "q": "¿Cómo se maneja el auto?",
+   "o": [
+    [
+     "👆",
+     "Sigue a mi dedo"
+    ],
+    [
+     "🎤",
+     "Con la voz"
+    ]
+   ],
+   "a": 0,
+   "why": "El auto va hacia donde pones el dedo."
+  },
+  {
+   "q": "¿Qué ayudan a ver los faros de noche?",
+   "o": [
+    [
+     "🔦",
+     "El camino"
+    ],
+    [
+     "🎵",
+     "La música"
+    ]
+   ],
+   "a": 0,
+   "why": "De noche, los faros alumbran lo que viene."
+  },
+  {
+   "q": "Si entras a un túnel, ¿qué pasa?",
+   "o": [
+    [
+     "🚇",
+     "Sales por otro lado"
+    ],
+    [
+     "🛑",
+     "Te quedas ahí"
+    ]
+   ],
+   "a": 0,
+   "why": "El túnel te lleva a otro lugar de la ciudad."
+  }
+ ],
+ "lupo": [
+  {
+   "q": "¿Qué pasa si saltas sobre una gelatina?",
+   "o": [
+    [
+     "🦘",
+     "Rebotas alto"
+    ],
+    [
+     "🧊",
+     "Te quedas pegado"
+    ]
+   ],
+   "a": 0,
+   "why": "Las gelatinas hacen rebotar a Lupo."
+  },
+  {
+   "q": "¿A dónde tiene que llegar Lupo?",
+   "o": [
+    [
+     "🎈",
+     "Al globo"
+    ],
+    [
+     "🏠",
+     "A su casa"
+    ]
+   ],
+   "a": 0,
+   "why": "La meta de Lupo es el globo."
+  },
+  {
+   "q": "Si no llegas al otro lado, ¿qué haces?",
+   "o": [
+    [
+     "🔁",
+     "Pruebo otra vez"
+    ],
+    [
+     "😠",
+     "Me enojo"
+    ]
+   ],
+   "a": 0,
+   "why": "Volver a intentar es parte del juego."
+  }
+ ]
+}

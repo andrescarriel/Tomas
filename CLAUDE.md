@@ -4,8 +4,8 @@ Plataforma de juegos educativos web (iPad Safari primero, español) para un niñ
 Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maximizar tiempo de pantalla.
 
 ## Principios (detalle: `docs/learning-principles.md`)
-- Aprender haciendo: PREGUNTA → PREDICCIÓN → EXPERIMENTO → OBSERVACIÓN → DESCUBRIMIENTO → NUEVO RETO. Nada de cuestionarios.
-- El error es una pista, nunca un castigo. Sin vidas, sin cronómetros, sin puntuaciones de creatividad.
+- Aprender haciendo: PREGUNTA → PREDICCIÓN → EXPERIMENTO → OBSERVACIÓN → DESCUBRIMIENTO → NUEVO RETO. Sin cuestionarios dentro de los juegos; la trivia del portal es opcional y va aparte (decisión del adulto, 2026-12-11).
+- El error es una pista. Se puede perder una ronda y volver a intentarla (decisión del adulto, 2026-12-11), pero sin vidas acumuladas, sin cronómetros y sin puntuaciones de creatividad.
 - Poco texto, pictogramas, narración opcional, botones ≥ 56 px. 3 niveles: Explorador / Inventor / Científico.
 - Cada juego: un modelo científico simplificado pero honesto (`docs/scientific-sources.md`) + una misión en el mundo real.
 

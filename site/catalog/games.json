@@ -40,7 +40,7 @@
     "question": "¿Qué pieza falta para que la máquina funcione?",
     "concept": "Causa y efecto en cadena: cada pieza mueve a la siguiente; probar, observar dónde falla y cambiar una pieza",
     "ages": "5-9",
-    "discoveries": 7,
+    "discoveries": 8,
     "status": "live",
     "mission": {
       "title": "Una máquina loca en casa",
@@ -59,11 +59,15 @@
       [
         "🎈",
         "Cadena"
+      ],
+      [
+        "🤪",
+        "Locas"
       ]
     ],
     "parents": {
       "real": "Las máquinas de reacción en cadena (tipo Rube Goldberg) entrenan el pensamiento causal: prever qué pasará, observar dónde falla y cambiar una sola cosa cada vez. Es la misma forma de pensar que se usa al depurar un programa o hacer un experimento.",
-      "model": "Mundo por casillas: la pelota cae si no tiene nada debajo, la rampa la manda hacia su lado bajo, sobre un piso sigue rodando y si llega sin impulso se queda quieta; el resorte la lanza, el ventilador la empuja, el botón abre una puerta o hace cortar el hilo, y el globo suelto sube levantando una caja liviana. No hay rozamiento ni rebotes reales, y la pelota no pierde velocidad al rodar.",
+      "model": "Mundo por casillas: la pelota cae si no tiene nada debajo, la rampa la manda hacia su lado bajo, sobre un piso sigue rodando y si llega sin impulso se queda quieta; el resorte la lanza, el ventilador la empuja, el botón abre una puerta o hace cortar el hilo, y el globo suelto sube levantando una caja liviana. No hay rozamiento ni rebotes reales, y la pelota no pierde velocidad al rodar. En el nivel «Locas», el globo sube como ascensor una rampa liviana con una pelota encima, una pelota puede empujar una caja liviana y las cajas o pelotas que caen en un hoyo lo tapan.",
       "sources": "Citado de memoria, no consultado en línea: mecánica elemental (gravedad, plano inclinado, energía elástica, flotación de un globo de helio en el aire) y didáctica del pensamiento causal y la depuración en primaria."
     }
   },
@@ -274,7 +278,7 @@
     "title": "La nave saltaestrellas",
     "category": "jugar",
     "question": "¿Puedes pasar por todos los anillos?",
-    "concept": "Juego de pura diversión: pulso, ritmo y anticipación al subir y bajar. Sin vidas, sin reloj y sin forma de perder",
+    "concept": "Juego de pura diversión: pulso, ritmo y anticipación al subir y bajar. Sin vidas ni reloj; si la nave toca el suelo se pierde el viaje y se vuelve a empezar",
     "ages": "4-8",
     "discoveries": 3,
     "status": "live",
