@@ -1,6 +1,6 @@
 /* Lupo el saltarín — juego de plataformas de pura diversión con personaje original (un zorrito).
    Caminar, saltar, rebotar en gelatinas y resortes, juntar estrellas y llegar al globo.
-   Sin vidas, sin reloj y sin forma de perder: si cae a un hueco, una burbuja lo devuelve al último lugar firme. No pretende enseñar física. */
+   Sin vidas ni reloj. Caer a un hueco pierde el intento: una burbuja lo devuelve al inicio del camino. No pretende enseñar física. */
 WE.register('lupo', {
   mount(api) {
     const L = api.level, A = api.art, INK = '#16264a';   // 0 Bosque · 1 Playa · 2 Nubes
@@ -41,11 +41,17 @@ WE.register('lupo', {
       api.after(900, () => {
         if (st.sprung) api.discover('resorte', '🌀', '¡Resorte!', 'Los resortes te lanzan muy alto. Así se llega a las plataformas de arriba.');
         if (st.squished >= 2) api.discover('gelatina', '🍮', 'Rebota en la gelatina', 'Si caes encima de una gelatina, rebotas. Si la tocas de lado, solo te empuja un poquito.');
-        api.discover('globo', '🎈', '¡Al globo!', 'Caminar, saltar y volver a intentar. Si caes, una burbuja te trae de vuelta.');
+        api.discover('globo', '🎈', '¡Al globo!', 'Caminar, saltar y volver a intentar. Si caes, empiezas el camino otra vez.');
       });
     }
 
+    function publish() {   // para las pruebas automáticas: distancia al borde del piso que pisa y a la gelatina más cercana por delante
+      let edge = 9999; if (st.on) { let end = st.x; for (let k = 0; k < 12; k++) { const p = st.plats.find(p => p.y === st.y && p.x <= end + 30 && p.x + p.w > end + 1); if (!p) break; end = p.x + p.w; } edge = Math.round(end - st.x); }
+      const j = st.jellies.filter(j => j.sq <= 0 && j.x > st.x).map(j => j.x - st.x).sort((a, b) => a - b)[0];
+      api.stage.dataset.l = JSON.stringify({ x: Math.round(st.x), on: st.on ? 1 : 0, edge, jel: j == null ? 9999 : Math.round(j), fell: st.fell, phase: st.phase });
+    }
     function step(dt) {
+      publish();
       for (const p of st.fx) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
       st.fx = st.fx.filter(p => p.life > 0);
       for (const j of st.jellies) { j.sq = Math.max(0, j.sq - dt); if (j.sq <= 0) { j.x += j.dir * 60 * dt; if (j.x > j.x1) j.dir = -1; if (j.x < j.x0) j.dir = 1; } }
@@ -68,10 +74,9 @@ WE.register('lupo', {
           else if (j.sq <= 0 && st.on) { st.vx = (st.x < j.x ? -1 : 1) * 320; st.vy = -330; st.on = false; j.sq = .5; api.sfx('tap'); }
         }
         if (st.y > 700) { // rescate: vuelve al último lugar firme; a la tercera caída en el mismo hueco, la burbuja lo cruza al otro lado
-          st.same = Math.abs(st.sx - st.lastFall) < 80 ? st.same + 1 : 1; st.lastFall = st.sx;
-          const nx = st.same >= 3 && st.plats.find(p => p.g && p.x > st.x - 20);
-          if (nx) { st.x = nx.x + 50; st.y = GY - 150; st.same = 0; } else { st.x = st.sx; st.y = st.sy - 150; }
-          st.vy = 0; st.bub = 1.35; st.fell++; api.sfx('splash'); if (st.fell === 1) api.tip('bub', '¡Una burbuja te rescata! Prueba otra vez.');
+          /* perder: caer a un hueco termina el intento; la burbuja lo lleva de vuelta al inicio del mismo camino */
+          st.x = 120; st.y = GY - 150; st.sx = 120; st.sy = GY; st.vx = 0; st.vy = 0; st.bub = 1.35; st.fell++; st.n = 0; st.stars.forEach(s => { s.hit = false; }); api.sfx('crash');
+          api.say('¡Lupo cayó al hueco! Perdiste este intento. Empieza otra vez y salta antes del borde.');
         }
       }
       for (const s of st.stars) if (!s.hit && Math.abs(s.x - st.x) < 40 && Math.abs(s.y - (st.y - 30)) < 50) { s.hit = true; st.n++; api.sfx('star'); puff(s.x, s.y, '#ffc93c', 8, 260); }
@@ -154,7 +159,7 @@ WE.register('lupo', {
     });
 
     build();
-    api.intro(L === 2 ? 'Un camino entre las nubes. Hay muchos huecos, pero la burbuja siempre te rescata.' : 'Usa las flechas para caminar y el botón grande para saltar. ¡Lleva a Lupo hasta el globo!');
+    api.intro(L === 2 ? 'Un camino entre las nubes. Hay muchos huecos: salta antes del borde.' : 'Usa las flechas para caminar y el botón grande para saltar. ¡Lleva a Lupo hasta el globo!');
     return { destroy() { scene.destroy(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); } };
   }
 });

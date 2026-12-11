@@ -1,5 +1,5 @@
 /* El camión saltarín — juego de pura diversión: saltar, dar volteretas y atrapar estrellas.
-   Sin vidas, sin reloj y sin forma de perder: chocar con una roca solo hace rebotar. Cada pista termina en una meta (pausa natural).
+   Sin vidas ni reloj. Chocar con una roca pierde la pista y se vuelve a empezar. Cada pista termina en una meta (pausa natural).
    Único dato científico: en la Luna la gravedad es más débil, así que los saltos son más altos y lentos (aquí ×0,4 para que sea jugable; la real es ×0,17). */
 WE.register('saltarin', {
   mount(api) {
@@ -47,7 +47,15 @@ WE.register('saltarin', {
       });
     }
 
+    /* perder: chocar con una roca termina la pista y se vuelve a empezar (sin vidas ni castigo acumulado) */
+    function lose() {
+      st.phase = 'lost'; st.spin = 1; st.hold = false; api.sfx('crash');
+      api.say('¡Chocaste con la roca! Perdiste esta pista. Salta un poquito antes.');
+      api.after(2200, () => { if (st.phase === 'lost') { build(); st.phase = 'ready'; } });
+    }
     function step(dt) {
+      { const wx0 = st.cam + TX, nx = st.obj.find(o => o.k === 'rock' && !o.hit && o.x > wx0 - 30); api.stage.dataset.o = (nx ? Math.round(nx.x - wx0) : 9999) + ',' + st.phase + ',' + (st.air ? 1 : 0); }   // para las pruebas automáticas
+      if (st.phase === 'lost') { st.spin = Math.max(0, st.spin - dt * 1.5); return; }
       if (st.phase === 'ready') { st.y = gy(TX); return; }
       const run = st.phase === 'run';
       st.turbo = Math.max(0, (st.turbo || 0) - dt); const TB = st.turbo > 0 ? 1.6 : 1;
@@ -68,7 +76,7 @@ WE.register('saltarin', {
         else if (!st.air && Math.abs(o.x - wx) < 34) {
           o.hit = true;
           if (o.k === 'puddle') { api.sfx('splash'); puff(o.x, ground, '#5bc0f8', 22, 520); }
-          else { api.sfx('drop'); st.air = true; st.jumps = 1; st.vy = -560; st.hold = false; st.spin = 1; puff(o.x, ground, W.rock, 8, 300); }
+          else { puff(o.x, ground, W.rock, 14, 360); return lose(); }   // chocar con una roca: se pierde la pista
         }
       }
       if (run && wx > LEN - 420) finish();

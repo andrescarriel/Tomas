@@ -150,7 +150,12 @@ expect(cards.includes('Repetir ahorra pasos'), 'robot: →×5 debía resolver el
 // Saltarín: arrancar, saltar varias veces (con voltereta) y llegar a la meta sin poder perder
 await open('saltarin', 0);
 await world(500, 300);
-for (let i = 0; i < 26; i++) { await world(500, 300); await page.waitForTimeout(250); await world(500, 300); await page.waitForTimeout(1000); }
+{ /* primero se deja chocar con una roca (perder la pista y volver a empezar); luego un piloto que salta antes de cada roca y da volteretas cuando no hay ninguna cerca */
+  const O = async () => { const [d, ph, air] = (await page.locator('#stage').getAttribute('data-o')).split(','); return { d: +d, ph, air: +air }; };
+  for (let i = 0; i < 400 && !/Chocaste con la roca/.test(await bubble()); i++) await page.waitForTimeout(100);
+  expect(/Chocaste con la roca/.test(await bubble()), 'saltarin: chocar con una roca debía perder la pista → ' + await bubble()); await page.waitForTimeout(2600); await world(500, 300);
+  let flips = 0;
+  for (let i = 0; i < 1500 && !/meta/.test(await bubble()); i++) { const o = await O(); if (o.ph === 'ready') await world(500, 300); else if (o.ph === 'run' && !o.air && o.d > 40 && o.d < 150) await world(500, 300); else if (o.ph === 'run' && !o.air && o.d > 700 && flips < 3) { flips++; await world(500, 300); await page.waitForTimeout(220); await world(500, 300); } await page.waitForTimeout(40); } }
 await page.waitForTimeout(2500); expect(/meta/.test(await bubble()), 'saltarin: debía llegar a la meta → ' + await bubble()); await closeCards();
 expect(cards.includes('¡A la meta!') && cards.includes('¡Voltereta!'), 'saltarin: faltaron descubrimientos de meta y voltereta');
 await page.locator('#controls').getByRole('button', { name: /Otra/ }).tap();
@@ -180,7 +185,9 @@ expect(cards.includes('Explorador de la ciudad'), 'carreritas: visitar los 5 lug
 await open('lupo', 1);
 { const r = await page.locator('#controls').getByRole('button', { name: 'Derecha' }).boundingBox(), j = await page.locator('#controls').getByRole('button', { name: /Saltar/ }).boundingBox();
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); let ok = false;
-  for (let i = 0; i < 130 && !ok; i++) { await page.keyboard.down('Space'); await page.waitForTimeout(260); await page.keyboard.up('Space'); await page.waitForTimeout(440); ok = /globo/.test(await bubble()) && !/Lleva a Lupo/.test(await bubble()); }
+  /* un piloto que salta justo antes de cada borde y de cada gelatina; caer a un hueco pierde el intento y se vuelve al inicio */
+  const Lp = async () => JSON.parse(await page.locator('#stage').getAttribute('data-l'));
+  for (let i = 0; i < 2500 && !ok; i++) { const l = await Lp(); if (l.on && (l.edge < 36 || l.jel < 120)) { await page.keyboard.down('Space'); await page.waitForTimeout(330); await page.keyboard.up('Space'); } else await page.waitForTimeout(30); if (i % 10 === 0) ok = /Llegaste al globo/.test(await bubble()); }
   await page.mouse.up(); expect(ok, 'lupo: debía llegar al globo manteniendo la flecha y saltando → ' + await bubble()); expect(j.width >= 120, 'lupo: el botón de salto debe ser grande'); }
 await page.waitForTimeout(1500); await closeCards(); expect(cards.includes('¡Al globo!'), 'lupo: faltó el descubrimiento del globo');
 

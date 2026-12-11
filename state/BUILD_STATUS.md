@@ -68,3 +68,7 @@
 - Red limitada: NOAA/NPS/USGS no se pueden abrir; la ciencia de `arena` se verificó con resúmenes de búsqueda.
 - Voz: la clave de ElevenLabs está como secreto de red del entorno Default (el proxy la inyecta; nunca va en el repo). Nadie ha escuchado aún los 138 audios completos: el asistente no puede oír.
 - Hosting público propio (GitHub Pages/Cloudflare) requiere autorización del dueño; hoy se publica como artefacto privado.
+
+## 2026-12-11 (tarde) · perder + 5 etapas + repisa Inventos
+- Perder en `saltarin`, `lupo` y `carreritas` (Pista). `maquina` 20 máquinas, `robot` 15 mapas (5 por nivel). Categoría `inventos` con `maquina`, `puentes`, `rampas`.
+- Pendiente: piezas cruzadas en `maquina` (tablas con pilar, superficies que frenan); 4.º nivel solo donde haya contenido (torres con centenas, robot con condiciones); variantes en los juegos restantes; prueba en iPad real; que el adulto escuche las frases y efectos nuevos.

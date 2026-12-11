@@ -1,5 +1,5 @@
 /* Carreritas locas — juego de pura diversión visto desde arriba: el auto sigue al dedo, da trompos y se mete en lugares.
-   Sin vidas, sin reloj y sin forma de perder: chocar con otro auto solo hace girar a los dos. No pretende enseñar física. */
+   Sin vidas ni reloj. En la pista, chocar con otro auto pierde la carrera: las vueltas vuelven a cero. No pretende enseñar física. */
 WE.register('carreritas', {
   mount(api) {
     const L = api.level, A = api.art, INK = '#16264a';   // 0 Pista · 1 Ciudad · 2 Noche
@@ -47,10 +47,14 @@ WE.register('carreritas', {
       if (st.sp > 120 && Math.random() < dt * 20) st.fx.push({ x: st.x - Math.cos(st.ang) * 34, y: st.y - Math.sin(st.ang) * 34, vx: 0, vy: 0, col: st.turbo > 0 ? '#ffb703' : st.mud ? '#7a5230' : 'rgba(255,255,255,.6)', life: .5, r: st.turbo > 0 ? 8 : 5 });
       let now = null; for (const p of PLACES) if (Math.hypot(p.x - st.x, p.y - st.y) < p.r) now = p;
       if (now && now !== st.in) enter(now); st.in = now;
+      st.safe = Math.max(0, (st.safe || 0) - dt);
       for (const r of rivals) {
         r.a += r.v * dt * (r.spin > 0 ? .3 : 1); r.spin = Math.max(0, r.spin - dt * 2);
         const [rx, ry] = rpos(r);
-        if (r.spin <= 0 && Math.hypot(rx - st.x, ry - st.y) < 56) { r.spin = 2; st.spin = Math.max(st.spin, 1); api.sfx('honk'); puff((rx + st.x) / 2, (ry + st.y) / 2, '#ffc93c', 12, 320); }
+        if (r.spin <= 0 && !(st.safe > 0) && Math.hypot(rx - st.x, ry - st.y) < 56) {   // perder: chocar con otro auto borra las vueltas y se empieza la carrera otra vez
+          r.spin = 2; st.spin = Math.max(st.spin, 1); st.safe = 3; st.laps = 0; st.acc = 0; api.sfx('crash'); puff((rx + st.x) / 2, (ry + st.y) / 2, '#ffc93c', 16, 360);
+          api.say('¡Choque! Perdiste la carrera. Empieza otra vez y esquiva a los otros autos.');
+        }
       }
       if (L === 0) { // vueltas: ángulo acumulado alrededor del centro de la pista
         const a = Math.atan2(st.y - CY, st.x - CX); let d = a - st.pa; d = Math.atan2(Math.sin(d), Math.cos(d)); st.pa = a; if (onTrack(st.x, st.y)) st.acc += d;
