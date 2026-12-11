@@ -46,7 +46,7 @@ WE.register('nave', {
 
     /* perder: si la nave toca el suelo, el viaje termina y se vuelve a empezar (sin vidas ni castigo acumulado) */
     function lose(wx, b0) {
-      st.phase = 'lost'; st.hold = false; st.spin = 1; api.sfx('drop'); puff(wx, b0 + 20, '#ffb703', 26, 520); puff(wx, b0 + 20, 'rgba(255,255,255,.8)', 14, 300);
+      st.phase = 'lost'; st.hold = false; st.spin = 1; api.sfx('crash'); puff(wx, b0 + 20, '#ffb703', 26, 520); puff(wx, b0 + 20, 'rgba(255,255,255,.8)', 14, 300);
       api.say('¡La nave se cayó! Perdiste este viaje. Mantén el dedo para que suba.');
       api.after(2200, () => { if (st.phase === 'lost') { build(); st.phase = 'ready'; } });
     }
@@ -141,7 +141,7 @@ WE.register('nave', {
     });
 
     build();
-    api.say(L === 2 ? 'Una cueva de cristales. Sigue sus curvas sin apuro y no toques el suelo.' : 'Mantén el dedo para que la nave suba. Suelta y baja despacio. ¡Que no toque el suelo!');
+    api.intro(L === 2 ? 'Una cueva de cristales. Sigue sus curvas sin apuro y no toques el suelo.' : 'Mantén el dedo para que la nave suba. Suelta y baja despacio. ¡Que no toque el suelo!');
     return { destroy() { scene.destroy(); } };
   }
 });

@@ -55,7 +55,7 @@
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
-    g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + d);   // entrada suave: sin chasquido
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
   }
   function noise(d, vol) {
@@ -65,18 +65,34 @@
     const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = vol || 0.2;
     s.buffer = buf; s.connect(g); g.connect(ac.destination); s.start();
   }
+  /* ruido filtrado que barre de f0 a f1: sirve para soplidos, turbos y golpes */
+  function swish(d, f0, f1, vol, when, q) {
+    if (muted || !ac) return;
+    const n = Math.floor(ac.sampleRate * d), buf = ac.createBuffer(1, n, ac.sampleRate), a = buf.getChannelData(0), t = ac.currentTime + (when || 0);
+    for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'bandpass'; f.Q.value = q || 1.2;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d);
+    g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + d * .25); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t);
+  }
   const SFX = {
-    tap: () => tone(520, 0.07, 'triangle'),
+    tap: () => tone(480, 0.06, 'triangle', 0, 0.1),
     pop: () => tone(700, 0.1, 'sine', 0, 0.15, 300),
-    good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', i * 0.1)),
-    star: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.2, 'triangle', i * 0.09)),
-    oops: () => tone(330, 0.3, 'sine', 0, 0.12, -140),
-    go: () => tone(220, 0.35, 'sawtooth', 0, 0.06, 260),
-    splash: () => noise(0.5, 0.25),
+    good: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', i * 0.09)); tone(1568, 0.3, 'sine', 0.36, 0.05); },
+    star: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.2, 'triangle', i * 0.09)); tone(2637, 0.25, 'sine', 0.36, 0.04); },
+    oops: () => { tone(392, 0.16, 'sine', 0, 0.12, -60); tone(294, 0.26, 'sine', 0.15, 0.12, -70); },
+    go: () => { tone(220, 0.35, 'sawtooth', 0, 0.05, 260); swish(0.35, 400, 2400, 0.08); },
+    whoosh: () => { swish(0.55, 300, 3200, 0.22, 0, 2); tone(330, 0.5, 'sawtooth', 0, 0.04, 500); },             // turbo
+    crash: () => { swish(0.4, 1800, 200, 0.3, 0, .7); tone(110, 0.35, 'sine', 0, 0.3, -60); tone(70, 0.3, 'triangle', 0.05, 0.2); },   // perder: golpe grave
+    coin: () => { tone(988, 0.08, 'triangle', 0, 0.12); tone(1319, 0.22, 'triangle', 0.07, 0.12); },
+    boing: () => { tone(170, 0.16, 'sine', 0, 0.2, 380); tone(520, 0.22, 'sine', 0.14, 0.14, -260); },              // resorte
+    snip: () => { swish(0.05, 5000, 7000, 0.2, 0, 3); swish(0.06, 4200, 6500, 0.22, 0.09, 3); },                  // tijera
+    splash: () => { noise(0.5, 0.2); swish(0.45, 900, 300, 0.12); },
     drop: () => tone(900, 0.08, 'sine', 0, 0.08, -500),
     honk: () => { tone(392, 0.15, 'square', 0, 0.07); tone(392, 0.25, 'square', 0.2, 0.07); }
   };
-  WE.sfx = name => { if (SFX[name]) SFX[name](); };
+  const sfxAt = {};   // el mismo efecto no se apila: mínimo 60 ms entre dos iguales
+  WE.sfx = name => { const now = performance.now(); if (SFX[name] && !(now - sfxAt[name] < 60)) { sfxAt[name] = now; SFX[name](); } };
 
   /* ---------- narración: voz grabada (site/audio, generada con scripts/gen-voice.mjs) y, si falta, voz del sistema en español ---------- */
   let voice = null, vkeys = [], vseq = 0, vsrc = null; const vbuf = {};
@@ -225,7 +241,7 @@
   /* ---------- portal y navegación ---------- */
   const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', crear: 'Taller creativo', logica: 'Lógica y números', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones', jugar: 'Solo jugar' };
   const LEVELS = [['🧭', 'Explorador'], ['🔧', 'Inventor'], ['🔬', 'Científico']];
-  let catalog = [], story = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '';
+  let catalog = [], story = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '', lastAt = -1e9;
   const levelsOf = g => g.levels || LEVELS, levelKey = g => g.levels ? 'level.' + g.id : 'level';
 
   const found = id => store.get('disc.' + id, []);
@@ -319,7 +335,12 @@
     const alive = () => my === token;
     const api = {
       level, stage, controls, alive, sfx: WE.sfx, art: WE.art, el,
-      say(text, quiet) { if (!alive()) return; lastSay = text; $('bubble-t').textContent = text; if (!quiet) speak(text); },
+      /* la misma frase repetida enseguida (< 15 s) solo se muestra: no se vuelve a decir en voz alta */
+      say(text, quiet) { if (!alive()) return; const now = performance.now(), rep = text === lastSay && now - lastAt < 15000; lastSay = text; $('bubble-t').textContent = text; if (!quiet && !rep) { lastAt = now; speak(text); } },
+      /* consejo: se dice una sola vez en la vida del juego (guardado en `we.tips.<juego>`); devuelve true si lo dijo */
+      tip(key, text) { const k = 'tips.' + game.id, t = store.get(k, []); if (t.includes(key)) return false; t.push(key); store.set(k, t); api.say(text); return true; },
+      /* instrucción de entrada: en voz alta las dos primeras veces; después solo en el globo (tocar a Chispa la repite) */
+      intro(text) { const k = 'heard.' + game.id, h = store.get(k, {}), id = level + ':' + text.length + ':' + text.slice(0, 12), c = h[id] || 0; h[id] = c + 1; store.set(k, h); api.say(text, c >= 2); },
       scene(o) { return WE.scene(stage, o); },
       after(ms, f) { setTimeout(() => { if (alive()) f(); }, ms); },
       has(id) { return found(game.id).includes(id); },

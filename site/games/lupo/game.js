@@ -71,7 +71,7 @@ WE.register('lupo', {
           st.same = Math.abs(st.sx - st.lastFall) < 80 ? st.same + 1 : 1; st.lastFall = st.sx;
           const nx = st.same >= 3 && st.plats.find(p => p.g && p.x > st.x - 20);
           if (nx) { st.x = nx.x + 50; st.y = GY - 150; st.same = 0; } else { st.x = st.sx; st.y = st.sy - 150; }
-          st.vy = 0; st.bub = 1.35; st.fell++; api.sfx('splash'); if (st.fell === 1) api.say('¡Una burbuja te rescata! Prueba otra vez.');
+          st.vy = 0; st.bub = 1.35; st.fell++; api.sfx('splash'); if (st.fell === 1) api.tip('bub', '¡Una burbuja te rescata! Prueba otra vez.');
         }
       }
       for (const s of st.stars) if (!s.hit && Math.abs(s.x - st.x) < 40 && Math.abs(s.y - (st.y - 30)) < 50) { s.hit = true; st.n++; api.sfx('star'); puff(s.x, s.y, '#ffc93c', 8, 260); }
@@ -154,7 +154,7 @@ WE.register('lupo', {
     });
 
     build();
-    api.say(L === 2 ? 'Un camino entre las nubes. Hay muchos huecos, pero la burbuja siempre te rescata.' : 'Usa las flechas para caminar y el botón grande para saltar. ¡Lleva a Lupo hasta el globo!');
+    api.intro(L === 2 ? 'Un camino entre las nubes. Hay muchos huecos, pero la burbuja siempre te rescata.' : 'Usa las flechas para caminar y el botón grande para saltar. ¡Lleva a Lupo hasta el globo!');
     return { destroy() { scene.destroy(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); } };
   }
 });

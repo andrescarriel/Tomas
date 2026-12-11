@@ -16,23 +16,24 @@ WE.register('carreritas', {
     const rpos = r => [CX + Math.cos(r.a) * 340 * r.lane, CY + Math.sin(r.a) * 170 * r.lane];
     const onTrack = (x, y) => { const o = ((x - CX) / 440) ** 2 + ((y - CY) / 255) ** 2, i = ((x - CX) / 240) ** 2 + ((y - CY) / 95) ** 2; return o <= 1 && i >= 1; };
     function puff(x, y, col, n, v) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: (Math.random() - .5) * v, vy: (Math.random() - .5) * v, col, life: .5 + Math.random() * .7, r: 4 + Math.random() * 7 }); }
+    const say1 = (k, t) => api.tip(k, t) || api.say(t, true);   // el comentario de cada lugar se oye solo la primera vez; después solo se muestra
     function trompo() { if (st.spin > 0) return; st.spin = 2; st.trompos++; api.sfx('go'); puff(st.x, st.y, 'rgba(255,255,255,.8)', 14, 300); if (st.trompos === 3) api.after(1200, () => api.discover('trompo', '🌀', '¡Trompo!', 'Tocar el auto o pasar por una espiral lo hace girar como un trompo.')); }
 
     function enter(p) {
       if (p.k === 'trompo') return trompo();
       st.seen.add(p.k);
-      if (p.k === 'lavadero') { st.mud = 0; st.shine = 4; api.sfx('splash'); puff(p.x, p.y, '#d9f2ff', 30, 360); api.say('¡Lavadero! El auto quedó brillante.'); }
-      else if (p.k === 'pintura') { st.own = false; st.col = (st.col + 1) % COLS.length; api.sfx('pop'); puff(p.x, p.y, COLS[st.col], 24, 320); api.say('¡Taller de pintura! Color nuevo.'); }
-      else if (p.k === 'garaje') { st.turbo = 4; api.sfx('honk'); api.say('¡Garaje turbo! A toda velocidad.'); }
-      else if (p.k === 'lodo') { st.mud = 1; st.shine = 0; api.sfx('splash'); puff(p.x, p.y, '#7a5230', 26, 380); api.say('¡Lodo! Quedó todo sucio. ¿Dónde se puede lavar?'); }
-      else if (p.k === 'tunel' && st.cool <= 0) { st.hide = .7; st.cool = 2; st.out = p.to; api.sfx('drop'); api.say('¡Al túnel! ¿Por dónde saldrá?'); }
+      if (p.k === 'lavadero') { st.mud = 0; st.shine = 4; api.sfx('splash'); puff(p.x, p.y, '#d9f2ff', 30, 360); say1('lav', '¡Lavadero! El auto quedó brillante.'); }
+      else if (p.k === 'pintura') { st.own = false; st.col = (st.col + 1) % COLS.length; api.sfx('pop'); puff(p.x, p.y, COLS[st.col], 24, 320); say1('pin', '¡Taller de pintura! Color nuevo.'); }
+      else if (p.k === 'garaje') { st.turbo = 4; api.sfx('whoosh'); say1('gar', '¡Garaje turbo! A toda velocidad.'); }
+      else if (p.k === 'lodo') { st.mud = 1; st.shine = 0; api.sfx('splash'); puff(p.x, p.y, '#7a5230', 26, 380); say1('lod', '¡Lodo! Quedó todo sucio. ¿Dónde se puede lavar?'); }
+      else if (p.k === 'tunel' && st.cool <= 0) { st.hide = .7; st.cool = 2; st.out = p.to; api.sfx('drop'); say1('tun', '¡Al túnel! ¿Por dónde saldrá?'); }
       if (L && st.seen.size >= 5 && !st.said) { st.said = 1; api.after(1600, () => api.discover('lugares', '🗺️', 'Explorador de la ciudad', 'Entraste al lavadero, al taller, al garaje, al lodo y al túnel. ¡Conoces toda la ciudad!')); }
     }
 
     const bolt = (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); [[6, -26], [-14, 4], [-2, 4], [-8, 26], [14, -6], [2, -6]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
     const BOLTS = (L === 0 ? [[500, 135], [500, 485]] : [[350, 250], [650, 470]]).map(q => ({ x: q[0], y: q[1], off: 0 }));   // rayos de turbo: vuelven a aparecer
     function step(dt) {
-      for (const b of BOLTS) { b.off -= dt; if (b.off <= 0 && Math.hypot(b.x - st.x, b.y - st.y) < 46) { b.off = 6; st.turbo = 3; api.sfx('go'); } }
+      for (const b of BOLTS) { b.off -= dt; if (b.off <= 0 && Math.hypot(b.x - st.x, b.y - st.y) < 46) { b.off = 6; st.turbo = 3; api.sfx('whoosh'); } }
       st.cool -= dt; st.turbo = Math.max(0, st.turbo - dt); st.shine = Math.max(0, st.shine - dt);
       if (st.hide > 0) { st.hide -= dt; if (st.hide <= 0) { st.x = st.out[0]; st.y = st.out[1]; st.sp = 260; api.sfx('pop'); puff(st.x, st.y, '#fff', 14, 300); } return; }
       const MAX = (st.turbo > 0 ? 520 : 340) * (L === 0 && !onTrack(st.x, st.y) ? .6 : 1);
@@ -129,7 +130,7 @@ WE.register('carreritas', {
       }
     });
 
-    api.say(L === 0 ? 'Pon el dedo en la pista y el auto lo sigue. ¡Da vueltas y toca el auto para hacer un trompo!'
+    api.intro(L === 0 ? 'Pon el dedo en la pista y el auto lo sigue. ¡Da vueltas y toca el auto para hacer un trompo!'
       : L === 1 ? 'El auto sigue a tu dedo. Métete al túnel, al lavadero, al taller y al garaje. ¿Qué pasa en cada uno?'
         : 'Es de noche. Usa las luces del auto para encontrar los lugares escondidos.');
     return { destroy() { scene.destroy(); } };

@@ -90,12 +90,12 @@ WE.register('diferencias', {
       for (const o of st.diffs) { const d = Math.hypot(o.x - px, o.y - py); if (!o.ok && d < bd) { bd = d; best = o; } }
       if (!best) {
         api.sfx('tap'); st.fx.push({ q: 1, x, y, life: .5 }); st.bad = (st.bad || 0) + 1; publish();
-        if (st.bad >= 3) { api.sfx('drop'); st.bad = 0; st.found = 0; st.diffs.forEach(o => { o.ok = false; }); st.hint = null; publish(); api.say('Tres toques donde todo estaba igual. Perdiste esta ronda. Empieza de nuevo, mirando con calma.'); }
+        if (st.bad >= 3) { api.sfx('crash'); st.bad = 0; st.found = 0; st.diffs.forEach(o => { o.ok = false; }); st.hint = null; publish(); api.say('Tres toques donde todo estaba igual. Perdiste esta ronda. Empieza de nuevo, mirando con calma.'); }
         else api.say(st.bad === 1 ? 'Ahí está igual. Te quedan dos intentos.' : 'Ahí también está igual. Te queda un intento.');
         return;
       }
       best.ok = true; st.found++; st.miss = 0; st.hint = null; st.kinds.add(best.kind); api.sfx('star'); publish();
-      if (st.found === st.diffs.length) finish(); else api.say(KSAY[best.kind]);
+      if (st.found === st.diffs.length) finish(); else api.tip('k' + best.kind, KSAY[best.kind]) || api.say(KSAY[best.kind], true);   // cada tipo de cambio se nombra en voz alta solo la primera vez
     }
     function hint() {
       const left = st.diffs.filter(o => !o.ok); if (!left.length) return; const o = left[Math.floor(Math.random() * left.length)];

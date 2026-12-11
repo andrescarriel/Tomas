@@ -96,7 +96,7 @@
       const mirror = lv => ({ map: lv.map.map(r => flip(r.split('').reverse().join(''))), slots: Object.fromEntries(Object.entries(lv.slots).map(([k, o]) => [k, flip(o)])) });
       function load() {
         st.lv = api.bag('m' + st.idx, 2) ? mirror(SET[st.idx]) : SET[st.idx]; st.picks = {}; st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; next.hidden = true; done.hidden = true; go.hidden = false; publish();
-        api.say(st.told++ ? 'Elige las piezas y suelta la pelota.' : 'Mira la máquina. Toca los huecos para elegir las piezas. Luego suelta la pelota.');
+        api.tip('how', 'Mira la máquina. Toca los huecos para elegir las piezas. Luego suelta la pelota.') || api.intro('Elige las piezas y suelta la pelota.');
       }
       function cycle(s) {
         const opts = [''].concat(s.o.split('')), i = opts.indexOf(st.picks[s.k] || ''); st.picks[s.k] = opts[(i + 1) % opts.length]; api.sfx('pop'); st.flash = .25; publish();
@@ -108,7 +108,7 @@
       function finish() {
         const R = st.run, key = slots().map(s => st.picks[s.k] || '.').join('');
         if (!R.won) {
-          st.fails++; st.state = 'fail'; api.sfx('drop'); publish();
+          st.fails++; st.state = 'fail'; api.sfx('oops'); publish();
           api.say(R.why === 'afuera' ? 'La pelota se cayó afuera. ¿Qué pieza la puede atajar?' : R.why === 'boton' ? 'Nadie apretó el botón. ¿Cómo llega la pelota hasta ahí?' : R.why === 'casi' ? 'El botón funcionó, pero la otra pelota no llegó al aro. Mira su camino.' : 'La pelota se quedó quieta. ¿Qué pieza la puede empujar?');
           api.after(1700, () => { if (st.state === 'fail') { st.state = 'edit'; st.run = null; go.hidden = false; publish(); } });
           return;
@@ -172,7 +172,7 @@
           st.flash = Math.max(0, st.flash - dt);
           ctx.fillStyle = '#fdf6e3'; ctx.fillRect(0, 0, 1000, 600); ctx.fillStyle = '#eadfc4'; for (let r = 0; r <= 7; r++) for (let c = 0; c <= 12; c++) { ctx.beginPath(); ctx.arc(X0 + c * CS, Y0 + r * CS, 3, 0, 7); ctx.fill(); }
           const lv = st.lv, R = st.run; let f0, f1, k = 0;
-          if (R) { if (st.state === 'run') { st.t += dt; const fi = Math.floor(st.t / TICK); while (st.fi < Math.min(fi, R.frames.length - 1)) { st.fi++; for (const e of R.frames[st.fi].ev) api.sfx(e === 'spring' ? 'pop' : e === 'btn' ? 'tap' : e === 'cut' ? 'drop' : e === 'win' ? 'good' : 'tap'); } if (fi >= R.frames.length - 1) { st.t = (R.frames.length - 1) * TICK; finish(); } }
+          if (R) { if (st.state === 'run') { st.t += dt; const fi = Math.floor(st.t / TICK); while (st.fi < Math.min(fi, R.frames.length - 1)) { st.fi++; for (const e of R.frames[st.fi].ev) api.sfx(e === 'spring' ? 'boing' : e === 'btn' ? 'pop' : e === 'cut' ? 'snip' : e === 'fan' ? 'whoosh' : e === 'push' ? 'drop' : e === 'out' ? 'oops' : e === 'win' ? 'good' : 'tap'); } if (fi >= R.frames.length - 1) { st.t = (R.frames.length - 1) * TICK; finish(); } }
             const fi = Math.min(Math.floor(st.t / TICK), R.frames.length - 1); f0 = R.frames[fi]; f1 = R.frames[Math.min(fi + 1, R.frames.length - 1)]; k = Math.min(1, st.t / TICK - fi); }
           else f0 = f1 = rest();
           const open = f0.open, sprung = f1.ev.includes('spring') && k < .6;

@@ -50,7 +50,7 @@ WE.register('fuerzas', {
     }
     function start() { if (st.phase !== 'garage') return; st.phase = 'run'; go.hidden = true; rival.el.hidden = true; wheels.el.hidden = true; load.el.hidden = true; api.sfx('go'); api.say('¡A correr! Mueve el dedo para cambiar de carril.'); }
     function puff(x, y, col, n) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: -Math.random() * 260, vy: (Math.random() - .5) * 260, col, life: .4 + Math.random() * .4, r: 4 + Math.random() * 6 }); }
-    function once(k, text) { if (!st.told[k]) { st.told[k] = 1; api.say(text); } }
+    const once = (k, text) => api.tip(k, text);   // consejos: una sola vez en la vida del juego
 
     /* perder: chocar con un cono termina la carrera; se vuelve al garaje a intentarlo otra vez */
     function crash() {
@@ -102,9 +102,9 @@ WE.register('fuerzas', {
         if (s === 2 && mu < .3 && Math.random() < dt * 12) puff(st.x - 40, st.y, '#fff', 1);
         for (const o of st.obs) {
           if (o.hit || Math.abs(o.x - st.x) > 46 || Math.abs(LY[o.l] - st.y) > (o.k === 'cone' ? 66 : 52)) continue;
-          if (o.k === 'bolt') { o.hit = true; o.gone = true; o.vx = o.vy = 0; st.turbo = 1.8; api.sfx('go'); once('turbo', '¡Turbo! El rayo te da más empuje.'); continue; }
+          if (o.k === 'bolt') { o.hit = true; o.gone = true; o.vx = o.vy = 0; st.turbo = 1.8; api.sfx('whoosh'); once('turbo', '¡Turbo! El rayo te da más empuje.'); continue; }
           o.hit = true; o.vx = st.v * 1.1; o.vy = (LY[o.l] > st.y ? 1 : -1) * 160;
-          if (o.k === 'cone') { st.cones++; st.v = 0; st.spin = 1; api.sfx('drop'); puff(o.x, LY[o.l], '#ff7f50', 14); return crash(); }
+          if (o.k === 'cone') { st.cones++; st.v = 0; st.spin = 1; api.sfx('crash'); puff(o.x, LY[o.l], '#ff7f50', 14); return crash(); }
           else { st.boxes++; st.v *= c.m / (c.m + .7); api.sfx('drop'); if (c.m >= 2) st.f.peso = 1; else once('caja', '¡Las cajas frenan a los carros livianos!'); puff(o.x, LY[o.l], '#c98f4a', 6); }
         }
         if (st.x >= st.len) finish();

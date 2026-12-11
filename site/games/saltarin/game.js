@@ -63,7 +63,7 @@ WE.register('saltarin', {
       } else { st.y = ground; if (run && Math.random() < dt * 14) st.fx.push({ x: wx - 55, y: ground - 4, vx: -60, vy: -40, col: 'rgba(255,255,255,.6)', life: .5, r: 5 }); }
       for (const o of st.obj) {
         if (o.hit || Math.abs(o.x - wx) > 60) continue;
-        if (o.k === 'bolt') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 70) { o.hit = true; st.turbo = 2; api.sfx('go'); } }
+        if (o.k === 'bolt') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 70) { o.hit = true; st.turbo = 2; api.sfx('whoosh'); } }
         else if (o.k === 'star') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 62) { o.hit = true; st.stars++; api.sfx('star'); puff(o.x, gy(o.x) - o.h, '#ffc93c', 8, 260); } }
         else if (!st.air && Math.abs(o.x - wx) < 34) {
           o.hit = true;
@@ -138,7 +138,7 @@ WE.register('saltarin', {
     });
 
     build();
-    api.say(L === 2 ? '¡A la Luna! Aquí los saltos son enormes. Toca para arrancar.' : 'Toca para saltar. Toca otra vez en el aire para dar una voltereta. ¡Atrapa las estrellas!');
+    api.intro(L === 2 ? '¡A la Luna! Aquí los saltos son enormes. Toca para arrancar.' : 'Toca para saltar. Toca otra vez en el aire para dar una voltereta. ¡Atrapa las estrellas!');
     return { destroy() { scene.destroy(); } };
   }
 });

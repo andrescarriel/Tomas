@@ -24,11 +24,11 @@ WE.register('torres', {
     const st = { idx: Math.min(api.mark(), SETS.length - 1), ch: null, got: [], found: [], units: 0, win: 0, shake: 0, fuse: 0, told: {}, done: false };
     const total = () => st.got.reduce((a, b) => a + b, 0), tray = () => st.ch.p.concat(st.units > 0 && !st.ch.p.includes(1) ? [1] : []);
     const publish = () => { api.stage.dataset.t = JSON.stringify({ n: st.ch.n, total: total(), tray: tray(), found: st.found.length, w: st.ch.w, ord: st.found.reduce((a, f) => a + f.ord.length, 0), en: st.en || 0 }); };   // para las pruebas automáticas
-    const once = (k, t) => { if (!st.told[k]) { st.told[k] = 1; api.say(t); return true; } };
+    const once = (k, t) => api.tip(k, t);   // consejos: una sola vez en la vida del juego
 
     function load() {
       st.ch = (api.bag('t' + st.idx, 2) ? ALT : SETS)[st.idx]; st.got = []; st.found = []; st.units = 0; st.win = 0; st.done = false; st.en = 0; st.eq = null; eng.hidden = true; next.hidden = true; done.hidden = true; hammer.hidden = !st.ch.brk; publish();
-      api.say(st.ch.max ? 'Arma este número con solo dos piezas.' : 'Arma este número con las piezas de abajo.');
+      api.intro(st.ch.max ? 'Arma este número con solo dos piezas.' : 'Arma este número con las piezas de abajo.');
     }
     function add(v) {
       if (st.win > 0 || st.en) return;

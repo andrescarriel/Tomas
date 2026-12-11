@@ -13,7 +13,7 @@ WE.register('tiendita', {
     const sx = i => 340 + i * 150, tx = (i, n) => 560 + (i - (n - 1) / 2) * 120;
     const sum = a => a.reduce((x, y) => x + y, 0), target = () => st.phase === 'change' ? st.paid - st.total : st.total;
     const publish = () => { api.stage.dataset.s = JSON.stringify({ phase: st.phase, want: st.want.filter((w, i) => !st.got.includes(i)), total: st.total, paid: st.paid, need: st.phase === 'pay' || st.phase === 'change' ? target() - sum(st.coins) : 0, coins: COINS, n: st.n }); };   // para las pruebas automáticas
-    const once = (k, t) => { if (!st.told[k]) { st.told[k] = 1; api.say(t); return true; } };
+    const once = (k, t) => api.tip(k, t);   // consejos: una sola vez en la vida del juego
     const rnd = n => Math.floor(Math.random() * n);
 
     function order() {
@@ -33,14 +33,14 @@ WE.register('tiendita', {
       st.got.push(k); st.pop = .3; api.sfx('pop'); publish();
       if (st.got.length < st.want.length) return;
       api.discover('pedido', '🧺', 'Contar lo que piden', 'Para atender bien hay que contar: cuántas cosas pide y cuántas le das.', () => {
-        if (L < 2) { st.phase = 'pay'; publish(); api.say('Son ' + st.total + '. ' + (st.told.pay ? 'Cobra con las monedas.' : 'Toca las monedas hasta llenar la barra del precio.')); st.told.pay = 1; }
-        else { st.paid = st.total < 10 ? 10 : 20; st.phase = 'change'; api.sfx('tap'); publish(); api.say('Son ' + st.total + '. ' + (st.told.chg ? 'Dale su vuelto.' : 'Pagó con una moneda grande. Dale el vuelto: lo que falta para llenar la barra.')); st.told.chg = 1; }
+        if (L < 2) { st.phase = 'pay'; publish(); api.tip('pay', 'Son ' + st.total + '. ' + 'Toca las monedas hasta llenar la barra del precio.') || api.say('Son ' + st.total + '.'); }
+        else { st.paid = st.total < 10 ? 10 : 20; st.phase = 'change'; api.sfx('tap'); publish(); api.tip('chg', 'Son ' + st.total + '. ' + 'Pagó con una moneda grande. Dale el vuelto: lo que falta para llenar la barra.') || api.say('Son ' + st.total + '. ' + 'Dale su vuelto.'); }
       });
     }
     function coin(v) {
       const need = target() - sum(st.coins);
       if (v > need) { st.shake = .4; api.sfx('drop'); api.say(st.phase === 'change' ? '¡Es mucho vuelto! Prueba con una moneda más chica.' : '¡Es demasiado! Prueba con una moneda más chica.'); return; }
-      st.coins.push(v); st.pop = .3; api.sfx('pop'); publish();
+      st.coins.push(v); st.pop = .3; api.sfx('coin'); publish();
       if (v < need) return;
       const chg = st.phase === 'change', few = !chg && st.total >= 4 && st.coins.length === greedy(st.total), multi = new Set(st.want).size > 1 || st.want.length > 1;
       st.phase = 'bye'; api.sfx('good'); publish(); api.say(chg ? '¡Vuelto exacto! Gracias por tu compra.' : '¡Justo! Gracias por tu compra.');
