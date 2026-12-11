@@ -48,7 +48,7 @@ WE.register('lupo', {
     function publish() {   // para las pruebas automáticas: distancia al borde del piso que pisa y a la gelatina más cercana por delante
       let edge = 9999; if (st.on) { let end = st.x; for (let k = 0; k < 12; k++) { const p = st.plats.find(p => p.y === st.y && p.x <= end + 30 && p.x + p.w > end + 1); if (!p) break; end = p.x + p.w; } edge = Math.round(end - st.x); }
       const j = st.jellies.filter(j => j.sq <= 0 && j.x > st.x).map(j => j.x - st.x).sort((a, b) => a - b)[0];
-      api.stage.dataset.l = JSON.stringify({ x: Math.round(st.x), on: st.on ? 1 : 0, edge, jel: j == null ? 9999 : Math.round(j), fell: st.fell, phase: st.phase });
+      api.stage.dataset.l = JSON.stringify({ x: Math.round(st.x), y: Math.round(st.y), on: st.on ? 1 : 0, edge, jel: j == null ? 9999 : Math.round(j), fell: st.fell, phase: st.phase });
     }
     function step(dt) {
       publish();
