@@ -372,6 +372,7 @@ await page.locator('.chap.done').first().tap(); expect(/más alto/.test(await pa
   await build(['pa', 'so']); await page.waitForTimeout(3800); await closeCards();
   expect(cards.includes('Palabra escondida') && (await W()).miss === 0, 'silabas: pa-so debía descubrir la palabra escondida sin contar fallo');
   await build(['so', 'pa']); await page.waitForTimeout(4400); await closeCards(); expect((await W()).count === 2, 'silabas: debía llevar dos palabras');
+  w = await nextWord(); await build(w.syl); await page.waitForTimeout(4400); await closeCards();   // lobo: al revés es bolo, no sirve para perder
   w = await nextWord(); for (let k = 0; k < 3; k++) { await build(w.syl.slice().reverse()); await page.waitForTimeout(3300); }
   expect((await W()).phase === 'show' && /Perdiste esta palabra/.test(await bubble()), 'silabas: tres fallos debían perder la palabra → ' + await bubble());
   await page.waitForTimeout(8500); expect((await W()).phase === 'build' && (await W()).word !== w.word, 'silabas: tras perder debía venir otra palabra');
