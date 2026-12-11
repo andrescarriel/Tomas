@@ -83,7 +83,8 @@ WE.register('saltarin', {
       ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
 
-    const color = api.choice('Color', COLS.map(() => ({ icon: '■', label: '' })), 0, i => { st.col = i; });
+    const MINE = WE.garage.get(WE.garage.sel()); st.own = true;   // sale con la pintura y las calcomanías del garaje, hasta que elija otro color aquí
+    const color = api.choice('Color', COLS.map(() => ({ icon: '■', label: '' })), 0, i => { st.col = i; st.own = false; });
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
     const bj = api.button('⤴️', 'Saltar', jump, 'go');
     const horn = api.button('📯', 'Bocina', () => api.sfx('honk'));
@@ -126,7 +127,7 @@ WE.register('saltarin', {
           else { ctx.fillStyle = W.rock; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y - 14, 30, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); }
         }
         const slope = Math.atan2(gy(c + TX + 30) - gy(c + TX - 30), 60);
-        A.truck(ctx, TX, st.y - (st.air ? 0 : 2), 1, COLS[st.col], st.rot, (st.air ? 0 : slope) - (1 - st.flip) * Math.PI * 2 * (st.flip > 0 ? 1 : 0) + st.spin * Math.PI * 2);
+        A.truck(ctx, TX, st.y - (st.air ? 0 : 2), 1, st.own ? MINE.col : COLS[st.col], st.rot, (st.air ? 0 : slope) - (1 - st.flip) * Math.PI * 2 * (st.flip > 0 ? 1 : 0) + st.spin * Math.PI * 2, MINE);
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x - c, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1;
         /* marcador y progreso */

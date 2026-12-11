@@ -157,12 +157,14 @@
       ctx.restore();
     },
     /* camión de lado mirando a la derecha; (x,y) = punto del suelo entre las ruedas */
-    truck(ctx, x, y, s, color, rot, ang) {
+    truck(ctx, x, y, s, color, rot, ang, c) {   // c (opcional): carro del garaje → llamas y calcomanías sobre el camión
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0); ctx.scale(s, s);
       ctx.lineWidth = 4; ctx.strokeStyle = '#16264a'; ctx.lineJoin = 'round';
       ctx.fillStyle = color; rr(ctx, -50, -56, 64, 32, 6); ctx.fill(); ctx.stroke();
       rr(ctx, 12, -70, 38, 46, 9); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#d8f3ff'; rr(ctx, 24, -62, 19, 17, 4); ctx.fill(); ctx.stroke();
+      if (c && c.fl) { ctx.fillStyle = '#ff7f50'; ctx.beginPath(); [[-48, -52], [-22, -48], [-36, -44], [-14, -40], [-36, -36], [-22, -32], [-48, -28]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); }
+      if (c && c.st && c.st.length) { ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#16264a'; c.st.slice(0, 4).forEach((k, i) => i < 3 ? ctx.fillText(k[0], -38 + i * 20 + (c.fl ? 8 : 0), -40) : ctx.fillText(k[0], 31, -34)); ctx.textBaseline = 'alphabetic'; }
       ctx.fillStyle = '#16264a'; rr(ctx, -54, -28, 108, 9, 4); ctx.fill();
       for (const wx of [-28, 28]) {
         ctx.save(); ctx.translate(wx, -16); ctx.rotate(rot || 0);
