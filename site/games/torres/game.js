@@ -23,15 +23,15 @@ WE.register('torres', {
     ][L];
     const st = { idx: Math.min(api.mark(), SETS.length - 1), ch: null, got: [], found: [], units: 0, win: 0, shake: 0, fuse: 0, told: {}, done: false };
     const total = () => st.got.reduce((a, b) => a + b, 0), tray = () => st.ch.p.concat(st.units > 0 && !st.ch.p.includes(1) ? [1] : []);
-    const publish = () => { api.stage.dataset.t = JSON.stringify({ n: st.ch.n, total: total(), tray: tray(), found: st.found.length, w: st.ch.w }); };   // para las pruebas automáticas
+    const publish = () => { api.stage.dataset.t = JSON.stringify({ n: st.ch.n, total: total(), tray: tray(), found: st.found.length, w: st.ch.w, ord: st.found.reduce((a, f) => a + f.ord.length, 0), en: st.en || 0 }); };   // para las pruebas automáticas
     const once = (k, t) => { if (!st.told[k]) { st.told[k] = 1; api.say(t); return true; } };
 
     function load() {
-      st.ch = (api.bag('t' + st.idx, 2) ? ALT : SETS)[st.idx]; st.got = []; st.found = []; st.units = 0; st.win = 0; st.done = false; next.hidden = true; done.hidden = true; hammer.hidden = !st.ch.brk; publish();
+      st.ch = (api.bag('t' + st.idx, 2) ? ALT : SETS)[st.idx]; st.got = []; st.found = []; st.units = 0; st.win = 0; st.done = false; st.en = 0; st.eq = null; eng.hidden = true; next.hidden = true; done.hidden = true; hammer.hidden = !st.ch.brk; publish();
       api.say(st.ch.max ? 'Arma este número con solo dos piezas.' : 'Arma este número con las piezas de abajo.');
     }
     function add(v) {
-      if (st.win > 0 || st.done) return;
+      if (st.win > 0 || st.en) return;
       const ch = st.ch, t = total();
       if (t + v > ch.n) { st.shake = .4; api.sfx('drop'); api.say('¡Se pasa! Sobran bloques. Prueba con una pieza más chica.'); return; }
       if (ch.max && st.got.length >= ch.max - 1 && t + v !== ch.n) { st.shake = .4; api.sfx('drop'); api.say('Aquí solo valen dos piezas. Mira el hueco que queda.'); return; }
@@ -44,16 +44,29 @@ WE.register('torres', {
     }
     function solved() {
       const ch = st.ch, key = st.got.slice().sort((a, b) => a - b).join('+');
-      if (st.found.some(f => f.key === key)) { api.sfx('tap'); api.say('Esa forma ya la encontraste. Busca otra distinta.'); api.after(1800, () => { st.got = []; publish(); }); return; }
-      const g = st.got.slice(), same = g.length > 1 && g.every(x => x === g[0]);
-      st.found.push({ key, g }); st.win = 2.6; api.sfx('good'); publish();
+      const g = st.got.slice(), same = g.length > 1 && g.every(x => x === g[0]), ord = g.join('+'), old = st.found.find(f => f.key === key);
+      st.eq = g; eng.hidden = g.length < 2 || g.length > 4;
+      if (old) {
+        /* mismas piezas: si el orden es nuevo también es un hallazgo (el orden no cambia la suma); si no, se invita a buscar otra */
+        if (old.ord.includes(ord)) { api.sfx('tap'); api.say(st.done ? 'Ese orden ya lo hiciste. Prueba otro orden.' : 'Esa forma ya la encontraste. Busca otra distinta.'); api.after(1800, () => { st.got = []; publish(); }); return; }
+        old.ord.push(ord); old.g = g; st.win = 2.3; api.sfx('good'); publish();
+        api.say('¡Mismas piezas en otro orden! Sigue valiendo lo mismo.');
+        const cnt = {}; g.forEach(v => cnt[v] = (cnt[v] || 0) + 1); const fact = n => n < 2 ? 1 : n * fact(n - 1), all = Object.values(cnt).reduce((a, c) => a / fact(c), fact(g.length));
+        api.after(2400, () => api.discover('orden', '🔃', 'El orden no cambia la suma', 'Puedes poner las mismas piezas en otro orden y el número sigue siendo el mismo.', () => {
+          const fin = () => { st.got = []; publish(); };
+          all >= 3 && old.ord.length >= all ? api.discover('ordenes', '🧩', 'Todos los órdenes', 'Encontraste todas las maneras de ordenar las mismas piezas. Ninguna cambia el total.', fin) : fin();
+        }));
+        return;
+      }
+      st.found.push({ key, g, ord: [ord] }); st.win = 2.6; api.sfx('good'); publish();
       /* se dice como suma; si hay muchas piezas, las repetidas seguidas se agrupan («3 de 10 y 4 de 1 hacen 34») */
       const runs = []; for (const v of g) { const r = runs[runs.length - 1]; if (r && r[0] === v) r[1]++; else runs.push([v, 1]); }
       api.say(g.length === 1 ? '¡Así también se arma!' : (same || g.length > 4 ? runs.map(r => r[1] > 1 ? r[1] + ' de ' + r[0] : r[0]) : g).join(' y ') + ' hacen ' + ch.n + '.');
       api.after(2800, () => {
         const more = () => {
+          if (st.done) { st.got = []; publish(); return; }
           if (st.found.length < ch.w) { st.got = []; publish(); api.say('¿Hay otra forma? Arma el mismo número de manera distinta.'); return; }
-          st.done = true; api.best(st.idx + 1); next.hidden = false; done.hidden = false; api.say('¡Lo armaste de todas las formas que buscábamos! ¿Vamos con otro número?');
+          st.done = true; st.got = []; publish(); api.best(st.idx + 1); next.hidden = false; done.hidden = false; api.say('¡Lo armaste de todas las formas que buscábamos! ¿Vamos con otro número?');
         };
         api.discover('arma', '🧱', 'Los números se arman', 'Un número grande está hecho de números más chicos. Juntarlos es sumar.', () => {
           const a = () => st.found.length >= 2 ? api.discover('formas', '🔀', 'Hay muchas formas', 'El mismo número se puede armar de varias maneras. Todas valen lo mismo.', b) : b();
@@ -65,7 +78,7 @@ WE.register('torres', {
         });
       });
     }
-    function undo() { if (st.win > 0 || st.done || !st.got.length) return; const v = st.got.pop(); if (v === 1 && !st.ch.p.includes(1)) st.units++; api.sfx('tap'); publish(); }
+    function undo() { if (st.win > 0 || st.en || !st.got.length) return; const v = st.got.pop(); if (v === 1 && !st.ch.p.includes(1)) st.units++; api.sfx('tap'); publish(); }
 
     /* geometría de la torre: columnas de 10, de abajo hacia arriba */
     const geo = () => { const n = st.ch.n, cs = n <= 10 ? 40 : n <= 20 ? 38 : 30, cols = Math.ceil(n / 10), x0 = 400 - cols * (cs + 4) / 2; return { cs, cols, x0, cell: k => [x0 + Math.floor(k / 10) * (cs + 4), 446 - (k % 10 + 1) * cs] }; };
@@ -85,12 +98,27 @@ WE.register('torres', {
       }
     }
 
+    /* decirlo en inglés: Pocket dice la suma y le da el turno al niño para repetirla en voz alta. No se usa micrófono: nadie escucha ni evalúa. */
+    const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    const word = n => n === 100 ? 'one hundred' : n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
+    const pocket = new Image(); pocket.src = 'data:image/svg+xml,' + encodeURIComponent(WE.pocketSVG || '');
+    function english() {
+      if (st.en || st.win > 0 || !st.eq) return;
+      const g = st.eq, w = g.map((v, i) => { const t = word(v); return (i ? t : t[0].toUpperCase() + t.slice(1)) + (i < g.length - 1 ? ' and' : ' make'); }).join(' ') + ' ' + word(g.reduce((a, b) => a + b, 0)) + '.';
+      st.en = 1; st.enText = w; api.sfx('pop'); publish(); api.say(w);
+      /*EN*/ st.turn = 'Your turn!';
+      api.after(2600 + g.length * 700, () => { if (st.en !== 1) return; st.en = 2; publish(); api.say('Your turn! Say it out loud.'); });
+      api.after(8200 + g.length * 1400, () => { if (st.en !== 2) return; api.sfx('good'); api.say('Great job!');
+        api.after(1500, () => api.discover('ingles', '🗣️', 'Lo dije en inglés', 'Dijiste una suma en inglés con tu propia voz. Cada vez que la dices, te sale más fácil.', () => { st.en = 0; publish(); })); });
+      /*NE*/
+    }
+    /*EN*/ const eng = api.button('🗣️', 'In English', english); /*NE*/
     const hammer = api.button('🔨', 'Partir un diez', () => { if (st.done || st.win > 0 || st.units > 0) return; st.units = 10; st.broke = true; api.sfx('drop'); publish(); api.say('¡Un diez se parte en diez unos!'); });
     const prev = api.button('◀', 'Antes', () => { api.sfx('tap'); st.idx = (st.idx + SETS.length - 1) % SETS.length; load(); });
     const fwd = api.button('▶', 'Otro', () => { api.sfx('tap'); st.idx = (st.idx + 1) % SETS.length; load(); });
     const next = api.button('▶', 'Siguiente', () => { api.sfx('tap'); st.idx = (st.idx + 1) % SETS.length; load(); }, 'go');
     const done = api.button('🏠', 'Terminar', () => api.home());
-    api.controls.append(prev, fwd, hammer, next, done);
+    api.controls.append(prev, fwd, hammer, eng, next, done);
 
     const scene = api.scene({
       label: 'Una torre vacía con la forma de un número y piezas de bloques abajo. Toca una pieza para subirla a la torre; toca la torre para quitar la última',
@@ -115,6 +143,14 @@ WE.register('torres', {
           const bx = 660 + (i % 2) * 165, by = 30 + Math.floor(i / 2) * 210; ctx.fillStyle = '#fff'; A.rr(ctx, bx, by, 150, 195, 18); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
           const f = st.found[i]; if (!f) { txt(ctx, '?', bx + 75, by + 118, 60, '#c3cbe0'); continue; }
           const cs = ch.n <= 10 ? 15 : ch.n <= 20 ? 14 : 11, cols = Math.ceil(ch.n / 10), x0 = bx + 75 - cols * (cs + 2) / 2; tower(ctx, f.g, k => [x0 + Math.floor(k / 10) * (cs + 2), by + 180 - (k % 10 + 1) * cs], cs, t, false);
+          if (f.ord.length > 1) { ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(bx + 124, by + 26, 17, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); txt(ctx, '×' + f.ord.length, bx + 124, by + 33, 18); }
+        }
+        if (st.en) {   /* momento en inglés: Pocket, la frase grande y, en el turno del niño, ondas de voz */
+          ctx.fillStyle = '#fff'; A.rr(ctx, 20, 462, 960, 128, 24); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+          if (pocket.complete && pocket.naturalWidth) ctx.drawImage(pocket, 36, 474 + Math.sin(t * 5) * 3, 104, 104);
+          const big = st.enText.length > 34 ? 30 : 40; txt(ctx, st.enText, 560, 520, big); txt(ctx, st.en === 2 ? '🗣️  ' + st.turn : '👂', 560, 572, 26, '#5a6785');
+          if (st.en === 2) { ctx.strokeStyle = '#ff7f50'; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const r = 20 + i * 16 + (t * 30 % 16); ctx.globalAlpha = 1 - (r - 20) / 60; ctx.beginPath(); ctx.arc(905, 526, r, -.9, .9); ctx.stroke(); } ctx.globalAlpha = 1; }
+          return;
         }
         /* bandeja de piezas */
         const tr = tray(), w = Math.min(120, 800 / tr.length);

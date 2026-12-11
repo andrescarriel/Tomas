@@ -62,3 +62,6 @@ Pedido del adulto: juego de lógica para armar recorridos donde una pelotita act
 
 ## tiendita — La tiendita (2026-12-11)
 Pedido del adulto (desde otra conversación): atender un puesto, cobrar con monedas y dar el vuelto, para practicar contar, sumar y restar con algo que ve en el súper; debía ser dinámico. Ficha: PREGUNTA ¿cuánto es y cuánto vuelto doy? → PREDICCIÓN elegir la moneda → EXPERIMENTO ponerla en la barra → OBSERVACIÓN cabe, falta o se pasa → DESCUBRIMIENTO (6) → NUEVO RETO siguiente cliente. Niveles: Cobrar (hasta 5, monedas 1 y 2), Sumar (hasta 10, + moneda de 5), Vuelto (paga con 10 o 20). Comprobado con bot en Chromium: un día completo en cada nivel. Sin feedback real todavía; vigilar si el nivel Vuelto con barra de 20 es demasiado para 5 años.
+
+### torres · feedback 2026-12-11
+El niño intentaba armar el 4 con las mismas piezas en distintos órdenes (2+1+1, 1+2+1…) y le gustaba; el juego le decía que esa forma ya estaba. Cambio: cada orden nuevo se celebra y enseña que el orden no cambia la suma. Pedido del adulto: que pueda decir la suma él mismo al terminar para soltar la voz en inglés → botón «In English» con Pocket y turno para repetir. Pendiente de observar: si repite en voz alta sin que nadie lo escuche.

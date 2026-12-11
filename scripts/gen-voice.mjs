@@ -30,6 +30,11 @@ for (let c = 2; c <= 10; c++) add(c + ' de', 'torres');
 // tiendita: «Son 7.» + la instrucción
 for (let n = 1; n <= 19; n++) add('Son ' + n + '.', 'tiendita');
 for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 20, 23, 26, 30, 32, 34, 35, 40, 45, 50, 60, 70, 90, 100]) add(n + '.', 'torres');
+// torres en inglés (Pocket): «Two and» + «three make» + «five.»
+{ const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const word = n => n === 100 ? 'one hundred' : n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''), E = t => { add(t, 'torres'); en.add(t); };
+  for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 50]) { const w = word(v); E(w[0].toUpperCase() + w.slice(1) + ' and'); E(w + ' and'); E(w + ' make'); }
+  for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 20, 23, 26, 30, 32, 34, 35, 40, 45, 50, 60, 70, 90, 100]) E(word(n) + '.'); }
 // frases de Chispa y del portal (paquete "core")
 ['¡A ver, a ver! ¿Qué descubrimos hoy?', 'Soy Chispa. Me encanta saber cómo funcionan las cosas.', '¿Ya viste tu base? Ahí guardas lo que descubres.', '¡Qué buen rato! Tu misión en la vida real:',
   'Este todavía es un misterio. ¡Se descubre jugando!', 'Arma tu explorador como tú quieras.', '¡Superaste tu marca!', 'Este es tu garaje. Pinta tu carro y ponle calcomanías.', '¡Sorpresa! Probemos este juego.', 'Este carro llega con más descubrimientos.', 'Ahora toca tu carro para pegarla.', '¡Hay un carro nuevo en tu garaje!', 'Este es el taller de Chispa. Aquí canjeas tus chispas.', 'Ya es tuyo. Úsalo cuando quieras.', 'Todavía no alcanza. Cada descubrimiento trae una chispa.', '¿Lo quieres? Tócalo otra vez para canjearlo.', '¡Canjeado! Ya es tuyo.', 'Tienes chispas para canjear. ¿Vamos al taller?', 'Esta se canjea en el taller de Chispa.'].forEach(t => add(t, 'core'));

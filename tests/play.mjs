@@ -229,7 +229,15 @@ await open('torres', 0);
   for (let k = 0; k < t.w; k++) { for (const v of all[k]) await tapV(v); eq += await bubble() + ' | '; await page.waitForTimeout(3200); await closeCards(); await page.waitForTimeout(300); await closeCards(); }
   expect(/hacen \d+\./.test(eq), 'torres: debía decir la suma armada → ' + eq);
   expect((await T()).found >= t.w, 'torres: las formas encontradas debían guardarse');
-  expect(cards.includes('Los números se arman'), 'torres: faltó el descubrimiento de armar un número'); }
+  expect(cards.includes('Los números se arman'), 'torres: faltó el descubrimiento de armar un número');
+  /* las mismas piezas en otro orden son un hallazgo nuevo; luego Pocket dice la suma en inglés y da el turno */
+  const mix = all.find(w => new Set(w).size > 1), o0 = (await T()).ord;
+  if (mix) { for (const v of mix.slice().reverse()) await tapV(v); expect(/otro orden/.test(await bubble()) && (await T()).ord === o0 + 1, 'torres: el mismo número en otro orden debía celebrarse → ' + await bubble());
+    await page.waitForTimeout(2700); await closeCards(); await page.waitForTimeout(300); await closeCards(); expect(cards.includes('El orden no cambia la suma'), 'torres: faltó el descubrimiento del orden');
+    await page.getByRole('button', { name: /In English/ }).tap(); await page.waitForTimeout(400);
+    expect(/^[A-Z][a-z]+ and .* make [a-z-]+\.$/.test(await bubble()) && (await T()).en === 1, 'torres: Pocket debía decir la suma en inglés → ' + await bubble());
+    for (let i = 0; i < 40 && (await T()).en !== 2; i++) await page.waitForTimeout(300); expect(/Your turn/.test(await bubble()), 'torres: debía dar el turno para decirla → ' + await bubble());
+    for (let i = 0; i < 60 && !/Great job/.test(await bubble()); i++) await page.waitForTimeout(300); await page.waitForTimeout(1800); await closeCards(); expect(cards.includes('Lo dije en inglés'), 'torres: faltó el descubrimiento de decirlo en inglés'); } }
 
 // La máquina loca: soltar con huecos vacíos falla con pista; con las piezas correctas la pelota entra al aro; otra combinación también vale
 await open('maquina', 0);

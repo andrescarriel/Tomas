@@ -12,7 +12,7 @@
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v23 (58 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v24 (58 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - Comprobado en el visor de artefactos (emulador de la sesión, Chromium): en v3 el portal y `arena`; en v6 el portal lista los 7 juegos sin errores (los juegos nuevos solo se recorrieron en Chromium local).
 - Narración grabada: 251 frases empaquetadas en un MP3 por juego (`site/audio/<id>.mp3` + `manifest.json` con [paquete, inicio, longitud]; frases sueltas en `voice/cut/`) (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
 
@@ -48,6 +48,7 @@
 - Hecho (v21): `maquina` (La máquina loca, reacciones en cadena, 11 retos en 3 niveles), 16 juegos en vivo. Probado en Chromium táctil; no en iPad real; nadie ha escuchado sus 26 frases.
 - Hecho (v22): `tiendita` (La tiendita: servir, cobrar y dar vuelto; 3 niveles), 17 juegos en vivo. Probado en Chromium táctil; no en iPad real; nadie ha escuchado sus frases. Sigue pendiente: `maquina` sin probar en iPad real y sus 26 frases sin escuchar.
 - Hecho (v23): variantes con `api.bag` en `maquina`, `torres`, `rampas` y `robot`, y botón Sorpresa en el portal. Probado en Chromium táctil (variante forzada); el reparto al azar real no corre bajo automatización. Pendiente: variantes en los demás juegos.
+- Hecho (v24): `torres` con órdenes como hallazgo y «In English» con Pocket (9 descubrimientos). Probado en Chromium táctil; nadie ha escuchado las 77 frases nuevas (casi todas trozos en inglés).
 - Pendiente de lo aprobado: explorador dentro de los juegos, guardar creaciones (mapa del robot, puente), retos «te reto», pistas con «una idea y un giro» en los juegos de acción.
 - Sin confirmar en iPad: que `localStorage` sobreviva entre días (el adulto respondió «ok» sin detalle).
 

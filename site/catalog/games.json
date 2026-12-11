@@ -74,7 +74,7 @@
     "question": "¿De cuántas formas se arma un número?",
     "concept": "Componer y descomponer números: un número se arma juntando otros más chicos, de varias formas; diez unos forman un diez y un diez se puede partir",
     "ages": "5-9",
-    "discoveries": 6,
+    "discoveries": 9,
     "status": "live",
     "mission": {
       "title": "Torres en la mesa",
@@ -100,7 +100,7 @@
     ],
     "parents": {
       "real": "Descomponer números (5 es 2 y 3, o 4 y 1) es la base del cálculo mental. Agrupar de a diez y poder desagrupar es la idea central del sistema decimal y de sumar o restar «llevando» y «pidiendo».",
-      "model": "Cada número es una fila de bloques iguales; armar un número es sumar piezas. La torre tiene tamaño exacto, así que una pieza que se pasa no entra. Se piden varias formas distintas del mismo número. Centenas: todavía no.",
+      "model": "Cada número es una fila de bloques iguales; armar un número es sumar piezas. La torre tiene tamaño exacto, así que una pieza que se pasa no entra. Se piden varias formas distintas del mismo número. Centenas: todavía no. Armar las mismas piezas en otro orden también se celebra (el orden no cambia la suma). Con el botón «In English», Pocket dice la suma en inglés y deja un turno para repetirla en voz alta; no se usa micrófono ni se evalúa la pronunciación.",
       "sources": "Didáctica de la matemática inicial: relación parte-todo, pares que suman diez, valor posicional con material concreto (bloques base diez)."
     }
   },
