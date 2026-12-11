@@ -809,5 +809,64 @@
    "a": 0,
    "why": "Volver a intentar es parte del juego."
   }
+ ],
+ "silabas": [
+  {
+   "q": "¿Con qué se arman las palabras?",
+   "o": [
+    [
+     "🧩",
+     "Con sílabas"
+    ],
+    [
+     "🧱",
+     "Con ladrillos"
+    ],
+    [
+     "🎨",
+     "Con colores"
+    ]
+   ],
+   "a": 0,
+   "why": "Las palabras se arman juntando sílabas, que son pedacitos que suenan."
+  },
+  {
+   "q": "Si cambias el orden de las sílabas de sopa, ¿qué pasa?",
+   "o": [
+    [
+     "🔀",
+     "Suena distinto"
+    ],
+    [
+     "🍲",
+     "Sigue diciendo sopa"
+    ],
+    [
+     "🔇",
+     "No suena nada"
+    ]
+   ],
+   "a": 0,
+   "why": "El orden importa: so-pa es sopa, pero pa-so es paso."
+  },
+  {
+   "q": "¿Cuántas palmadas tiene la palabra pelota?",
+   "o": [
+    [
+     "👏",
+     "Tres palmadas"
+    ],
+    [
+     "✌️",
+     "Dos palmadas"
+    ],
+    [
+     "☝️",
+     "Una palmada"
+    ]
+   ],
+   "a": 0,
+   "why": "Pe-lo-ta tiene tres sílabas: una palmada por cada una."
+  }
  ]
 }

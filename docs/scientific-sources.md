@@ -59,3 +59,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - **Modelo:** el precio total es la suma de los precios; una moneda de mayor valor equivale a varias de 1; el vuelto es la diferencia entre lo pagado y el precio, hallada completando (contar hacia adelante).
 - **Simplificado:** monedas genéricas sin nombre de país, solo enteros, precios de 1 a 5, monedas ilimitadas en la caja.
 - **Fuente:** citado de memoria, no consultado en línea (didáctica de la matemática inicial).
+
+## silabas
+- **Modelo:** una palabra hablada se puede partir en sílabas; juntarlas en orden la reconstruye, y cambiar el orden da otra secuencia de sonidos (a veces otra palabra: sopa/paso, lobo/bolo).
+- **Simplificado:** solo sílabas simples y palabras sin tilde, en minúsculas; no trata letras sueltas, acento ni ortografía. La división silábica usada es la normativa (ca-ba-llo, ga-lli-na, tor-tu-ga, que-so).
+- **Fuente:** citado de memoria, no consultado en línea (conciencia fonológica y silábica en la lectura inicial en español).

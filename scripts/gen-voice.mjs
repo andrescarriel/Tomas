@@ -35,6 +35,9 @@ for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 20, 23, 26, 30
   const word = n => n === 100 ? 'one hundred' : n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''), E = t => { add(t, 'torres'); en.add(t); };
   for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 50]) { const w = word(v); E(w[0].toUpperCase() + w.slice(1) + ' and'); E(w + ' and'); E(w + ' make'); }
   for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 20, 23, 26, 30, 32, 34, 35, 40, 45, 50, 60, 70, 90, 100]) E(word(n) + '.'); }
+// silabas: cada sílaba («pa.») y cada palabra («pato.») es una grabación suelta; salen de las listas del juego
+{ const src = await readFile(new URL('site/games/silabas/game.js', root), 'utf8');
+  for (const m of src.matchAll(/\['[^a-z']+'((?:, '[a-zñ]+')+)\]/g)) { const syl = [...m[1].matchAll(/'([a-zñ]+)'/g)].map(x => x[1]); if (syl.length > 1) { syl.forEach(x => add(x + '.', 'silabas')); add(syl.join('') + '.', 'silabas'); } else add(syl[0] + '.', 'silabas'); } }
 // trivia (paquete "trivia"): pregunta, opciones y porqué
 for (const qs of Object.values(JSON.parse(await readFile(new URL('site/catalog/quiz.json', root), 'utf8')))) for (const q of qs) [q.q, q.why, ...q.o.map(o => o[1])].forEach(t => add(norm(t), 'trivia'));
 ['Casi. Prueba otra respuesta.', '¡Todas a la primera otra vez!', '¡Todas a la primera! Ganaste dos chispas.', 'Esta vez ninguna salió a la primera. Juega otra vez y vuelve a probar.', 'Acertaste una a la primera. Juega otra vez y vuelve a probar.', 'Acertaste dos a la primera. Juega otra vez y vuelve a probar.', 'Primero juega un juego. Después te pregunto qué descubriste.'].forEach(t => add(t, 'trivia'));

@@ -65,3 +65,6 @@ Pedido del adulto (desde otra conversación): atender un puesto, cobrar con mone
 
 ### torres · feedback 2026-12-11
 El niño intentaba armar el 4 con las mismas piezas en distintos órdenes (2+1+1, 1+2+1…) y le gustaba; el juego le decía que esa forma ya estaba. Cambio: cada orden nuevo se celebra y enseña que el orden no cambia la suma. Pedido del adulto: que pueda decir la suma él mismo al terminar para soltar la voz en inglés → botón «In English» con Pocket y turno para repetir. Pendiente de observar: si repite en voz alta sin que nadie lo escuche.
+
+## silabas — Sílabas sonoras (2026-12-11)
+Pedido del adulto (desde otra conversación): primer juego de letras y lectura. Ficha: PREGUNTA «¿cómo se arma una palabra?» · EXPERIMENTO tocar fichas-sílaba que suenan y llenar las casillas · OBSERVACIÓN el juego lee lo armado (to-pa no es pato) · DESCUBRIMIENTOS sílabas que se juntan, el orden importa, palabra escondida (sopa/paso, lobo/bolo), intrusa, palabras largas, cinco palabras · NUEVO RETO intrusas y tres sílabas. Patrones: construir y probar, fallo barato que muestra hacia dónde corregir, final natural a las cinco palabras. Pendiente: que el adulto escuche las sílabas grabadas; probar en iPad real.

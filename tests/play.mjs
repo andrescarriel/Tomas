@@ -358,6 +358,27 @@ expect(await page.locator('.chap.done').count() === 2, 'historia: el capítulo 2
 expect(/nube enorme/.test(await page.locator('#story-t').textContent()), 'historia: debía mostrar el cabo suelto del capítulo 2');
 await page.locator('.chap.done').first().tap(); expect(/más alto/.test(await page.locator('#story-t').textContent()), 'historia: un capítulo terminado debía poder repasarse');
 
+// Sílabas sonoras: mal orden se oye y da pista; bien → descubrimientos; «sopa» al revés es «paso»; tres fallos pierden la palabra; nivel de tres sílabas
+{ const W = async () => JSON.parse(await page.locator('#stage').getAttribute('data-w'));
+  const build = async syl => { for (const s of syl) { const t = (await W()).tiles.find(t => t.t === s && t.slot < 0); await world(t.x, t.y); await page.waitForTimeout(250); } };
+  const nextWord = async () => { await page.locator('#controls').getByRole('button', { name: 'Otra palabra' }).tap(); await page.waitForTimeout(900); return W(); };
+  await open('silabas', 0); await page.waitForTimeout(5200); let w = await W();
+  expect(w.word === 'pato' && w.tiles.length === 2, 'silabas: la primera palabra debía ser pato con dos fichas → ' + JSON.stringify(w));
+  await build(['to', 'pa']); await page.waitForTimeout(3300);
+  expect((await W()).miss === 1 && /otro orden/.test(await bubble()), 'silabas: to-pa debía contar un intento y dar la pista del orden → ' + await bubble());
+  await build(['pa', 'to']); await page.waitForTimeout(4400); expect((await W()).phase === 'won', 'silabas: pa-to debía armar la palabra'); await closeCards();
+  expect(cards.includes('Sílabas que se juntan') && cards.includes('El orden importa'), 'silabas: faltaron los descubrimientos de sílabas y de orden');
+  w = await nextWord(); expect(w.word === 'sopa' && w.rev, 'silabas: la segunda palabra debía ser sopa');
+  await build(['pa', 'so']); await page.waitForTimeout(3800); await closeCards();
+  expect(cards.includes('Palabra escondida') && (await W()).miss === 0, 'silabas: pa-so debía descubrir la palabra escondida sin contar fallo');
+  await build(['so', 'pa']); await page.waitForTimeout(4400); await closeCards(); expect((await W()).count === 2, 'silabas: debía llevar dos palabras');
+  w = await nextWord(); for (let k = 0; k < 3; k++) { await build(w.syl.slice().reverse()); await page.waitForTimeout(3300); }
+  expect((await W()).phase === 'show' && /Perdiste esta palabra/.test(await bubble()), 'silabas: tres fallos debían perder la palabra → ' + await bubble());
+  await page.waitForTimeout(8500); expect((await W()).phase === 'build' && (await W()).word !== w.word, 'silabas: tras perder debía venir otra palabra');
+  await open('silabas', 2); await page.waitForTimeout(1500); w = await W();
+  expect(w.syl.length === 3 && w.tiles.length === 5, 'silabas: el nivel 3 debía tener tres sílabas y dos intrusas');
+  await build(w.syl); await page.waitForTimeout(5200); await closeCards(); expect(cards.includes('Palabras largas'), 'silabas: faltó el descubrimiento de palabras largas'); }
+
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }

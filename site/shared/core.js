@@ -239,7 +239,7 @@
   };
 
   /* ---------- portal y navegación ---------- */
-  const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', inventos: 'Inventos', crear: 'Taller creativo', logica: 'Lógica y números', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones', jugar: 'Solo jugar' };
+  const CATS = { todos: 'Todos', ciencia: 'Laboratorio', mundo: 'Explorar el mundo', inventos: 'Inventos', crear: 'Taller creativo', logica: 'Lógica y números', letras: 'Letras y palabras', emociones: 'Emociones', convivir: 'Amigos', pensar: 'Detectives', vida: 'Vida diaria', historias: 'Historias', misiones: 'Misiones', jugar: 'Solo jugar' };
   const LEVELS = [['🧭', 'Explorador'], ['🔧', 'Inventor'], ['🔬', 'Científico']];
   let catalog = [], story = [], cat = 'todos', cur = null, inst = null, level = 0, token = 0, lastSay = '', lastAt = -1e9;
   const levelsOf = g => g.levels || LEVELS, levelKey = g => g.levels ? 'level.' + g.id : 'level';
@@ -341,6 +341,8 @@
       tip(key, text) { const k = 'tips.' + game.id, t = store.get(k, []); if (t.includes(key)) return false; t.push(key); store.set(k, t); api.say(text); return true; },
       /* instrucción de entrada: en voz alta las dos primeras veces; después solo en el globo (tocar a Chispa la repite) */
       intro(text) { const k = 'heard.' + game.id, h = store.get(k, {}), id = level + ':' + text.length + ':' + text.slice(0, 12), c = h[id] || 0; h[id] = c + 1; store.set(k, h); api.say(text, c >= 2); },
+      /* suena una frase grabada (o varias seguidas) sin cambiar el globo: sílabas, palabras sueltas */
+      hear(parts) { if (alive()) speak(parts); },
       scene(o) { return WE.scene(stage, o); },
       after(ms, f) { setTimeout(() => { if (alive()) f(); }, ms); },
       has(id) { return found(game.id).includes(id); },

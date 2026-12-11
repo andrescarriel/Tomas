@@ -72,3 +72,4 @@
 ## 2026-12-11 (tarde) · perder + 5 etapas + repisa Inventos
 - Perder en `saltarin`, `lupo` y `carreritas` (Pista). `maquina` 20 máquinas, `robot` 15 mapas (5 por nivel). Categoría `inventos` con `maquina`, `puentes`, `rampas`.
 - Pendiente: piezas cruzadas en `maquina` (tablas con pilar, superficies que frenan); 4.º nivel solo donde haya contenido (torres con centenas, robot con condiciones); variantes en los juegos restantes; prueba en iPad real; que el adulto escuche las frases y efectos nuevos.
+- `silabas` (Sílabas sonoras, categoría `letras`): 19 palabras de dos sílabas y 12 de tres, 6 descubrimientos, trivia y misión. 111 grabaciones nuevas (sílabas sueltas incluidas) que nadie ha escuchado: las sílabas aisladas son lo más arriesgado de la voz sintética; pedir al adulto que las oiga.

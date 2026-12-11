@@ -1,5 +1,39 @@
 [
   {
+    "id": "silabas",
+    "title": "Sílabas sonoras",
+    "category": "letras",
+    "question": "¿Cómo se arma una palabra?",
+    "concept": "Las palabras se arman con sílabas que suenan; el orden de las sílabas cambia la palabra",
+    "ages": "5-7",
+    "discoveries": 6,
+    "status": "live",
+    "mission": {
+      "title": "Palmadas de sílabas",
+      "text": "Con un adulto, digan el nombre de cinco cosas de la casa dando una palmada por cada sílaba: me-sa, dos palmadas; ven-ta-na, tres. ¿Cuál es la palabra más larga que encuentran?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🧩",
+        "Dos sílabas"
+      ],
+      [
+        "🕵️",
+        "Con intrusas"
+      ],
+      [
+        "👏",
+        "Tres sílabas"
+      ]
+    ],
+    "parents": {
+      "real": "Antes de leer, ayuda darse cuenta de que las palabras habladas se pueden partir en pedazos (conciencia fonológica). En español la sílaba es la unidad más fácil de oír y de juntar, y por eso muchos métodos de lectura inicial empiezan por ella.",
+      "model": "Cada ficha es una sílaba escrita en minúsculas que suena al tocarla. Al llenar las casillas, el juego lee en voz alta lo que quedó armado, así que un error se oye. Solo usa palabras de sílabas simples y sin tildes; no enseña todavía letras sueltas ni reglas de ortografía. Tres intentos fallidos pierden esa palabra y se muestra cómo se arma.",
+      "sources": "Citado de memoria, no consultado en línea: investigación sobre conciencia fonológica y silábica en el aprendizaje de la lectura en español."
+    }
+  },
+  {
     "id": "tiendita",
     "title": "La tiendita",
     "category": "logica",
@@ -46,7 +80,6 @@
       "title": "Una máquina loca en casa",
       "text": "Con libros, una regla como rampa, fichas de dominó y una pelotita, armen una cadena de tres pasos que termine con la pelota dentro de un vaso. Si falla, miren juntos dónde se detuvo y cambien solo una cosa."
     },
-    "isNew": true,
     "levels": [
       [
         "🛝",

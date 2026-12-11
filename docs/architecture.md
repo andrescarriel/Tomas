@@ -26,7 +26,7 @@ Cambiar de nivel o tocar ↺ desmonta y vuelve a montar. `api.alive()` es falso 
 Extraer algo nuevo a `core.js` solo cuando lo use un segundo juego.
 
 ## Catálogo (`site/catalog/games.json`)
-`id, title, category (ciencia|mundo|inventos|crear|logica|historias|misiones), question, concept, ages, discoveries (nº de api.discover distintos), status (live|draft), mission{title,text}`. Opcionales: `levels`, `isNew` (insignia hasta abrirlo), `missionAuto`, `parents{real,model,sources}` (ficha de la zona para adultos). Solo `live` aparece en el portal.
+`id, title, category (ciencia|mundo|inventos|crear|logica|letras|historias|misiones), question, concept, ages, discoveries (nº de api.discover distintos), status (live|draft), mission{title,text}`. Opcionales: `levels`, `isNew` (insignia hasta abrirlo), `missionAuto`, `parents{real,model,sources}` (ficha de la zona para adultos). Solo `live` aparece en el portal.
 
 ## Zona para adultos
 Botón al pie del portal, se abre manteniendo presionado 2 s. Muestra la ficha de cada juego (qué es real, qué se simplificó, fuentes) y "Borrar progreso". Sin enlaces externos en ninguna pantalla.
