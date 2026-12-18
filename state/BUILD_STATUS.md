@@ -76,3 +76,5 @@
 
 ## 2026-12-18 · prototipo `rana` (borrador, NO publicado)
 - Abrir: `node scripts/serve.mjs 8080` → `http://127.0.0.1:8080/?borrador=rana#rana`. Prueba: `node tests/rana.mjs` (toque emulado y clic, en verde). No está en el artefacto; no publicarlo sin que el adulto lo pida.
+- Prototipo `hotel` (borrador, NO publicado): `http://127.0.0.1:8080/?borrador=hotel#hotel` · prueba `node tests/hotel.mjs`. Pendiente del adulto: comprobar en el iPad si el portal publicado conserva datos al cerrar Safari por completo (p. ej. el garaje).
+- Pendiente de decisión del adulto: estadio como reto dentro de `maquina` (ver `docs/decisions.md`, 2026-12-18).

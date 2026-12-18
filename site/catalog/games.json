@@ -575,5 +575,25 @@
         "Pantano"
       ]
     ]
+  },
+  {
+    "id": "hotel",
+    "title": "El hotel de las criaturas que no duermen",
+    "category": "ciencia",
+    "question": "¿Hasta dónde llega la luz?",
+    "concept": "La luz llega hasta cierta distancia y un objeto opaco deja sombra detrás; se puede predecir si un lugar queda iluminado",
+    "ages": "5-8",
+    "discoveries": 0,
+    "status": "draft",
+    "mission": {
+      "title": "Sombras con linterna",
+      "text": "A oscuras, con una linterna y un libro parado: ¿dónde hay que poner un muñeco para que no le llegue la luz? Prueben primero a decir dónde caerá la sombra y después miren."
+    },
+    "levels": [
+      [
+        "🛏️",
+        "Habitación"
+      ]
+    ]
   }
 ]

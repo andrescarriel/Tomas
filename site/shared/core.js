@@ -343,6 +343,8 @@
       intro(text) { const k = 'heard.' + game.id, h = store.get(k, {}), id = level + ':' + text.length + ':' + text.slice(0, 12), c = h[id] || 0; h[id] = c + 1; store.set(k, h); api.say(text, c >= 2); },
       /* suena una frase grabada (o varias seguidas) sin cambiar el globo: sílabas, palabras sueltas */
       hear(parts) { if (alive()) speak(parts); },
+      /* estado propio del juego que se guarda siempre en el dispositivo (`we.keep.<juego>`): keep() lo lee, keep(v) lo guarda */
+      keep(v) { const k = 'keep.' + game.id; if (v === undefined) return store.get(k, null); store.set(k, v); },
       scene(o) { return WE.scene(stage, o); },
       after(ms, f) { setTimeout(() => { if (alive()) f(); }, ms); },
       has(id) { return found(game.id).includes(id); },
