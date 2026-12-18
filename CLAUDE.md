@@ -31,4 +31,5 @@ Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maxi
 - Privacidad: nunca nombre real, fecha de nacimiento ni datos personales del niño en código, textos, URLs o metadatos.
 - Solo arte, sonido y personajes originales. Sin scripts de terceros sin revisar. Sin dependencias nuevas sin anotarlo en `docs/decisions.md`.
 - Lee solo los archivos del juego que tocas + `core.js` si necesitas la API. Ediciones localizadas, no regenerar archivos.
+- Todo se publica en el mismo artefacto «Mundo Explorador» de siempre, nunca en uno nuevo (decisión del adulto, 2026-12-18).
 - No declarar "probado en iPad" por pasar en Chromium: decir exactamente qué se probó.

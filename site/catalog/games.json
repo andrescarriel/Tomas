@@ -1,5 +1,31 @@
 [
   {
+    "id": "rana",
+    "title": "La rana saltarina",
+    "category": "logica",
+    "question": "¿Cuántas casillas tengo que saltar?",
+    "concept": "El número de la casilla (dónde estoy) y la cantidad de casillas que avanzo (cuánto salto) son cosas distintas; la misma distancia se recorre de varias maneras",
+    "ages": "5-7",
+    "discoveries": 2,
+    "status": "live",
+    "mission": {
+      "title": "Saltos en el piso",
+      "text": "Con tiza o papelitos, numeren baldosas del 0 al 8. Párate en el 2: ¿de cuántas maneras llegas al 6 con dos saltos? Un adulto puede poner un cojín en el 4 para saltarlo por encima."
+    },
+    "levels": [
+      [
+        "🐸",
+        "Pantano"
+      ]
+    ],
+    "isNew": true,
+    "parents": {
+      "real": "En la recta numérica conviven dos ideas que los niños suelen mezclar: el número como posición (en qué casilla estoy) y el número como cantidad de pasos (cuánto avanzo). Separarlas es la base de sumar contando hacia adelante.",
+      "model": "Una fila de hojas numeradas. Los botones 1, 2 y 3 hacen avanzar esa cantidad de casillas: se ve cada tramo, pero la rana solo cae en la última. Pasar por encima de una casilla no es caer en ella. Solo hay saltos hacia adelante y rectas hasta el 8; es un prototipo de tres pantallas.",
+      "sources": "Citado de memoria, no consultado en línea: didáctica de la matemática inicial (recta numérica, contar hacia adelante, descomposición aditiva)."
+    }
+  },
+  {
     "id": "silabas",
     "title": "Sílabas sonoras",
     "category": "letras",
@@ -46,7 +72,6 @@
       "title": "Tiendita en casa",
       "text": "Armen un puesto con tres cosas de la cocina y pónganles precio de 1 a 5 con papelitos. Usen botones o tapas como monedas. Un adulto compra dos cosas y paga con «una moneda de 10»: ¿cuánto vuelto le toca?"
     },
-    "isNew": true,
     "levels": [
       [
         "🪙",
@@ -555,26 +580,6 @@
       "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
       "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
     }
-  },
-  {
-    "id": "rana",
-    "title": "La rana saltarina",
-    "category": "logica",
-    "question": "¿Cuántas casillas tengo que saltar?",
-    "concept": "El número de la casilla (dónde estoy) y la cantidad de casillas que avanzo (cuánto salto) son cosas distintas; la misma distancia se recorre de varias maneras",
-    "ages": "5-7",
-    "discoveries": 2,
-    "status": "draft",
-    "mission": {
-      "title": "Saltos en el piso",
-      "text": "Con tiza o papelitos, numeren baldosas del 0 al 8. Párate en el 2: ¿de cuántas maneras llegas al 6 con dos saltos? Un adulto puede poner un cojín en el 4 para saltarlo por encima."
-    },
-    "levels": [
-      [
-        "🐸",
-        "Pantano"
-      ]
-    ]
   },
   {
     "id": "hotel",

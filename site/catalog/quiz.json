@@ -868,5 +868,56 @@
    "a": 0,
    "why": "Pe-lo-ta tiene tres sílabas: una palmada por cada una."
   }
+ ],
+ "rana": [
+  {
+   "q": "La rana está en la casilla 2 y salta 3. ¿Dónde cae?",
+   "o": [
+    [
+     "5️⃣",
+     "En la 5"
+    ],
+    [
+     "3️⃣",
+     "En la 3"
+    ],
+    [
+     "2️⃣",
+     "En la 2"
+    ]
+   ],
+   "a": 0,
+   "why": "Desde la 2 avanza tres casillas: 3, 4 y 5. Cae en la 5."
+  },
+  {
+   "q": "Si la rana salta por encima del cocodrilo, ¿qué pasa?",
+   "o": [
+    [
+     "🐸",
+     "Nada, sigue de largo"
+    ],
+    [
+     "🐊",
+     "El cocodrilo la atrapa"
+    ]
+   ],
+   "a": 0,
+   "why": "Pasar por encima no es caer. Solo importa la casilla donde aterriza."
+  },
+  {
+   "q": "¿De cuántas formas se puede avanzar 4 con dos saltos?",
+   "o": [
+    [
+     "🔀",
+     "De varias formas"
+    ],
+    [
+     "☝️",
+     "De una sola forma"
+    ]
+   ],
+   "a": 0,
+   "why": "Se puede con 1 y 3, con 3 y 1, o con 2 y 2. La distancia es la misma."
+  }
  ]
 }

@@ -1,4 +1,4 @@
-/* La rana saltarina: El pantano de los saltos imposibles — PROTOTIPO (borrador, no publicado).
+/* La rana saltarina: El pantano de los saltos imposibles — prototipo de tres pantallas (en vivo desde 2026-12-18).
    Modelo: recta numérica de casillas. El número de la casilla dice DÓNDE está la rana; el botón dice CUÁNTAS casillas avanza.
    Un salto de n recorre n tramos (se ven uno por uno) pero solo aterriza en la casilla final: pasar por encima no es caer.
    La misma distancia se puede recorrer de varias maneras (1+3, 3+1, 2+2).

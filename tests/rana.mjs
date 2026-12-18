@@ -1,4 +1,4 @@
-// Prototipo «La rana saltarina» (borrador): recorre las tres pantallas con toque y con clic. node tests/rana.mjs
+// «La rana saltarina»: recorre las tres pantallas con toque y con clic. node tests/rana.mjs
 import { createRequire } from 'node:module';
 import { serve } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -37,7 +37,7 @@ for (const mode of ['toque', 'clic']) {
   if (mode === 'toque') { await press(1); await settle(); await press(3); await settle(); } else { await press(2); await settle(); await press(2); await settle(); }
   r = await R(); ok(r.phase === 'won', 'pantalla 3: ' + (mode === 'toque' ? 'invertir el orden (1 + 3)' : '2 + 2') + ' vale'); await page.waitForTimeout(1700); await cards(); if (mode === 'toque') await shot('3-won');
   ok(await btn('Terminar').isVisible() && await btn('Desde el inicio').isVisible(), 'final: Terminar y Desde el inicio');
-  await page.goto('http://127.0.0.1:8153/'); await page.waitForTimeout(800); ok(!(await page.content()).includes('rana saltarina'), 'sin ?borrador el juego no aparece en el portal');
+  await page.goto('http://127.0.0.1:8153/'); await page.waitForTimeout(800); ok((await page.content()).includes('rana saltarina') && !(await page.content()).includes('hotel de las criaturas'), 'la rana aparece en el menú del portal; el hotel (borrador) no');
   await ctx.close();
 }
 await b.close(); srv.close(); if (bad) { console.error('FALLAS: ' + bad); process.exit(1); } console.log('TODO OK');
