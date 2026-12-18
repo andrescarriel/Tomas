@@ -1,4 +1,4 @@
-/* El hotel de las criaturas que no duermen — PROTOTIPO en gris (borrador, no publicado).
+/* El hotel de las criaturas que no duermen — prototipo en gris (en vivo desde 2026-12-18; arte final pendiente).
    Dos huéspedes: un dragón chico que solo duerme con luz y un murciélago que solo duerme a oscuras; además quieren estar juntos.
    Seis huecos fijos en fila y cuatro cosas: lámpara, biombo y las dos camas. Tocar una cosa y luego un hueco (sin arrastrar).
    Modelo de luz (lo que se ve es lo que decide): la lámpara ilumina un círculo alrededor de su bombilla; el biombo es más alto que la bombilla
@@ -11,7 +11,7 @@ WE.register('hotel', {
     const hx = i => 125 + i * 150, THINGS = ['lamp', 'screen', 'dragon', 'bat'];
     const saved = api.keep(), valid = saved && THINGS.every(k => Number.isInteger(saved[k]) && saved[k] >= 0 && saved[k] < N) && new Set(THINGS.map(k => saved[k])).size === 4;
     const pos = valid ? { lamp: saved.lamp, screen: saved.screen, dragon: saved.dragon, bat: saved.bat } : { dragon: 0, lamp: 1, bat: 2, screen: 4 };
-    const st = { sel: null, sleep: false, dim: 0, z: 0, wake: { dragon: 0, bat: 0 }, cur: {}, moved: 0 };
+    const st = { ways: [false, false], sel: null, sleep: false, dim: 0, z: 0, wake: { dragon: 0, bat: 0 }, cur: {}, moved: 0 };
     THINGS.forEach(k => { st.cur[k] = hx(pos[k]); });
     /* ¿le llega la luz a la almohada del hueco i? Misma geometría que se dibuja */
     const lit = i => { const l = pos.lamp, s = pos.screen; return Math.hypot(hx(i) - hx(l), PILLOW - BULB) < RAD && !((s - l) * (i - s) > 0 && (s - l) * (i - l) > 0); };
@@ -23,7 +23,13 @@ WE.register('hotel', {
       const v = look(), was = st.sleep; st.sleep = v.sleep; st.v = v;
       api.keep({ lamp: pos.lamp, screen: pos.screen, dragon: pos.dragon, bat: pos.bat });   // siempre, duerman o no
       api.stage.dataset.h = JSON.stringify({ pos, lit: v.lit, near: v.near, ok: v.ok, sleep: v.sleep, sel: st.sel, moved: st.moved });
-      if (v.sleep && !was) { api.sfx('star'); if (!first) api.say('Shhh, se durmieron los dos. ¿Qué pasa si mueves algo?'); }
+      if (v.sleep && !was) { api.sfx('star'); if (!first) { api.say('Shhh, se durmieron los dos. ¿Qué pasa si mueves algo?');
+        const byScreen = Math.hypot(hx(pos.bat) - hx(pos.lamp), PILLOW - BULB) < RAD;   // ¿sin el biombo le llegaría la luz al murciélago?
+        st.ways[byScreen ? 1 : 0] = true;
+        api.after(1500, () => { if (!st.sleep) return;
+          api.discover('luz', '💡', 'La luz llega hasta ahí', 'La lámpara alumbra a su alrededor, pero solo hasta cierta distancia. Más lejos queda oscuro.');
+          if (byScreen) api.discover('sombra', '🌗', 'Lo que tapa hace sombra', 'La luz no atraviesa el biombo. Detrás queda una sombra donde se puede dormir a oscuras.');
+          if (st.ways[0] && st.ways[1]) api.discover('dos', '🔀', 'Dos arreglos distintos', 'Para que no llegue la luz puedes alejar la lámpara o tapar la luz. Las dos formas funcionan.'); }); } }
       if (!v.sleep && was) { for (const k of ['dragon', 'bat']) if (!v.ok[k]) st.wake[k] = 1; api.sfx('oops'); api.say('Toca una cosa y luego un hueco.', true); }
     }
     const at = i => THINGS.find(k => pos[k] === i);

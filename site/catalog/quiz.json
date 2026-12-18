@@ -919,5 +919,52 @@
    "a": 0,
    "why": "Se puede con 1 y 3, con 3 y 1, o con 2 y 2. La distancia es la misma."
   }
+ ],
+ "hotel": [
+  {
+   "q": "¿Qué pasa detrás del biombo cuando la lámpara está del otro lado?",
+   "o": [
+    [
+     "🌗",
+     "Queda en sombra"
+    ],
+    [
+     "💡",
+     "Queda más iluminado"
+    ]
+   ],
+   "a": 0,
+   "why": "La luz no atraviesa el biombo, así que detrás queda una sombra."
+  },
+  {
+   "q": "Si alejas mucho la lámpara de una cama, ¿qué pasa con esa cama?",
+   "o": [
+    [
+     "🌑",
+     "Queda a oscuras"
+    ],
+    [
+     "☀️",
+     "Recibe más luz"
+    ]
+   ],
+   "a": 0,
+   "why": "La lámpara solo alumbra hasta cierta distancia. Más lejos ya no llega."
+  },
+  {
+   "q": "El murciélago quiere oscuridad. ¿Cómo lo ayudas?",
+   "o": [
+    [
+     "🔀",
+     "Alejando la lámpara o tapando la luz"
+    ],
+    [
+     "💡",
+     "Poniendo la lámpara a su lado"
+    ]
+   ],
+   "a": 0,
+   "why": "Hay dos formas: que la luz no alcance su cama o que el biombo la tape."
+  }
  ]
 }

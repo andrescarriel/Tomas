@@ -1,4 +1,4 @@
-// Prototipo «El hotel de las criaturas que no duermen» (borrador): toque y clic. node tests/hotel.mjs [carpeta-de-capturas]
+// «El hotel de las criaturas que no duermen»: toque y clic. node tests/hotel.mjs [carpeta-de-capturas]
 import { createRequire } from 'node:module';
 import { serve } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -9,6 +9,7 @@ for (const mode of ['toque', 'clic']) {
   const page = await ctx.newPage(); page.on('pageerror', e => { console.log('ERR', e.message); bad++; });
   const H = async () => JSON.parse(await page.locator('#stage').getAttribute('data-h'));
   const hole = async i => { const r = await page.locator('#stage canvas').boundingBox(), x = r.x + r.width * (125 + i * 150) / 1000, y = r.y + r.height * 400 / 600; mode === 'toque' ? await page.touchscreen.tap(x, y) : await page.mouse.click(x, y); await page.waitForTimeout(120); };
+  const cards = async () => { await page.waitForTimeout(1900); const c = page.locator('#card:not([hidden]) #card-b'); let n = 0, out = []; while (await c.count() && n++ < 6) { out.push(await page.locator('#card-h').textContent()); mode === 'toque' ? await c.tap() : await c.click(); await page.waitForTimeout(300); } return out; };
   const move = async (from, to) => { await hole(from); await hole(to); };
   const shot = async n => { if (shots && mode === 'toque') { await page.waitForTimeout(900); await page.screenshot({ path: `${shots}/ht-${n}.png` }); } };
   const open = async () => { await page.goto('http://127.0.0.1:8154/?borrador=hotel#hotel'); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(700); };
@@ -25,10 +26,12 @@ for (const mode of ['toque', 'clic']) {
   await move(5, 3); await move(2, 3); h = await H();
   ok(h.pos.lamp === 0 && h.pos.dragon === 1 && h.pos.screen === 2 && h.pos.bat === 3, 'lámpara, dragón, biombo, murciélago en fila');
   ok(h.sleep && h.lit.dragon && !h.lit.bat, 'con el biombo tapando la luz se duermen los dos'); await shot('biombo');
+  let cs = await cards(); ok(cs.includes('La luz llega hasta ahí') && cs.includes('Lo que tapa hace sombra'), 'descubrimientos de luz y de sombra → ' + cs.join(' | '));
   await move(2, 5); h = await H(); ok(!h.sleep && h.lit.bat && !h.ok.bat && h.ok.dragon, 'quitar el biombo despierta al murciélago (le llega la luz); el juego sigue'); await shot('despierto');
   // arreglo sin biombo: murciélago fuera del círculo → lámpara 0, dragón 3, murciélago 4
   await move(1, 2); await move(3, 4); await move(2, 3); h = await H();
   ok(h.pos.lamp === 0 && h.pos.dragon === 3 && h.pos.bat === 4 && h.pos.screen === 5 && h.sleep, 'otro arreglo distinto: el murciélago queda fuera del círculo de luz y se duermen'); await shot('lejos');
+  cs = await cards(); ok(cs.includes('Dos arreglos distintos'), 'al lograr las dos formas: descubrimiento de dos arreglos → ' + cs.join(' | '));
   await move(0, 1); h = await H(); ok(!h.sleep && h.lit.bat, 'acercar la lámpara un hueco alcanza al murciélago y lo despierta');
   await move(4, 2); await move(3, 5); h = await H(); ok(!h.near && !h.sleep, 'si las camas quedan lejos, no están juntos y no duermen'); await shot('lejos-camas');
   await open(); h2 = await H(); ok(JSON.stringify(h2.pos) === JSON.stringify(h.pos), 'la habitación hecha un desastre también se guarda');

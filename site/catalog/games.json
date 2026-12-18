@@ -26,6 +26,32 @@
     }
   },
   {
+    "id": "hotel",
+    "title": "El hotel de las criaturas que no duermen",
+    "category": "ciencia",
+    "question": "¿Hasta dónde llega la luz?",
+    "concept": "La luz llega hasta cierta distancia y un objeto opaco deja sombra detrás; se puede predecir si un lugar queda iluminado",
+    "ages": "5-8",
+    "discoveries": 3,
+    "status": "live",
+    "mission": {
+      "title": "Sombras con linterna",
+      "text": "A oscuras, con una linterna y un libro parado: ¿dónde hay que poner un muñeco para que no le llegue la luz? Prueben primero a decir dónde caerá la sombra y después miren."
+    },
+    "levels": [
+      [
+        "🛏️",
+        "Habitación"
+      ]
+    ],
+    "isNew": true,
+    "parents": {
+      "real": "La luz sale de una fuente, pierde fuerza con la distancia y viaja en línea recta: por eso un objeto opaco deja una sombra detrás. Predecir dónde caerá la sombra antes de mirar es una de las primeras ideas de óptica que un niño puede comprobar solo.",
+      "model": "Una habitación vista de lado con seis huecos. La lámpara alumbra un círculo alrededor de su bombilla, con borde nítido; el biombo deja en sombra todo lo que queda detrás. Una almohada está iluminada si cae dentro del círculo y no detrás del biombo: lo que se ve es lo que decide. En la realidad la luz se apaga poco a poco y rebota en las paredes; aquí no. Es un prototipo en gris, sin arte final.",
+      "sources": "Citado de memoria, no consultado en línea: óptica básica de primaria (propagación rectilínea de la luz, sombras de objetos opacos)."
+    }
+  },
+  {
     "id": "silabas",
     "title": "Sílabas sonoras",
     "category": "letras",
@@ -38,7 +64,6 @@
       "title": "Palmadas de sílabas",
       "text": "Con un adulto, digan el nombre de cinco cosas de la casa dando una palmada por cada sílaba: me-sa, dos palmadas; ven-ta-na, tres. ¿Cuál es la palabra más larga que encuentran?"
     },
-    "isNew": true,
     "levels": [
       [
         "🧩",
@@ -580,25 +605,5 @@
       "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
       "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
     }
-  },
-  {
-    "id": "hotel",
-    "title": "El hotel de las criaturas que no duermen",
-    "category": "ciencia",
-    "question": "¿Hasta dónde llega la luz?",
-    "concept": "La luz llega hasta cierta distancia y un objeto opaco deja sombra detrás; se puede predecir si un lugar queda iluminado",
-    "ages": "5-8",
-    "discoveries": 0,
-    "status": "draft",
-    "mission": {
-      "title": "Sombras con linterna",
-      "text": "A oscuras, con una linterna y un libro parado: ¿dónde hay que poner un muñeco para que no le llegue la luz? Prueben primero a decir dónde caerá la sombra y después miren."
-    },
-    "levels": [
-      [
-        "🛏️",
-        "Habitación"
-      ]
-    ]
   }
 ]

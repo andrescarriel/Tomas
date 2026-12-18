@@ -64,3 +64,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - **Modelo:** una palabra hablada se puede partir en sílabas; juntarlas en orden la reconstruye, y cambiar el orden da otra secuencia de sonidos (a veces otra palabra: sopa/paso, lobo/bolo).
 - **Simplificado:** solo sílabas simples y palabras sin tilde, en minúsculas; no trata letras sueltas, acento ni ortografía. La división silábica usada es la normativa (ca-ba-llo, ga-lli-na, tor-tu-ga, que-so).
 - **Fuente:** citado de memoria, no consultado en línea (conciencia fonológica y silábica en la lectura inicial en español).
+
+## hotel
+- **Modelo:** la luz sale de la lámpara en todas direcciones, alcanza hasta cierta distancia y viaja en línea recta; un objeto opaco (el biombo) deja en sombra lo que queda detrás.
+- **Simplificado:** círculo de luz con borde nítido (en la realidad se atenúa gradualmente), sin rebotes en paredes ni penumbra; seis posiciones fijas.
+- **Fuente:** citado de memoria, no consultado en línea (óptica básica: propagación rectilínea y sombras).
