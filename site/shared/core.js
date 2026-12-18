@@ -622,6 +622,6 @@
     muted = false; setMuteIcon(); $('b-wipe').textContent = 'Progreso borrado ✓';
   };
 
-  Promise.all([fetch('catalog/games.json').then(r => r.json()), fetch('catalog/story.json').then(r => r.json()).catch(() => []), fetch('catalog/quiz.json').then(r => r.json()).catch(() => ({}))]).then(([list, st, qz]) => { quiz = qz; catalog = list.filter(g => g.status === 'live'); story = st.filter(c => catalog.some(g => g.id === c.game)); route(); })
+  Promise.all([fetch('catalog/games.json').then(r => r.json()), fetch('catalog/story.json').then(r => r.json()).catch(() => []), fetch('catalog/quiz.json').then(r => r.json()).catch(() => ({}))]).then(([list, st, qz]) => { quiz = qz; const draft = new URLSearchParams(location.search).get('borrador'); catalog = list.filter(g => g.status === 'live' || (draft && g.id === draft)); /* ?borrador=<id>: vista previa de un juego en borrador (no aparece sin el parámetro) */ story = st.filter(c => catalog.some(g => g.id === c.game)); route(); })
     .catch(() => { $('grid').textContent = 'No se pudo cargar la lista de juegos. Recarga la página.'; });
 })();

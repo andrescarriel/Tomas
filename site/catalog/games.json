@@ -555,5 +555,25 @@
       "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
       "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
     }
+  },
+  {
+    "id": "rana",
+    "title": "La rana saltarina",
+    "category": "logica",
+    "question": "¿Cuántas casillas tengo que saltar?",
+    "concept": "El número de la casilla (dónde estoy) y la cantidad de casillas que avanzo (cuánto salto) son cosas distintas; la misma distancia se recorre de varias maneras",
+    "ages": "5-7",
+    "discoveries": 2,
+    "status": "draft",
+    "mission": {
+      "title": "Saltos en el piso",
+      "text": "Con tiza o papelitos, numeren baldosas del 0 al 8. Párate en el 2: ¿de cuántas maneras llegas al 6 con dos saltos? Un adulto puede poner un cojín en el 4 para saltarlo por encima."
+    },
+    "levels": [
+      [
+        "🐸",
+        "Pantano"
+      ]
+    ]
   }
 ]
