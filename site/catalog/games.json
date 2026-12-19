@@ -32,7 +32,7 @@
     "question": "¿Hasta dónde llega la luz?",
     "concept": "La luz llega hasta cierta distancia y un objeto opaco deja sombra detrás; se puede predecir si un lugar queda iluminado",
     "ages": "5-8",
-    "discoveries": 3,
+    "discoveries": 5,
     "status": "live",
     "mission": {
       "title": "Sombras con linterna",
@@ -41,7 +41,15 @@
     "levels": [
       [
         "🛏️",
-        "Habitación"
+        "Noche 1"
+      ],
+      [
+        "🌙",
+        "Noche 2"
+      ],
+      [
+        "🦎",
+        "Noche 3"
       ]
     ],
     "isNew": true,
