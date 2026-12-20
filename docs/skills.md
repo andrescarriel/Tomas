@@ -28,5 +28,6 @@ Criterio general: pocas skills, cortas, con scripts determinísticos. No se ejec
 | `tdd` | github.com/mattpocock/skills · `skills/engineering/tdd` (6634aff) | MIT | Prueba que falla primero, luego el cambio mínimo. Probar solo desde la interfaz. |
 | `webapp-testing` | github.com/anthropics/skills · `skills/webapp-testing` (c82f95b) | Apache 2.0 | Reconocer la página y luego actuar. Sus ejemplos son de Playwright en Python, que aquí no está instalado: se usa el Playwright de Node del proyecto. |
 | `review-animations` | github.com/emilkowalski/skills · `skills/review-animations` (82d613b) | MIT | Revisar animaciones contra valores concretos (duración, curva, origen, movimiento reducido). Solo se invoca a mano. |
+| `accessibility-engineering` | github.com/addyosmani/agent-skills · `skills/accessibility-engineering` (6d9652e) | MIT (copia en la carpeta) | Auditar accesibilidad (WCAG 2.2 AA): contraste, teclado, lector de pantalla. Solo esa carpeta; sin el plugin, comandos ni hooks. Su `scripts/audit-a11y.sh` descarga axe y pa11y con `npx`: no se ha ejecutado. |
 
 No se ejecutó ningún script de esos repositorios. Solo contienen instrucciones, salvo `webapp-testing/scripts/with_server.py` (arranca los servidores locales que se le indiquen; no se usa aquí porque ya existe `scripts/serve.mjs`).

@@ -408,6 +408,7 @@
     stopSpeech();
   }
   function mount() {
+    if (!cur || !WE.games[cur.id]) return;   /* ↺ o nivel tocados antes de que cargue el juego: se monta solo al cargar */
     unmount();
     const lv = $('levels'); lv.textContent = '';
     level = Math.min(store.get(levelKey(cur), 0), levelsOf(cur).length - 1);
