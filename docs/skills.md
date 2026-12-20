@@ -21,3 +21,12 @@
 | `web-artifacts-builder` | Artefactos con React + TS + Tailwind + shadcn empaquetados | Node, Vite, Parcel, muchas dependencias npm | **No.** Contradice "la tecnología más simple": no usamos React ni bundler. |
 
 Criterio general: pocas skills, cortas, con scripts determinísticos. No se ejecutó ni instaló código de terceros.
+
+## Skills externas (copiadas tal cual, leídas antes de instalar; 2026-12-20)
+| Skill | Origen (commit) | Licencia | Para qué aquí |
+| --- | --- | --- | --- |
+| `tdd` | github.com/mattpocock/skills · `skills/engineering/tdd` (6634aff) | MIT | Prueba que falla primero, luego el cambio mínimo. Probar solo desde la interfaz. |
+| `webapp-testing` | github.com/anthropics/skills · `skills/webapp-testing` (c82f95b) | Apache 2.0 | Reconocer la página y luego actuar. Sus ejemplos son de Playwright en Python, que aquí no está instalado: se usa el Playwright de Node del proyecto. |
+| `review-animations` | github.com/emilkowalski/skills · `skills/review-animations` (82d613b) | MIT | Revisar animaciones contra valores concretos (duración, curva, origen, movimiento reducido). Solo se invoca a mano. |
+
+No se ejecutó ningún script de esos repositorios. Solo contienen instrucciones, salvo `webapp-testing/scripts/with_server.py` (arranca los servidores locales que se le indiquen; no se usa aquí porque ya existe `scripts/serve.mjs`).

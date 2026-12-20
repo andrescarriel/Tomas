@@ -334,7 +334,7 @@
     const my = ++token, game = cur, stage = $('stage'), controls = $('controls'), ask = $('ask');
     const alive = () => my === token;
     const api = {
-      level, stage, controls, alive, sfx: WE.sfx, art: WE.art, el,
+      level, stage, controls, alive, sfx: WE.sfx, art: WE.art, el, fresh,
       /* la misma frase repetida enseguida (< 15 s) solo se muestra: no se vuelve a decir en voz alta */
       say(text, quiet) { if (!alive()) return; const now = performance.now(), rep = text === lastSay && now - lastAt < 15000; lastSay = text; $('bubble-t').textContent = text; if (!quiet && !rep) { lastAt = now; speak(text); } },
       /* consejo: se dice una sola vez en la vida del juego (guardado en `we.tips.<juego>`); devuelve true si lo dijo */
@@ -415,7 +415,7 @@
     $('g-title').textContent = cur.title; setStars();
     inst = WE.games[cur.id].mount(makeApi()) || {};
   }
-  let openedAt = 0;
+  let openedAt = 0, fresh = false;
   let garScene = null;
   const hideExtra = () => { $('base').hidden = true; $('me').hidden = true; $('story').hidden = true; $('garage').hidden = true; $('shop').hidden = true; if (garScene) { garScene.destroy(); garScene = null; } };
   function openGame(g) {
@@ -591,7 +591,7 @@
   };
   $('b-garage').onclick = () => { unlock(); WE.sfx('pop'); location.hash = 'garaje'; speak('Este es tu garaje. Pinta tu carro y ponle calcomanías.'); };
   $('b-base-close').onclick = $('b-me-close').onclick = $('b-story-close').onclick = $('b-garage-close').onclick = $('b-shop-close').onclick = () => { WE.sfx('tap'); location.hash = ''; };
-  $('b-reset').onclick = () => { WE.sfx('tap'); mount(); };
+  $('b-reset').onclick = () => { WE.sfx('tap'); fresh = true; mount(); fresh = false; };   // ↺: el juego recibe api.fresh para empezar de cero aunque guarde su estado
   $('b-mission').onclick = () => missionCard();
   $('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMuteIcon(); if (muted) { stopSpeech(); if (hush) hush.pause(); } else { unlock(); WE.sfx('tap'); } };
   $('bubble').onclick = () => { unlock(); speak(lastSay); };

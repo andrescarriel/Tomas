@@ -11,7 +11,8 @@ WE.register('hotel', {
     /* tres noches (niveles): 0 lámpara y biombo · 1 además entra luz de luna por una claraboya sobre los huecos 5 y 6 · 2 llega la lagartija: quiere luz, pero lejos del dragón, que ronca */
     const NIGHT = [{ start: { dragon: 0, lamp: 1, bat: 2, screen: 4 } }, { moon: [4, 5], start: { lamp: 0, screen: 2, dragon: 4, bat: 5 } }, { liz: true, start: { lamp: 0, dragon: 1, liz: 2, bat: 3, screen: 5 } }][L];
     const hx = i => 125 + i * 150, GUESTS = NIGHT.liz ? ['dragon', 'bat', 'liz'] : ['dragon', 'bat'], THINGS = ['lamp', 'screen', ...GUESTS], MOON = NIGHT.moon || [];
-    const all = api.keep() || {}, saved = all[L], valid = saved && THINGS.every(k => Number.isInteger(saved[k]) && saved[k] >= 0 && saved[k] < N) && new Set(THINGS.map(k => saved[k])).size === THINGS.length;
+    const all = api.keep() || {}, saved = api.fresh ? null : all[L];   // ↺ (api.fresh): esta noche vuelve a su desorden inicial
+    const valid = saved && THINGS.every(k => Number.isInteger(saved[k]) && saved[k] >= 0 && saved[k] < N) && new Set(THINGS.map(k => saved[k])).size === THINGS.length;
     const pos = {}; THINGS.forEach(k => { pos[k] = (valid ? saved : NIGHT.start)[k]; });
     const st = { ways: [false, false], sel: null, sleep: false, dim: 0, wake: {}, cur: {}, moved: 0, v: null };
     THINGS.forEach(k => { st.cur[k] = hx(pos[k]); }); GUESTS.forEach(k => { st.wake[k] = 0; });
