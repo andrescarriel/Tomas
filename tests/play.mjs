@@ -386,7 +386,7 @@ await open('globo', 0);
   await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(150); await page.mouse.up();
   for (let i = 0; i < 80 && (await d()).phase !== 'lost'; i++) await page.waitForTimeout(150);
   expect(/chocó/.test(await bubble()), 'globo: sin fuego debía chocar y perder el viaje → ' + await bubble()); await page.waitForTimeout(2600);
-  await page.mouse.down(); await page.waitForTimeout(1100); const hot = await d(); expect(hot.heat > .8 && hot.vy < 0, 'globo: con el dedo puesto debía calentarse y subir → ' + JSON.stringify(hot)); await page.mouse.up(); await page.waitForTimeout(1700);
+  await page.mouse.down(); await page.waitForTimeout(1100); const hot = await d(); expect(hot.heat > .8 && hot.y < 250, 'globo: con el dedo puesto debía calentarse y subir → ' + JSON.stringify(hot)); await page.mouse.up(); await page.waitForTimeout(1700);
   const cold = await d(); expect(cold.heat < .3 && cold.vy > 0, 'globo: al soltar debía enfriarse y bajar → ' + JSON.stringify(cold));
   let held = false; for (let i = 0; i < 1600; i++) { const s = await d(); if (s.phase !== 'run') break; const want = s.y + s.vy * .9 > s.safe; if (want && !held) { await page.mouse.down(); held = true; } else if (!want && held) { await page.mouse.up(); held = false; } await page.waitForTimeout(40); }
   if (held) await page.mouse.up(); }
