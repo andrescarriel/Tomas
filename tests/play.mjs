@@ -380,9 +380,6 @@ await page.locator('.chap.done').first().tap(); expect(/más alto/.test(await pa
   expect(w.syl.length === 3 && w.tiles.length === 5, 'silabas: el nivel 3 debía tener tres sílabas y dos intrusas');
   await build(w.syl); await page.waitForTimeout(5200); await closeCards(); expect(cards.includes('Palabras largas'), 'silabas: faltó el descubrimiento de palabras largas'); }
 
-await browser.close(); srv.close();
-if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
-if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
 // Globo (Pradera): sin fuego la canasta choca (perder); luego un piloto calienta y enfría hasta aterrizar ⇒ "El aire caliente sube" y "Si se enfría, baja"
 await open('globo', 0);
 { const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-g'));
@@ -405,4 +402,7 @@ await open('abeja', 0);
 await page.waitForTimeout(1500); expect(/colmena/.test(await bubble()), 'abeja: debía llegar a la colmena → ' + await bubble()); await closeCards();
 expect(cards.includes('Toquecitos') && cards.includes('De flor en flor'), 'abeja: faltaron descubrimientos');
 
+await browser.close(); srv.close();
+if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
+if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
 console.log('OK: recorridos completos, ' + audioHits + ' paquetes de narración cargados. Descubrimientos: ' + cards.length);
