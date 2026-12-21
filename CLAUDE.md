@@ -35,6 +35,7 @@ Meta: que juegue, experimente y diga "¡ahora entiendo cómo funciona!". No maxi
 - Si basta un comando local, no agregar un MCP permanente; una herramienta nueva se integra solo en el proyecto que la usa.
 - Lo que requiere criterio lo decide y escribe el modelo; lo mecánico (componer, transformar, renderizar) lo hace un script. No usar más agentes ni más contexto para repetir trabajo mecánico.
 - Reducir las salidas antes de leerlas: primero el error relevante, el archivo y la línea; el log completo queda guardado y referenciado. Decisiones y pendientes van en archivos de este proyecto; memoria y permisos separados por proyecto.
+- Descubrir una skill no es aprobarla: antes de instalar, revisar origen, versión, licencia, scripts, hooks, acceso a archivos y llamadas de red (SkillSpector, github.com/nvidia/skillspector, es un filtro adicional; no sustituye revisar permisos). Si el método cabe en una instrucción, no instalar; si hace falta la skill, alcance solo de proyecto.
 - El efecto visual debe explicar una regla del juego: al tocar o mover algo, que se vea qué cambió y por qué. Diseñar para dedos en iPad y para que el niño pueda corregir una decisión sin reiniciar.
 - Calidad visual no es complejidad técnica: el juego se queda en su tecnología web actual. Si un objeto necesita volumen, se genera aparte y se importa como recurso; no se convierte el juego a 3D por ese objeto.
 - Lee solo los archivos del juego que tocas + `core.js` si necesitas la API. Ediciones localizadas, no regenerar archivos.
