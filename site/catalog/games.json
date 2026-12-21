@@ -1,5 +1,73 @@
 [
   {
+    "id": "globo",
+    "title": "El globo viajero",
+    "category": "ciencia",
+    "question": "¿Por qué sube un globo de aire caliente?",
+    "concept": "El fuego calienta el aire del globo; el aire caliente pesa menos que el de afuera y el globo sube. Sin fuego se enfría y baja. El globo tarda en responder: primero cambia el calor, después la altura",
+    "ages": "5-9",
+    "discoveries": 3,
+    "status": "live",
+    "mission": {
+      "title": "La bolsa que sube",
+      "text": "Con un adulto: sostengan una bolsa de plástico muy liviana boca abajo y llénenla con el aire caliente de un secador de pelo. Suéltenla: ¿sube? ¿Qué pasa cuando el aire de adentro se enfría?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🌼",
+        "Pradera"
+      ],
+      [
+        "⛰️",
+        "Montañas"
+      ],
+      [
+        "⛈️",
+        "Tormenta"
+      ]
+    ],
+    "parents": {
+      "real": "Un globo aerostático sube porque el quemador calienta el aire de adentro: el aire caliente es menos denso (el mismo volumen pesa menos) que el aire más frío de afuera, y el aire de afuera lo empuja hacia arriba. Al enfriarse, baja. Los pilotos encienden el quemador con anticipación porque el globo responde con retraso.",
+      "model": "El dedo no mueve el globo: cambia el calor (termómetro y color del globo), y el calor cambia la altura. Hay un punto de equilibrio marcado en el termómetro. Simplificado: no hay viento, lastre ni válvula para soltar aire; el calor es un solo número; las nubes de tormenta del nivel 3 «enfrían» el globo de golpe como recurso de juego (en la realidad los globos no vuelan cerca de tormentas). Chocar la canasta pierde el viaje y se vuelve a empezar.",
+      "sources": "Citado de memoria, no consultado en línea: principio de Arquímedes y densidad del aire según su temperatura (física escolar); funcionamiento básico de un globo aerostático."
+    }
+  },
+  {
+    "id": "abeja",
+    "title": "La abeja Zum",
+    "category": "jugar",
+    "question": "¿Puedes llegar a la colmena con toquecitos?",
+    "concept": "Juego de pura diversión: ritmo y pulso con toques cortos. Cada toque es un impulso hacia arriba; sin toques, cae. Chocar pierde el vuelo y se vuelve a empezar",
+    "ages": "5-9",
+    "discoveries": 3,
+    "status": "live",
+    "mission": {
+      "title": "¿Quién visita las flores?",
+      "text": "Busquen flores en un parque o jardín y mírenlas un rato sin tocarlas. ¿Llega alguna abeja u otro insecto? ¿A cuántas flores va antes de irse?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🌷",
+        "Jardín"
+      ],
+      [
+        "🌻",
+        "Pradera"
+      ],
+      [
+        "🌳",
+        "Bosque"
+      ]
+    ],
+    "parents": {
+      "real": "Este juego es sobre todo para divertirse. Practica el ritmo del dedo (toques cortos y seguidos) y anticipar el siguiente hueco. Lo único real que cuenta: las abejas van de flor en flor juntando polen y néctar y lo llevan a su colmena.",
+      "model": "Cada toque da el mismo impulso hacia arriba y la abeja cae cuando no se toca. Chocar con un tallo, una enredadera o el suelo pierde el vuelo y se empieza otra vez; no hay vidas ni reloj. Cada vuelo dura menos de un minuto y termina en la colmena. El vuelo no imita el de una abeja real.",
+      "sources": "Citado de memoria, no consultado en línea: las abejas recolectan polen y néctar (biología escolar)."
+    }
+  },
+  {
     "id": "rana",
     "title": "La rana saltarina",
     "category": "logica",
@@ -18,7 +86,6 @@
         "Pantano"
       ]
     ],
-    "isNew": true,
     "parents": {
       "real": "En la recta numérica conviven dos ideas que los niños suelen mezclar: el número como posición (en qué casilla estoy) y el número como cantidad de pasos (cuánto avanzo). Separarlas es la base de sumar contando hacia adelante.",
       "model": "Una fila de hojas numeradas. Los botones 1, 2 y 3 hacen avanzar esa cantidad de casillas: se ve cada tramo, pero la rana solo cae en la última. Pasar por encima de una casilla no es caer en ella. Solo hay saltos hacia adelante y rectas hasta el 8; es un prototipo de tres pantallas.",
@@ -52,7 +119,6 @@
         "Noche 3"
       ]
     ],
-    "isNew": true,
     "parents": {
       "real": "La luz sale de una fuente, pierde fuerza con la distancia y viaja en línea recta: por eso un objeto opaco deja una sombra detrás. Predecir dónde caerá la sombra antes de mirar es una de las primeras ideas de óptica que un niño puede comprobar solo.",
       "model": "Una habitación vista de lado con seis huecos. La lámpara alumbra un círculo alrededor de su bombilla, con borde nítido; el biombo deja en sombra todo lo que queda detrás. Una almohada está iluminada si cae dentro del círculo y no detrás del biombo: lo que se ve es lo que decide. En la realidad la luz se apaga poco a poco y rebota en las paredes; aquí no. Es un prototipo en gris, sin arte final.",

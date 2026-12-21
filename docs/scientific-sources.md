@@ -69,3 +69,14 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - **Modelo:** la luz sale de la lámpara en todas direcciones, alcanza hasta cierta distancia y viaja en línea recta; un objeto opaco (el biombo) deja en sombra lo que queda detrás.
 - **Simplificado:** círculo de luz con borde nítido (en la realidad se atenúa gradualmente), sin rebotes en paredes ni penumbra; seis posiciones fijas.
 - **Fuente:** citado de memoria, no consultado en línea (óptica básica: propagación rectilínea y sombras).
+
+## globo
+- Hecho: el aire caliente es menos denso que el aire más frío que lo rodea; un globo lleno de aire caliente recibe un empuje hacia arriba (flotación) mayor que su peso y sube. Al enfriarse el aire, baja. El globo responde con retraso, por eso se calienta con anticipación.
+- Modelo del juego: el dedo cambia el calor (0–1); la aceleración vertical es proporcional a (calor − equilibrio), con freno del aire. Sin viento, lastre ni válvula.
+- Licencia de juego (no es real): las nubes de tormenta «enfrían» el globo de golpe; los globos reales no vuelan cerca de tormentas. Dicho en la ficha de adultos.
+- Concepto erróneo que evita: «el fuego empuja el globo hacia arriba como un cohete». El texto dice que el fuego calienta el aire y que el aire caliente pesa menos.
+- Fuente: citado de memoria (física escolar: Arquímedes, densidad y temperatura); no consultado en línea.
+
+## abeja
+- Sin modelo científico: juego de ritmo. Único hecho que afirma: las abejas van de flor en flor juntando polen y néctar y lo llevan a la colmena (biología escolar, de memoria). El vuelo por toques no imita el de una abeja.
+

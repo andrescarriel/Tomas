@@ -68,3 +68,10 @@ El niño intentaba armar el 4 con las mismas piezas en distintos órdenes (2+1+1
 
 ## silabas — Sílabas sonoras (2026-12-11)
 Pedido del adulto (desde otra conversación): primer juego de letras y lectura. Ficha: PREGUNTA «¿cómo se arma una palabra?» · EXPERIMENTO tocar fichas-sílaba que suenan y llenar las casillas · OBSERVACIÓN el juego lee lo armado (to-pa no es pato) · DESCUBRIMIENTOS sílabas que se juntan, el orden importa, palabra escondida (sopa/paso, lobo/bolo), intrusa, palabras largas, cinco palabras · NUEVO RETO intrusas y tres sílabas. Patrones: construir y probar, fallo barato que muestra hacia dónde corregir, final natural a las cinco palabras. Pendiente: que el adulto escuche las sílabas grabadas; probar en iPad real.
+
+## globo — El globo viajero · abeja — La abeja Zum (2026-12-21)
+Pedido del adulto: «un juego como flappy que sea tocando que se impulsa y cuando dejas de tocar cae, va avanzando y agarrando cosas que dan puntos». Ya existía `nave` con esa mecánica; el adulto eligió dos juegos nuevos y distintos: «el de globo es presionando sube más por el aire caliente y el otro es de toquecitos».
+- `globo` (ciencia): el dedo cambia el calor y el calor cambia la altura (termómetro, color del globo y flecha de empuje lo muestran). Cometas = puntos. Chocar la canasta pierde el viaje. Niveles: Pradera, Montañas, Tormenta. Descubrimientos: caliente, frio, antes (este solo desde Montañas).
+- `abeja` (jugar): cada toque es un impulso; huecos entre flores y enredaderas; polen = puntos; chocar pierde el vuelo. Personaje y arte propios (no recrea ningún juego existente). Niveles: Jardín, Pradera, Bosque. Descubrimientos: colmena, polen, bosque.
+- Sin probar con el niño: si los huecos de la abeja (310/255/220 de 600) y el retraso del globo son adecuados para 5 años. Ajustar con `game-improvement` tras verlo jugar.
+

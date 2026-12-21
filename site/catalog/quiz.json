@@ -966,5 +966,99 @@
    "a": 0,
    "why": "Hay dos formas: que la luz no alcance su cama o que el biombo la tape."
   }
+ ],
+ "globo": [
+  {
+   "q": "¿Qué pasa con el globo cuando el fuego calienta el aire?",
+   "o": [
+    [
+     "⬆️",
+     "El globo sube"
+    ],
+    [
+     "⬇️",
+     "El globo baja"
+    ]
+   ],
+   "a": 0,
+   "why": "El aire caliente pesa menos que el de afuera, y el globo sube."
+  },
+  {
+   "q": "Sin fuego, ¿qué le pasa al aire del globo?",
+   "o": [
+    [
+     "🔥",
+     "Se calienta más"
+    ],
+    [
+     "❄️",
+     "Se enfría poco a poco"
+    ]
+   ],
+   "a": 1,
+   "why": "Sin fuego el aire se enfría poco a poco, y el globo baja."
+  },
+  {
+   "q": "Viene una montaña. ¿Cuándo enciendes el fuego?",
+   "o": [
+    [
+     "⏳",
+     "Antes de llegar"
+    ],
+    [
+     "⛰️",
+     "Cuando ya estoy encima"
+    ]
+   ],
+   "a": 0,
+   "why": "El globo tarda en subir. Hay que calentar el aire antes de llegar."
+  }
+ ],
+ "abeja": [
+  {
+   "q": "¿Qué hace Zum con cada toque?",
+   "o": [
+    [
+     "⬆️",
+     "Sube un poquito"
+    ],
+    [
+     "⬇️",
+     "Baja un poquito"
+    ]
+   ],
+   "a": 0,
+   "why": "Cada toque es un aleteo que la empuja hacia arriba."
+  },
+  {
+   "q": "¿Qué pasa si dejas de tocar?",
+   "o": [
+    [
+     "☁️",
+     "Se queda quieta en el aire"
+    ],
+    [
+     "⬇️",
+     "Zum baja"
+    ]
+   ],
+   "a": 1,
+   "why": "Sin toques, Zum baja. Hay que tocar muchas veces."
+  },
+  {
+   "q": "¿Qué llevan las abejas a su colmena?",
+   "o": [
+    [
+     "🌼",
+     "Polen y néctar de las flores"
+    ],
+    [
+     "🪨",
+     "Piedritas"
+    ]
+   ],
+   "a": 0,
+   "why": "Las abejas van de flor en flor juntando polen y néctar."
+  }
  ]
 }

@@ -383,4 +383,26 @@ await page.locator('.chap.done').first().tap(); expect(/más alto/.test(await pa
 await browser.close(); srv.close();
 if (audioHits < 4) fails.push('se esperaba narración grabada; paquetes cargados: ' + audioHits);
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }
+// Globo (Pradera): sin fuego la canasta choca (perder); luego un piloto calienta y enfría hasta aterrizar ⇒ "El aire caliente sube" y "Si se enfría, baja"
+await open('globo', 0);
+{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-g'));
+  await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(150); await page.mouse.up();
+  for (let i = 0; i < 80 && (await d()).phase !== 'lost'; i++) await page.waitForTimeout(150);
+  expect(/chocó/.test(await bubble()), 'globo: sin fuego debía chocar y perder el viaje → ' + await bubble()); await page.waitForTimeout(2600);
+  await page.mouse.down(); await page.waitForTimeout(1100); const hot = await d(); expect(hot.heat > .8 && hot.vy < 0, 'globo: con el dedo puesto debía calentarse y subir → ' + JSON.stringify(hot)); await page.mouse.up(); await page.waitForTimeout(1700);
+  const cold = await d(); expect(cold.heat < .3 && cold.vy > 0, 'globo: al soltar debía enfriarse y bajar → ' + JSON.stringify(cold));
+  let held = false; for (let i = 0; i < 1600; i++) { const s = await d(); if (s.phase !== 'run') break; const want = s.y + s.vy * .9 > s.safe; if (want && !held) { await page.mouse.down(); held = true; } else if (!want && held) { await page.mouse.up(); held = false; } await page.waitForTimeout(40); }
+  if (held) await page.mouse.up(); }
+await page.waitForTimeout(1500); expect(/Aterrizaste/.test(await bubble()), 'globo: debía aterrizar → ' + await bubble()); await closeCards();
+expect(cards.includes('El aire caliente sube') && cards.includes('Si se enfría, baja'), 'globo: faltaron los descubrimientos de caliente y frío');
+
+// Abeja (Jardín): sin toques cae y pierde el vuelo; luego un piloto de toquecitos pasa todos los huecos hasta la colmena
+await open('abeja', 0);
+{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-b'));
+  await page.mouse.click(x, y); for (let i = 0; i < 60 && (await d()).phase !== 'lost'; i++) await page.waitForTimeout(150);
+  expect(/chocó/.test(await bubble()), 'abeja: sin toques debía caer y perder el vuelo → ' + await bubble()); await page.waitForTimeout(2600);
+  for (let i = 0; i < 2500; i++) { const s = await d(); if (s.phase === 'done' || s.phase === 'lost') break; if (s.phase === 'ready' || (s.y > s.target + 25 && s.vy > -80)) await page.mouse.click(x, y); await page.waitForTimeout(30); } }
+await page.waitForTimeout(1500); expect(/colmena/.test(await bubble()), 'abeja: debía llegar a la colmena → ' + await bubble()); await closeCards();
+expect(cards.includes('Toquecitos') && cards.includes('De flor en flor'), 'abeja: faltaron descubrimientos');
+
 console.log('OK: recorridos completos, ' + audioHits + ' paquetes de narración cargados. Descubrimientos: ' + cards.length);
