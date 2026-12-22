@@ -45,7 +45,7 @@ WE.register('rana', {
         if (st.s === 2) api.discover('caminos', '👣', 'Varios caminos', 'La misma distancia se puede recorrer de varias maneras: 1 y 3, 3 y 1, 2 y 2.');
       });
     }
-    const jb = [1, 2, 3].map(n => { const b = api.button('●'.repeat(n), String(n), () => jump(n)); b.classList.add('go'); b.dataset.jump = n; b.style.minWidth = '110px'; b.style.fontSize = '30px'; return b; });
+    const jb = [1, 2, 3].map(n => { const b = api.button('●'.repeat(n), String(n), () => jump(n)); b.classList.add('go'); b.dataset.jump = n; b.setAttribute('aria-label', 'Saltar ' + n); b.style.minWidth = '110px'; b.style.fontSize = '30px'; return b; });
     const retry = api.button('🔁', 'Otra vez', () => { api.sfx('tap'); start(st.s, true); });
     const next = api.button('➡️', 'Siguiente', () => { api.sfx('tap'); start(st.s + 1); }, 'go');
     const again = api.button('🐸', 'Desde el inicio', () => { api.sfx('tap'); start(0); });

@@ -317,6 +317,8 @@
 
   /* tarjetas (descubrimiento / misión), en cola */
   const queue = []; let cardOpen = false;
+  /* teclado: con la tarjeta abierta, Escape la cierra y Tab no se sale de ella (su único botón es card-b) */
+  document.addEventListener('keydown', e => { if ($('card').hidden || (e.key !== 'Escape' && e.key !== 'Tab')) return; e.preventDefault(); if (e.key === 'Escape') $('card-b').click(); else $('card-b').focus(); });
   function showCard(c) { queue.push(c); if (!cardOpen) nextCard(); }
   function nextCard() {
     const c = queue.shift();

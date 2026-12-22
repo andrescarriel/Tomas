@@ -1,7 +1,7 @@
 /* Layout: portal = cabecera + rejilla de tarjetas; juego = barra, burbuja, escena (canvas), controles. */
 :root{
   --ink:#16264a; --sky:#bfe6ff; --sky2:#eaf7ff; --panel:#ffffff;
-  --sun:#ffc93c; --go:#ff6b3d; --leaf:#2fbf71; --line:#d6e4f5; --soft:#5b6b8c;
+  --sun:#ffc93c; --go:#cc4410; --leaf:#2fbf71; --line:#d6e4f5; --soft:#5b6b8c;
   --display:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
   --body:"Nunito","Avenir Next","Trebuchet MS",sans-serif;
   color-scheme:light;
