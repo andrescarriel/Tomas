@@ -25,6 +25,12 @@ await test('rana · controles: al ganar se esconden los botones de salto y apare
   await open(page, 'rana'); await jump(page, 2); await cards(page);
   eq(await page.locator('#controls [data-jump="1"]').isVisible(), false, 'botón de salto visible'); eq(await page.locator('#controls').getByRole('button', { name: 'Siguiente' }).isVisible(), true, '«Siguiente» visible');
 });
+await test('accesibilidad · tarjeta: Tab no se sale y Escape la cierra; los saltos se anuncian con su número', async page => {
+  await open(page, 'rana'); eq(await page.locator('#controls [data-jump="2"]').getAttribute('aria-label'), 'Saltar 2', 'etiqueta del botón');
+  await jump(page, 2); await page.waitForSelector('#card:not([hidden])'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  eq(await page.evaluate(() => document.activeElement.id), 'card-b', 'foco tras dos Tab'); for (let i = 0; i < 4; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+  eq(await page.locator('#card').isVisible(), false, 'tarjeta tras Escape');
+});
 await test('rana · reinicio: ↺ vuelve a la primera pantalla aunque vaya por la segunda', async page => {
   await open(page, 'rana'); await jump(page, 2); await cards(page); await page.locator('#controls').getByRole('button', { name: 'Siguiente' }).tap(); await page.waitForTimeout(400); await jump(page, 1);
   eq([(await data(page, 'r')).s, (await data(page, 'r')).pos], [1, 3], 'antes de reiniciar (pantalla, casilla)');

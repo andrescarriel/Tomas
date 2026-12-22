@@ -154,3 +154,5 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
 .quiz-b:disabled:not(.ok){opacity:.4}
 .quiz-w{min-height:2.7em;font-weight:700}
 .quiz-x{position:absolute;top:12px;right:12px}
+.levels.many button[aria-pressed=false] b{display:none}
+.levels.many button{min-width:56px}

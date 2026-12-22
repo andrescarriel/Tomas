@@ -414,6 +414,7 @@
     unmount();
     const lv = $('levels'); lv.textContent = '';
     level = Math.min(store.get(levelKey(cur), 0), levelsOf(cur).length - 1);
+    lv.classList.toggle('many', levelsOf(cur).length > 4);   /* con 5 niveles, los no elegidos muestran solo su dibujo */
     levelsOf(cur).forEach((L, i) => lv.append(el('button', { 'aria-pressed': String(i === level), 'aria-label': 'Nivel ' + L[1], on: { click() { store.set(levelKey(cur), i); WE.sfx('tap'); mount(); } } }, el('i', null, L[0]), el('b', null, L[1]))));
     $('g-title').textContent = cur.title; setStars();
     inst = WE.games[cur.id].mount(makeApi()) || {};

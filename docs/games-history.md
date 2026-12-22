@@ -75,3 +75,5 @@ Pedido del adulto: «un juego como flappy que sea tocando que se impulsa y cuand
 - `abeja` (jugar): cada toque es un impulso; huecos entre flores y enredaderas; polen = puntos; chocar pierde el vuelo. Personaje y arte propios (no recrea ningún juego existente). Niveles: Jardín, Pradera, Bosque. Descubrimientos: colmena, polen, bosque.
 - Sin probar con el niño: si los huecos de la abeja (310/255/220 de 600) y el retraso del globo son adecuados para 5 años. Ajustar con `game-improvement` tras verlo jugar.
 
+## maquina · Estadio (2026-12-22)
+Idea del adulto (18-12): el camión frena y toca la bocina; rebobinar a justo antes de que la pelota pase por el botón; tocar pieza → tocar hueco. Observar con el niño: si pulsa «Rebobinar» sin que se lo sugieran y cambia algo con intención.

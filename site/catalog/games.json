@@ -1,5 +1,47 @@
 [
   {
+    "id": "maquina",
+    "title": "La máquina loca",
+    "category": "inventos",
+    "question": "¿Qué pieza falta para que la máquina funcione?",
+    "concept": "Causa y efecto en cadena: cada pieza mueve a la siguiente; probar, observar dónde falla y cambiar una pieza",
+    "ages": "5-9",
+    "discoveries": 9,
+    "status": "live",
+    "mission": {
+      "title": "Una máquina loca en casa",
+      "text": "Con libros, una regla como rampa, fichas de dominó y una pelotita, armen una cadena de tres pasos que termine con la pelota dentro de un vaso. Si falla, miren juntos dónde se detuvo y cambien solo una cosa."
+    },
+    "levels": [
+      [
+        "🛝",
+        "Rampas"
+      ],
+      [
+        "🌀",
+        "Inventos"
+      ],
+      [
+        "🎈",
+        "Cadena"
+      ],
+      [
+        "🤪",
+        "Locas"
+      ],
+      [
+        "🏟️",
+        "Estadio"
+      ]
+    ],
+    "parents": {
+      "real": "Las máquinas de reacción en cadena (tipo Rube Goldberg) entrenan el pensamiento causal: prever qué pasará, observar dónde falla y cambiar una sola cosa cada vez. Es la misma forma de pensar que se usa al depurar un programa o hacer un experimento.",
+      "model": "Mundo por casillas: la pelota cae si no tiene nada debajo, la rampa la manda hacia su lado bajo, sobre un piso sigue rodando y si llega sin impulso se queda quieta; el resorte la lanza, el ventilador la empuja, el botón abre una puerta o hace cortar el hilo, y el globo suelto sube levantando una caja liviana. No hay rozamiento ni rebotes reales, y la pelota no pierde velocidad al rodar. En el nivel «Locas», el globo sube como ascensor una rampa liviana con una pelota encima, una pelota puede empujar una caja liviana y las cajas o pelotas que caen en un hoyo lo tapan. En «Estadio», un botón pesado solo actúa si la pelota se queda encima y un camión avanza solo; al fallar todo queda en pausa y «Rebobinar» vuelve a justo antes de que la decisión importe, para cambiar una sola cosa.",
+      "sources": "Citado de memoria, no consultado en línea: mecánica elemental (gravedad, plano inclinado, energía elástica, flotación de un globo de helio en el aire) y didáctica del pensamiento causal y la depuración en primaria."
+    },
+    "isNew": true
+  },
+  {
     "id": "globo",
     "title": "El globo viajero",
     "category": "ciencia",
@@ -189,43 +231,6 @@
       "real": "Manejar dinero junta tres ideas de la matemática inicial: contar, sumar varios precios y restar. Dar el vuelto «completando» desde el precio hasta lo pagado es como lo hacen los cajeros y es una forma natural de entender la resta.",
       "model": "Cada producto vale cierta cantidad de monedas de 1; una barra muestra el precio y se llena con monedas de 1, 2, 5 o 10. En el nivel de vuelto, la barra mide lo que pagó el cliente y hay que llenar lo que falta. Las monedas son genéricas, no una moneda real, y no hay decimales. Los clientes esperan sin apuro: no hay reloj.",
       "sources": "Citado de memoria, no consultado en línea: didáctica de la matemática inicial (composición aditiva, resta como complemento o «contar hacia adelante»)."
-    }
-  },
-  {
-    "id": "maquina",
-    "title": "La máquina loca",
-    "category": "inventos",
-    "question": "¿Qué pieza falta para que la máquina funcione?",
-    "concept": "Causa y efecto en cadena: cada pieza mueve a la siguiente; probar, observar dónde falla y cambiar una pieza",
-    "ages": "5-9",
-    "discoveries": 8,
-    "status": "live",
-    "mission": {
-      "title": "Una máquina loca en casa",
-      "text": "Con libros, una regla como rampa, fichas de dominó y una pelotita, armen una cadena de tres pasos que termine con la pelota dentro de un vaso. Si falla, miren juntos dónde se detuvo y cambien solo una cosa."
-    },
-    "levels": [
-      [
-        "🛝",
-        "Rampas"
-      ],
-      [
-        "🌀",
-        "Inventos"
-      ],
-      [
-        "🎈",
-        "Cadena"
-      ],
-      [
-        "🤪",
-        "Locas"
-      ]
-    ],
-    "parents": {
-      "real": "Las máquinas de reacción en cadena (tipo Rube Goldberg) entrenan el pensamiento causal: prever qué pasará, observar dónde falla y cambiar una sola cosa cada vez. Es la misma forma de pensar que se usa al depurar un programa o hacer un experimento.",
-      "model": "Mundo por casillas: la pelota cae si no tiene nada debajo, la rampa la manda hacia su lado bajo, sobre un piso sigue rodando y si llega sin impulso se queda quieta; el resorte la lanza, el ventilador la empuja, el botón abre una puerta o hace cortar el hilo, y el globo suelto sube levantando una caja liviana. No hay rozamiento ni rebotes reales, y la pelota no pierde velocidad al rodar. En el nivel «Locas», el globo sube como ascensor una rampa liviana con una pelota encima, una pelota puede empujar una caja liviana y las cajas o pelotas que caen en un hoyo lo tapan.",
-      "sources": "Citado de memoria, no consultado en línea: mecánica elemental (gravedad, plano inclinado, energía elástica, flotación de un globo de helio en el aire) y didáctica del pensamiento causal y la depuración en primaria."
     }
   },
   {
