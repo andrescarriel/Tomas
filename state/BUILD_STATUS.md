@@ -12,7 +12,7 @@
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v32 (75 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v34 (75 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - Comprobado en el visor de artefactos (emulador de la sesión, Chromium): en v3 el portal y `arena`; en v6 el portal lista los 7 juegos sin errores (los juegos nuevos solo se recorrieron en Chromium local).
 - Narración grabada: 251 frases empaquetadas en un MP3 por juego (`site/audio/<id>.mp3` + `manifest.json` con [paquete, inicio, longitud]; frases sueltas en `voice/cut/`) (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
 
@@ -88,4 +88,10 @@
 - Juegos nuevos en el menú (primeros, «¡Nuevo!»): `globo` (El globo viajero, ciencia) y `abeja` (La abeja Zum, jugar). 22 juegos, 1253 frases.
 - Probado en Chromium: check, smoke (556), `tests/play.mjs` completo (84 descubrimientos) con recorridos de ambos; piloto automático terminó los tres niveles de cada uno. Sin iPad, sin abrir el enlace, audio sin oír.
 - Pendiente tras verlo jugar: dificultad (huecos de la abeja, retraso del globo). Sigue pendiente la decisión sobre accesibilidad (naranja, Escape en tarjetas, etiquetas de salto).
+
+## 2026-12-22 · v33 accesibilidad y v34 estadio (publicadas)
+- v33: naranja #cc4410, Escape y Tab en las tarjetas, «Saltar N». Batería completa en verde sobre esa versión.
+- v34: `maquina` nivel «Estadio» (etapa 1: el tope), `maquina` primera en el menú. Pruebas: check, smoke (564), controls, hotel, rana, `tests/estadio.mjs` y `tests/play.mjs` en verde (play falló una vez en `saltarin`, intermitente; la repetición pasó).
+- Falta en iPad: color naranja; en el estadio, tocar tope → hueco, rebobinar, que el camión y el «¡Bip!» se vean, la cabecera con 5 niveles, y oír las 12 frases nuevas y la bocina.
+- Pendiente: observar si el niño rebobina solo; orden de dos salidas y túnel bajo; `saltarin` intermitente en play.mjs.
 
