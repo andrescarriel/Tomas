@@ -2,7 +2,8 @@
    Modelo (honesto pero simple, por casillas): la pelota cae si no tiene nada debajo; una rampa la manda hacia su lado bajo; sobre un piso sigue rodando
    hacia donde iba y, si llega sin impulso, se queda quieta; el resorte la lanza por encima de una casilla; el ventilador empuja una pelota quieta;
    el botón abre la puerta o hace que la tijera corte el hilo; el globo suelto sube y levanta la caja liviana. No hay rozamiento ni rebotes.
-   No hay reloj ni puntos: fallar muestra qué pasó y da una pista. Varios retos tienen más de una solución.
+   No hay reloj ni puntos: fallar deja todo en pausa, da una pista y «Rebobinar» vuelve al último momento en que se podía cambiar algo.
+   Las piezas se cambian tocando el hueco, o tocando la pieza y luego el hueco. Varios retos tienen más de una solución.
    Estadio: un camión va hacia el estadio; la barrera solo se abre si la pelota SE QUEDA sobre el botón. Si el camión frena, se pausa en la falla y se rebobina
    hasta justo antes de que la decisión importe, para mover una sola pieza y seguir desde ahí.
    Niveles: 0 rampas · 1 resorte, ventilador, botón y puerta · 2 cadena con tijera, globo y caja · 3 máquinas locas: ascensor de globo, empujar la caja, tapar hoyos. */
@@ -105,10 +106,10 @@
   WE.register('maquina', {
     mount(api) {
       const SET = LEVELS[api.level], A = api.art, INK = '#16264a', CS = 80, X0 = 20, Y0 = 20, TICK = .2;
-      const st = { idx: Math.min(api.mark(), SET.length - 1), lv: null, picks: {}, run: null, t: 0, fails: 0, ways: [], state: 'edit', flash: 0, told: 0, t0: 0, rewound: false, hand: false };
+      const st = { idx: Math.min(api.mark(), SET.length - 1), lv: null, picks: {}, run: null, t: 0, fails: 0, ways: [], state: 'edit', flash: 0, told: 0, t0: 0, rewound: false, hand: '' };
       const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;
       const slots = () => { const o = []; st.lv.map.forEach((row, r) => row.split('').forEach((ch, c) => { if (st.lv.slots[ch]) o.push({ k: ch, c, r, o: st.lv.slots[ch] }); })); return o; };
-      const publish = () => { api.stage.dataset.m = JSON.stringify({ i: st.idx, t0: st.t0, state: st.state, wins: st.ways.length, s: slots().map(s => [s.c, s.r, s.o.length]) }); };   // para las pruebas automáticas
+      const publish = () => { api.stage.dataset.m = JSON.stringify({ i: st.idx, p: st.picks, t0: st.t0, state: st.state, wins: st.ways.length, s: slots().map(s => [s.c, s.r, s.o.length]) }); };   // para las pruebas automáticas
       const rest = () => { const f = simulate(st.lv, st.picks).frames; return f[Math.min(st.t0, f.length - 1)]; };   // t0 > 0 solo tras rebobinar
 
       /* variante: la misma máquina en espejo (misma dificultad, otro lado) */
@@ -117,31 +118,47 @@
       function load() {
         const S = !!SET[st.idx].stadium;
         st.lv = !S && api.bag('m' + st.idx, 2) ? mirror(SET[st.idx]) : SET[st.idx]; st.picks = {}; st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; next.hidden = true; done.hidden = true; go.hidden = false;
-        st.t0 = 0; st.rewound = false; hold(false); tope.hidden = !S; rew.hidden = true; prev.hidden = fwd.hidden = SET.length < 2; publish();
+        st.t0 = 0; st.rewound = false; palette(); rew.hidden = true; prev.hidden = fwd.hidden = SET.length < 2; publish();
         if (S) return api.intro('El camión quiere llegar al estadio. La barrera se abre si la pelota se queda sobre el botón. Toca el tope y luego un hueco.');
         api.tip('how', 'Mira la máquina. Toca los huecos para elegir las piezas. Luego suelta la pelota.') || api.intro('Elige las piezas y suelta la pelota.');
       }
-      const hold = v => { st.hand = v; tope.setAttribute('aria-pressed', String(v)); };
-      /* estadio: tocar la pieza y luego el hueco (sin arrastrar). Hay un solo tope: al ponerlo en otro hueco se muda */
+      /* las piezas de la máquina como botones: tocar la pieza y luego el hueco (sin arrastrar). Tocar el hueco sin pieza en la mano sigue rotando opciones */
+      const NAMES = { '#': ['🟫', 'Piso'], '\\': ['◣', 'Rampa'], '/': ['◢', 'Rampa'], S: ['🌀', 'Resorte'], '>': ['💨', 'Aire ➡'], '<': ['💨', '⬅ Aire'] };
+      let chips = [];
+      const hold = v => { st.hand = v; chips.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === v))); };
+      function palette() {
+        const list = [...new Set(slots().flatMap(s => s.o.split('')))];
+        chips = list.map(ch => { const [icon, name] = st.lv.stadium ? ['🧱', 'Tope'] : NAMES[ch]; const b = api.button(icon, name, () => { if (st.state !== 'edit') return; api.sfx('tap'); hold(st.hand === ch ? '' : ch); }); b.dataset.p = ch; return b; });
+        box.replaceChildren(...chips); hold('');
+      }
       function place(s) {
-        if (st.picks[s.k]) { st.picks = {}; hold(true); api.sfx('pop'); }
-        else if (st.hand) { st.picks = { [s.k]: '#' }; hold(false); api.sfx('drop'); }
-        else { api.sfx('tap'); api.say('Primero toca el tope. Luego toca un hueco.'); }
+        if (st.lv.stadium) {   // hay un solo tope: al ponerlo en otro hueco se muda
+          if (st.picks[s.k]) { st.picks = {}; hold('#'); api.sfx('pop'); }
+          else if (st.hand) { st.picks = { [s.k]: '#' }; hold(''); api.sfx('drop'); }
+          else { api.sfx('tap'); api.say('Primero toca el tope. Luego toca un hueco.'); }
+        } else if (s.o.includes(st.hand)) { st.picks[s.k] = st.hand; hold(''); api.sfx('drop'); }
+        else { api.sfx('oops'); api.say('Esa pieza no va en ese hueco.'); }
         st.flash = .25; publish();
       }
-      /* rebobinar: vuelve a justo antes de que la pelota llegue al primer hueco (el último momento en que se podía cambiar algo) */
+      /* último momento en que se podía cambiar algo: justo antes de que dos elecciones distintas empiecen a verse diferentes */
+      function decision() {
+        const sl = slots(); let all = [{}]; for (const s of sl) all = all.flatMap(p => ['', ...s.o].map(c => ({ ...p, [s.k]: c })));
+        const sig = f => JSON.stringify([f.open, f.e.map(e => [e.c, e.r, !!e.gone])]);
+        const runs = all.map(p => simulate(st.lv, p).frames.map(sig)), n = Math.max(...runs.map(r => r.length));
+        for (let i = 0; i < n; i++) if (runs.some(r => (r[i] || r[r.length - 1]) !== (runs[0][i] || runs[0][runs[0].length - 1]))) return Math.max(0, i - 1);
+        return 0;
+      }
       function rewind() {
-        if (st.state !== 'fail' && st.state !== 'won') return;
-        const sl = slots(), c = Math.min(...sl.map(s => s.c)) - 1, r = sl[0].r, i = st.run.frames.findIndex(f => f.e[0].c === c && f.e[0].r === r);
-        st.t0 = Math.max(0, i); st.rewound = true; st.state = 'rew'; rew.hidden = true; done.hidden = true; api.sfx('whoosh'); publish();
+        if (st.state !== 'fail' && !(st.state === 'won' && st.lv.stadium)) return;
+        st.t0 = decision(); st.rewound = true; st.state = 'rew'; rew.hidden = true; done.hidden = true; api.sfx('whoosh'); publish();
       }
       function cycle(s) {
-        if (st.lv.stadium) return place(s);
+        if (st.lv.stadium || st.hand) return place(s);
         const opts = [''].concat(s.o.split('')), i = opts.indexOf(st.picks[s.k] || ''); st.picks[s.k] = opts[(i + 1) % opts.length]; api.sfx('pop'); st.flash = .25; publish();
       }
       function start() {
         if (st.state !== 'edit') return;
-        st.run = simulate(st.lv, st.picks); st.fi = Math.min(st.t0, st.run.frames.length - 1); st.t = st.fi * TICK; st.state = 'run'; go.hidden = true; rew.hidden = true; hold(false); api.sfx('tap'); publish();
+        st.run = simulate(st.lv, st.picks); st.fi = Math.min(st.t0, st.run.frames.length - 1); st.t = st.fi * TICK; st.state = 'run'; go.hidden = true; rew.hidden = true; hold(''); api.sfx('tap'); publish();
       }
       function finish() {
         const R = st.run, key = slots().map(s => st.picks[s.k] || '.').join('');
@@ -151,9 +168,8 @@
           return;
         }
         if (!R.won) {
-          st.fails++; st.state = 'fail'; api.sfx('oops'); publish();
+          st.fails++; st.state = 'fail'; api.sfx('oops'); rew.hidden = false; publish();
           api.say(R.why === 'afuera' ? 'La pelota se cayó afuera. ¿Qué pieza la puede atajar?' : R.why === 'boton' ? 'Nadie apretó el botón. ¿Cómo llega la pelota hasta ahí?' : R.why === 'casi' ? 'El botón funcionó, pero la otra pelota no llegó al aro. Mira su camino.' : 'La pelota se quedó quieta. ¿Qué pieza la puede empujar?');
-          api.after(1700, () => { if (st.state === 'fail') { st.state = 'edit'; st.run = null; go.hidden = false; publish(); } });
           return;
         }
         const fresh = !st.ways.includes(key), second = fresh && st.ways.length === 1, fails = st.fails, used = R.used; if (fresh) st.ways.push(key);
@@ -162,11 +178,11 @@
         api.after(2400, () => {
           const end = () => {
             if (st.lv.stadium) { rew.hidden = false; done.hidden = false; api.say('¿Qué pasa si mueves el tope? Rebobina y prueba.'); return; }
-            st.state = 'edit'; st.run = null; go.hidden = false; publish();
+            st.t0 = 0; st.state = 'edit'; st.run = null; go.hidden = false; publish();
             if (st.idx === SET.length - 1) { done.hidden = false; api.say('¡Armaste todas las máquinas! Ahora inventa una en casa.'); }
             else { next.hidden = false; if (st.ways.length === 1) api.say('¿Se puede de otra forma? Cambia una pieza y prueba.'); }
           };
-          const last = () => st.rewound && st.lv.stadium ? api.discover('rebobina', '⏪', 'Volver y cambiar una cosa', 'No hace falta empezar de nuevo. Vuelve al momento de antes, cambia una sola cosa y mira qué pasa.', end) : end();
+          const last = () => st.rewound ? api.discover('rebobina', '⏪', 'Volver y cambiar una cosa', 'No hace falta empezar de nuevo. Vuelve al momento de antes, cambia una sola cosa y mira qué pasa.', end) : end();
           api.discover('cadena', '🎯', 'Una cosa mueve a la otra', 'En una máquina, cada pieza empuja a la siguiente. Si una falla, todo se detiene.', () => {
             const a = () => fails ? api.discover('pista', '🔁', 'Fallar da pistas', 'Cuando la máquina falla, mira dónde se detuvo. Ahí está la pieza que hay que cambiar.', b) : b();
             const b = () => second ? api.discover('formas', '🔀', 'Hay más de un camino', 'La misma máquina puede funcionar con piezas distintas. No hay una sola respuesta.', c0) : c0();
@@ -185,9 +201,9 @@
       const fwd = api.button('▶', 'Otra', () => { api.sfx('tap'); st.idx = (st.idx + 1) % SET.length; load(); });
       const next = api.button('▶', 'Siguiente', () => { api.sfx('tap'); st.idx = (st.idx + 1) % SET.length; load(); }, 'go');
       const done = api.button('🏠', 'Terminar', () => api.home());
-      const tope = api.button('🧱', 'Tope', () => { if (st.state !== 'edit') return; api.sfx('tap'); hold(!st.hand); });
+      const box = api.el('div', { cls: 'chips' });
       const rew = api.button('⏪', 'Rebobinar', rewind, 'go');
-      api.controls.append(prev, fwd, tope, go, rew, next, done);
+      api.controls.append(prev, fwd, box, go, rew, next, done);
 
       /* ---------- dibujo ---------- */
       const line = (ctx, w, col) => { ctx.lineWidth = w || 4; ctx.strokeStyle = col || INK; ctx.lineJoin = ctx.lineCap = 'round'; };
@@ -212,6 +228,7 @@
       const scene = api.scene({
         label: 'Una máquina a medio armar con rampas, pisos, una pelota y un aro. Toca los huecos con signo de pregunta para cambiar la pieza y luego el botón Soltar',
         down(x, y) {
+          if (st.state === 'fail') { const c0 = Math.floor((x - X0) / CS), r0 = Math.floor((y - Y0) / CS); if (slots().some(s => s.c === c0 && s.r === r0)) rewind(); return; }   // tocar un hueco en pausa también rebobina
           if (st.state !== 'edit') return;
           const c = Math.floor((x - X0) / CS), r = Math.floor((y - Y0) / CS), s = slots().find(s => s.c === c && s.r === r);
           if (s) return cycle(s);
@@ -222,7 +239,7 @@
           ctx.fillStyle = '#fdf6e3'; ctx.fillRect(0, 0, 1000, 600); ctx.fillStyle = '#eadfc4'; for (let r = 0; r <= 7; r++) for (let c = 0; c <= 12; c++) { ctx.beginPath(); ctx.arc(X0 + c * CS, Y0 + r * CS, 3, 0, 7); ctx.fill(); }
           const lv = st.lv, R = st.run; let f0, f1, k = 0;
           if (R) { if (st.state === 'run') { st.t += dt; const fi = Math.floor(st.t / TICK); while (st.fi < Math.min(fi, R.frames.length - 1)) { st.fi++; for (const e of R.frames[st.fi].ev) api.sfx(e === 'spring' ? 'boing' : e === 'btn' ? 'pop' : e === 'cut' ? 'snip' : e === 'fan' ? 'whoosh' : e === 'push' ? 'drop' : e === 'out' ? 'oops' : e === 'win' ? 'good' : e === 'honk' ? 'honk' : 'tap'); } if (fi >= R.frames.length - 1) { st.t = (R.frames.length - 1) * TICK; finish(); } }
-            if (st.state === 'rew') { st.t = Math.max(st.t0 * TICK, st.t - dt * 4); if (st.t <= st.t0 * TICK) { st.state = 'edit'; st.run = null; go.hidden = false; publish(); api.say('La pelota está por pasar. Toca el tope, ponlo en un hueco y suelta.'); } }
+            if (st.state === 'rew') { st.t = Math.max(st.t0 * TICK, st.t - dt * 4); if (st.t <= st.t0 * TICK) { st.state = 'edit'; st.run = null; go.hidden = false; publish(); api.say(st.lv.stadium ? 'La pelota está por pasar. Toca el tope, ponlo en un hueco y suelta.' : 'Aquí todavía se puede cambiar. Cambia una pieza y suelta.'); } }
             const fi = Math.min(Math.floor(st.t / TICK), R.frames.length - 1); f0 = R.frames[fi]; f1 = R.frames[Math.min(fi + 1, R.frames.length - 1)]; k = Math.min(1, st.t / TICK - fi); }
           else f0 = f1 = rest();
           const open = f0.open, sprung = f1.ev.includes('spring') && k < .6;
