@@ -1,5 +1,39 @@
 [
   {
+    "id": "hotel",
+    "title": "El hotel de las criaturas que no duermen",
+    "category": "ciencia",
+    "question": "¿Hasta dónde llega la luz?",
+    "concept": "La luz llega hasta cierta distancia y un objeto opaco deja sombra detrás; se puede predecir si un lugar queda iluminado",
+    "ages": "5-8",
+    "discoveries": 9,
+    "status": "live",
+    "mission": {
+      "title": "Sombras con linterna",
+      "text": "A oscuras, con una linterna y un libro parado: ¿dónde hay que poner un muñeco para que no le llegue la luz? Prueben primero a decir dónde caerá la sombra y después miren."
+    },
+    "levels": [
+      [
+        "🛏️",
+        "Piso 1"
+      ],
+      [
+        "🐢",
+        "Piso 2"
+      ],
+      [
+        "🐧",
+        "Piso 3"
+      ]
+    ],
+    "parents": {
+      "real": "La luz sale de una fuente, pierde fuerza con la distancia y viaja en línea recta: por eso un objeto opaco deja una sombra detrás. Predecir dónde caerá la sombra antes de mirar es una de las primeras ideas de óptica que un niño puede comprobar solo. El calor de una lámpara se nota solo muy cerca, aunque su luz llegue lejos.",
+      "model": "Una habitación vista de lado con seis huecos. Cada lámpara alumbra un círculo de borde nítido (la lamparita, uno chico); los biombos dejan en sombra lo que queda detrás, pero no tapan la luna, que cae desde arriba. El calor solo se siente en el hueco de al lado de la lámpara grande (zona naranja). En la realidad la luz y el calor disminuyen poco a poco y rebotan; aquí no. Tres pisos de tres noches, con más de una solución cada una.",
+      "sources": "Citado de memoria, no consultado en línea: óptica básica de primaria (propagación rectilínea de la luz, sombras de objetos opacos)."
+    },
+    "isNew": true
+  },
+  {
     "id": "charco",
     "title": "Patrulla Charco",
     "category": "ciencia",
@@ -172,39 +206,6 @@
       "real": "En la recta numérica conviven dos ideas que los niños suelen mezclar: el número como posición (en qué casilla estoy) y el número como cantidad de pasos (cuánto avanzo). Separarlas es la base de sumar contando hacia adelante.",
       "model": "Una fila de hojas numeradas. Los botones hacen avanzar (o, en Río, retroceder) esa cantidad de casillas: se ve cada tramo, pero la rana solo cae en la última. Pasar por encima de una casilla no es caer en ella. Tres niveles de cinco pantallas: hasta 10, saltos hacia atrás, y hasta 20 con saltos de 1, 2 y 5.",
       "sources": "Citado de memoria, no consultado en línea: didáctica de la matemática inicial (recta numérica, contar hacia adelante, descomposición aditiva)."
-    }
-  },
-  {
-    "id": "hotel",
-    "title": "El hotel de las criaturas que no duermen",
-    "category": "ciencia",
-    "question": "¿Hasta dónde llega la luz?",
-    "concept": "La luz llega hasta cierta distancia y un objeto opaco deja sombra detrás; se puede predecir si un lugar queda iluminado",
-    "ages": "5-8",
-    "discoveries": 5,
-    "status": "live",
-    "mission": {
-      "title": "Sombras con linterna",
-      "text": "A oscuras, con una linterna y un libro parado: ¿dónde hay que poner un muñeco para que no le llegue la luz? Prueben primero a decir dónde caerá la sombra y después miren."
-    },
-    "levels": [
-      [
-        "🛏️",
-        "Noche 1"
-      ],
-      [
-        "🌙",
-        "Noche 2"
-      ],
-      [
-        "🦎",
-        "Noche 3"
-      ]
-    ],
-    "parents": {
-      "real": "La luz sale de una fuente, pierde fuerza con la distancia y viaja en línea recta: por eso un objeto opaco deja una sombra detrás. Predecir dónde caerá la sombra antes de mirar es una de las primeras ideas de óptica que un niño puede comprobar solo.",
-      "model": "Una habitación vista de lado con seis huecos. La lámpara alumbra un círculo alrededor de su bombilla, con borde nítido; el biombo deja en sombra todo lo que queda detrás. Una almohada está iluminada si cae dentro del círculo y no detrás del biombo: lo que se ve es lo que decide. En la realidad la luz se apaga poco a poco y rebota en las paredes; aquí no. Es un prototipo en gris, sin arte final.",
-      "sources": "Citado de memoria, no consultado en línea: óptica básica de primaria (propagación rectilínea de la luz, sombras de objetos opacos)."
     }
   },
   {

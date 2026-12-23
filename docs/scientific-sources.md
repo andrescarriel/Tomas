@@ -69,6 +69,7 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - **Modelo:** la luz sale de la lámpara en todas direcciones, alcanza hasta cierta distancia y viaja en línea recta; un objeto opaco (el biombo) deja en sombra lo que queda detrás.
 - **Simplificado:** círculo de luz con borde nítido (en la realidad se atenúa gradualmente), sin rebotes en paredes ni penumbra; seis posiciones fijas.
 - **Fuente:** citado de memoria, no consultado en línea (óptica básica: propagación rectilínea y sombras).
+- **Añadido (9 noches):** la lamparita es una luz de menor alcance; el calor de la lámpara se siente solo al lado (zona naranja), mientras la luz llega más lejos; la luna entra desde arriba y los biombos (verticales) no la tapan. En la realidad calor y luz disminuyen de forma gradual.
 
 ## globo
 - Hecho: el aire caliente es menos denso que el aire más frío que lo rodea; un globo lleno de aire caliente recibe un empuje hacia arriba (flotación) mayor que su peso y sube. Al enfriarse el aire, baja. El globo responde con retraso, por eso se calienta con anticipación.

@@ -83,3 +83,6 @@ Idea del adulto: «que el camión se detenga con las ruedas medio hundidas cuent
 
 ## rana — tres niveles (2026-12-23)
 Pantano (ahora cinco pantallas), Río (saltos hacia atrás) y Lago (hasta 20 con saltos de 1, 2 y 5): lo que había quedado para después.
+
+## hotel — nueve noches (2026-12-23)
+Pedido del adulto: «Más niveles del hotel». Tres pisos de tres noches; seis nuevas: lamparita, tortuga friolera, pingüino, dos biombos con luna, tortuga y pingüino con luna, hotel lleno. «Otra noche» queda siempre visible para que una noche difícil no lo trabe. Observar: si predice la zona de calor antes de mover.
