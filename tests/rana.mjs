@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { serve } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const srv = await serve(8153), b = await chromium.launch(); let bad = 0;
+const srv = await serve(Number(process.env.PORT) || 8153), b = await chromium.launch(); let bad = 0;
 const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALLA ') + m); if (!c) bad++; };
 for (const mode of ['toque', 'clic']) {
   const ctx = await b.newContext(mode === 'toque' ? { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
@@ -14,7 +14,7 @@ for (const mode of ['toque', 'clic']) {
   cards = async () => { const c = page.locator('#card:not([hidden]) #card-b'); let n = 0; while (await c.count() && n++ < 6) { mode === 'toque' ? await c.tap() : await c.click(); await page.waitForTimeout(250); } };
   const shot = async () => {};
   console.log('== ' + mode);
-  await page.goto('http://127.0.0.1:8153/?borrador=rana#rana'); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(1200);
+  await page.goto('http://127.0.0.1:' + (process.env.PORT || 8153) + '/#rana'); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(1200);
   let r = await R(); ok(r.s === 0 && r.pos === 1, 'pantalla 1: rana en 1'); if (mode === 'toque') await shot('1-demo');
   const box = await page.locator('#controls [data-jump="1"]').boundingBox(); ok(box.width >= 56 && box.height >= 56, `botón de salto ≥ 56 px (${Math.round(box.width)}×${Math.round(box.height)})`);
   await press(3); await settle(); r = await R(); ok(r.phase === 'fail' && r.pos === 4, 'pantalla 1: salto de 3 se pasa (queda en 4) y muestra la distancia'); if (mode === 'toque') await shot('1-fail');
@@ -36,8 +36,12 @@ for (const mode of ['toque', 'clic']) {
   await press(1); await settle(); await press(2); await settle(); r = await R(); ok(r.phase === 'fail' && r.pos === 5, 'pantalla 3: 1 + 2 se queda corto y muestra lo que falta'); await press('Otra vez');
   if (mode === 'toque') { await press(1); await settle(); await press(3); await settle(); } else { await press(2); await settle(); await press(2); await settle(); }
   r = await R(); ok(r.phase === 'won', 'pantalla 3: ' + (mode === 'toque' ? 'invertir el orden (1 + 3)' : '2 + 2') + ' vale'); await page.waitForTimeout(1700); await cards(); if (mode === 'toque') await shot('3-won');
-  ok(await btn('Terminar').isVisible() && await btn('Desde el inicio').isVisible(), 'final: Terminar y Desde el inicio');
-  await page.goto('http://127.0.0.1:8153/'); await page.waitForTimeout(800); ok((await page.content()).includes('rana saltarina'), 'la rana aparece en el menú del portal');
+  const play = async (moves) => { for (const n of moves) { await press(n); await settle(); } await page.waitForTimeout(1500); await cards(); return await R(); };
+  const screens = async (list, name) => { for (const [i, moves] of list.entries()) { if (i) { await press('Siguiente'); await page.waitForTimeout(300); } const r = await play(moves); ok(r.phase === 'won', `${name} pantalla ${r.s + 1}: ${moves.join(', ')} llega`); } ok(await btn('Terminar').isVisible() && await btn('Desde el inicio').isVisible(), name + ' final: Terminar y Desde el inicio'); };
+  await press('Siguiente'); await page.waitForTimeout(300); ok((await play([2, 3, 2])).phase === 'won', 'pantano pantalla 4: 2, 3, 2 llega'); await press('Siguiente'); await page.waitForTimeout(300); ok((await play([3, 3, 2])).phase === 'won', 'pantano pantalla 5: 3, 3, 2 llega'); ok(await btn('Terminar').isVisible(), 'pantano final');
+  for (const [lv, name, list] of [[1, 'río', [[-3], [-2, -3], [-2, -3, -2], [-2, -3], [-3, -2]]], [2, 'lago', [[5, 5], [5, 5, 2], [2, 5, 5], [5, 5, 2, 1], [1, 2, 5, 5]]]]) {
+    await page.locator('#levels button').nth(lv).click(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); await screens(list, name); await page.screenshot({ path: `/tmp/claude-0/s/906759062426/scratchpad/rana-${lv}-${mode}.png` }).catch(() => {}); }
+  await page.goto('http://127.0.0.1:' + (process.env.PORT || 8153) + '/'); await page.waitForTimeout(800); ok((await page.content()).includes('rana saltarina'), 'la rana aparece en el menú del portal');
   await ctx.close();
 }
 await b.close(); srv.close(); if (bad) { console.error('FALLAS: ' + bad); process.exit(1); } console.log('TODO OK');

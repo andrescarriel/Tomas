@@ -116,7 +116,7 @@
     "question": "¿Cuántas casillas tengo que saltar?",
     "concept": "El número de la casilla (dónde estoy) y la cantidad de casillas que avanzo (cuánto salto) son cosas distintas; la misma distancia se recorre de varias maneras",
     "ages": "5-7",
-    "discoveries": 2,
+    "discoveries": 4,
     "status": "live",
     "mission": {
       "title": "Saltos en el piso",
@@ -126,11 +126,19 @@
       [
         "🐸",
         "Pantano"
+      ],
+      [
+        "↩️",
+        "Río"
+      ],
+      [
+        "🔢",
+        "Lago"
       ]
     ],
     "parents": {
       "real": "En la recta numérica conviven dos ideas que los niños suelen mezclar: el número como posición (en qué casilla estoy) y el número como cantidad de pasos (cuánto avanzo). Separarlas es la base de sumar contando hacia adelante.",
-      "model": "Una fila de hojas numeradas. Los botones 1, 2 y 3 hacen avanzar esa cantidad de casillas: se ve cada tramo, pero la rana solo cae en la última. Pasar por encima de una casilla no es caer en ella. Solo hay saltos hacia adelante y rectas hasta el 8; es un prototipo de tres pantallas.",
+      "model": "Una fila de hojas numeradas. Los botones hacen avanzar (o, en Río, retroceder) esa cantidad de casillas: se ve cada tramo, pero la rana solo cae en la última. Pasar por encima de una casilla no es caer en ella. Tres niveles de cinco pantallas: hasta 10, saltos hacia atrás, y hasta 20 con saltos de 1, 2 y 5.",
       "sources": "Citado de memoria, no consultado en línea: didáctica de la matemática inicial (recta numérica, contar hacia adelante, descomposición aditiva)."
     }
   },
