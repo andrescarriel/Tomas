@@ -48,8 +48,8 @@ await test('guardado: el silencio elegido sigue al recargar la página', async p
   await open(page, 'rana'); await page.locator('#b-mute').tap(); eq(await page.locator('#b-mute').getAttribute('aria-pressed'), 'true', 'silencio tras tocar');
   await page.reload(); await page.waitForSelector('#stage canvas'); eq(await page.locator('#b-mute').getAttribute('aria-pressed'), 'true', 'silencio tras recargar');
 });
-await test('guardado: la noche elegida en el hotel sigue al recargar la página', async page => {
-  await open(page, 'hotel', 1); eq((await data(page, 'h')).night, 1, 'noche tras elegirla'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); eq((await data(page, 'h')).night, 1, 'noche tras recargar');
+await test('guardado: el piso elegido en el hotel sigue al recargar la página', async page => {
+  await open(page, 'hotel', 1); eq((await data(page, 'h')).night, 3, 'noche tras elegirla'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); eq((await data(page, 'h')).night, 3, 'noche tras recargar');
 });
 await test('hotel · reinicio: ↺ devuelve la habitación al desorden del principio de esa noche', async page => {
   await open(page, 'hotel', 0); const start = (await data(page, 'h')).pos; await hole(page, 1); await hole(page, 5);
