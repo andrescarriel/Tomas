@@ -1,5 +1,39 @@
 [
   {
+    "id": "charco",
+    "title": "Patrulla Charco",
+    "category": "ciencia",
+    "question": "¿Por qué se hunde el camión en el lodo?",
+    "concept": "Presión: el mismo peso se hunde menos si se apoya en más superficie (ruedas anchas, tabla), y más si se carga más",
+    "ages": "5-9",
+    "discoveries": 3,
+    "status": "live",
+    "mission": {
+      "title": "Huellas en la harina",
+      "text": "En una bandeja con harina o arena, apoyen una tapa de botella de canto y luego una tapa plana con la misma moneda encima. ¿Cuál deja la huella más honda? ¿Y con tres monedas?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "🛞",
+        "Ruedas"
+      ],
+      [
+        "🪵",
+        "Tablas"
+      ],
+      [
+        "🔁",
+        "Viajes"
+      ]
+    ],
+    "parents": {
+      "real": "Un vehículo se hunde en lodo blando según la presión: cuánto peso cae sobre cada parte del suelo. Con neumáticos anchos, orugas o tablas, el mismo peso se reparte en más superficie y se hunde menos. Cargar menos también ayuda.",
+      "model": "Profundidad = peso × blandura ÷ apoyo, con números enteros pequeños (camión 2, caja 1; ruedas angostas 1, anchas 2, tabla 4). Si pasa de 6, el camión se atasca. No hay tracción, inercia, agua ni succión del lodo; el lodo de verdad es más complicado.",
+      "sources": "Citado de memoria, no consultado en línea: presión = fuerza ÷ área (física escolar)."
+    }
+  },
+  {
     "id": "maquina",
     "title": "La máquina loca",
     "category": "inventos",
@@ -54,7 +88,6 @@
       "title": "La bolsa que sube",
       "text": "Con un adulto: sostengan una bolsa de plástico muy liviana boca abajo y llénenla con el aire caliente de un secador de pelo. Suéltenla: ¿sube? ¿Qué pasa cuando el aire de adentro se enfría?"
     },
-    "isNew": true,
     "levels": [
       [
         "🌼",
@@ -88,7 +121,6 @@
       "title": "¿Quién visita las flores?",
       "text": "Busquen flores en un parque o jardín y mírenlas un rato sin tocarlas. ¿Llega alguna abeja u otro insecto? ¿A cuántas flores va antes de irse?"
     },
-    "isNew": true,
     "levels": [
       [
         "🌷",

@@ -1060,5 +1060,52 @@
    "a": 0,
    "why": "Las abejas van de flor en flor juntando polen y néctar."
   }
+ ],
+ "charco": [
+  {
+   "q": "¿Qué camión se hunde más en el lodo?",
+   "o": [
+    [
+     "📦",
+     "El que lleva muchas cajas"
+    ],
+    [
+     "🚚",
+     "El que va vacío"
+    ]
+   ],
+   "a": 0,
+   "why": "Más cajas es más peso, y el camión se hunde más."
+  },
+  {
+   "q": "¿Qué ruedas se hunden menos?",
+   "o": [
+    [
+     "🛞",
+     "Las anchas"
+    ],
+    [
+     "⭕",
+     "Las angostas"
+    ]
+   ],
+   "a": 0,
+   "why": "Las ruedas anchas reparten el peso en más espacio."
+  },
+  {
+   "q": "¿Para qué sirve una tabla sobre el lodo?",
+   "o": [
+    [
+     "🎨",
+     "Para adornar"
+    ],
+    [
+     "🪵",
+     "Para repartir el peso y hundirse menos"
+    ]
+   ],
+   "a": 1,
+   "why": "La tabla es grande y reparte el peso en mucho espacio."
+  }
  ]
 }

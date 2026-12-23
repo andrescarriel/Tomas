@@ -77,3 +77,9 @@ Pedido del adulto: «un juego como flappy que sea tocando que se impulsa y cuand
 
 ## maquina · Estadio (2026-12-22)
 Idea del adulto (18-12): el camión frena y toca la bocina; rebobinar a justo antes de que la pelota pase por el botón; tocar pieza → tocar hueco. Observar con el niño: si pulsa «Rebobinar» sin que se lo sugieran y cambia algo con intención.
+
+## charco — Patrulla Charco (2026-12-23)
+Idea del adulto: «que el camión se detenga con las ruedas medio hundidas cuenta mejor el problema que cualquier ícono». Tres niveles de cinco retos: Ruedas, Tablas, Viajes. Observar: si cambia una cosa con intención al atascarse.
+
+## rana — tres niveles (2026-12-23)
+Pantano (ahora cinco pantallas), Río (saltos hacia atrás) y Lago (hasta 20 con saltos de 1, 2 y 5): lo que había quedado para después.

@@ -82,3 +82,9 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 
 ## maquina · Estadio
 - Mismo mundo por casillas. «Botón pesado»: solo actúa si la pelota se queda encima (regla de juego, parecida a una placa de presión). El tope detiene la pelota en la casilla anterior. «Rebobinar» no es física: vuelve a un momento anterior de la simulación para cambiar una sola cosa.
+
+## charco
+- Hecho: la presión es el peso repartido en el área de apoyo; a igual peso, más área hunde menos; a igual área, más peso hunde más.
+- Modelo: profundidad = peso × blandura ÷ apoyo (camión 2, caja 1; angostas 1, anchas 2, tabla 4); atasco si > 6. Sin tracción, inercia, agua ni succión.
+- Concepto erróneo que evita: «las ruedas grandes son más fuertes»; el texto habla de repartir el peso en más espacio.
+- Fuente: citado de memoria (física escolar), no consultado en línea.
