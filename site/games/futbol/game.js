@@ -2,7 +2,8 @@
    Partido corto visto desde arriba, de un toque. Atacas (tocar a un compañero = pase; tocar el arco = tiro) y defiendes (tocar dónde se tira el arquero).
    Modelo: la pelota va en línea recta a velocidad fija; un defensa la corta si llega a tocarla; el arquero llega o no llega según distancia, velocidad y tiempo.
    Nada se decide al azar: mismo toque en la misma situación, mismo resultado. Perder da una sola pista sacada de lo que pasó, y entrenar sube algo visible.
-   Niveles: Explorador (1 defensa, líneas de pase visibles) · Inventor (2 defensas) · Científico (3 defensas, rivales más rápidos). Tres rivales por nivel. */
+   Dos equipos propios (se elige uno): Los Cóndores, blanco y azul, estrella el 7; Los Volcanes, rojo y azul, estrella el 10. La estrella patea un poco más fuerte.
+   Niveles: Explorador (1 defensa, líneas de pase visibles) · Inventor (2 defensas) · Científico (3 defensas, rivales más rápidos). Copa de tres partidos cada vez más difíciles por nivel. */
 /*SIM*/
 const FUT = (() => {
   const GOAL_X = 940, TOP = 190, BOT = 410, KEEP_X = 900, OWN_X = 60, OWN_KEEP = 100, THIRDS = [225, 300, 375];
@@ -25,10 +26,10 @@ const FUT = (() => {
 WE.register('futbol', {
   mount(api) {
     const A = api.art, INK = '#16264a', L = api.level, F = FUT;
-    const RIVALS = [['Los Caracoles', '#e63946'], ['Las Nubes', '#8338ec'], ['Los Cometas', '#ff7a00']];
-    const data = Object.assign({ tiro: 0, pase: 0, ataja: 0, cup: [0, 0, 0], lost: false }, api.fresh ? null : api.keep());
+    const TEAMS = [{ name: 'Los Cóndores', star: 'el Rayo', num: 7, a: '#ffffff', b: '#2f7de1' }, { name: 'Los Volcanes', star: 'el Cometa', num: 10, a: '#e63946', b: '#1d4ed8' }];
+    const data = Object.assign({ tiro: 0, pase: 0, ataja: 0, cup: [0, 0, 0], lost: false, team: 0 }, api.fresh ? null : api.keep());
     const save = () => api.keep(data);
-    const rv = () => Math.min(data.cup[L], 2);
+    const rv = () => Math.min(data.cup[L], 2), US = () => TEAMS[data.team ? 1 : 0], THEM = () => TEAMS[data.team ? 0 : 1];
     const P = () => ({
       defs: L + 1, press: [34, 46, 56][L] + rv() * 6,
       pass: 470 + data.pase * 90, shot: 500 + data.tiro * 90, keep: [80, 100, 118][L] + rv() * 12,
@@ -36,24 +37,25 @@ WE.register('futbol', {
     });
     const TOTAL = 4;
     const st = { mode: 'menu', phase: 'idle', us: 0, them: 0, att: 0, def: 0, play: 0, carrier: 0, men: [], defs: [], keeper: 300, ball: { x: 500, y: 300 }, fly: null, banner: null, why: {}, tries: 0, hits: 0, train: null, dive: 300, rivalY: 300, shotY: 300, wind: 0, clock: 0, confetti: [] };
-    const publish = () => { api.stage.dataset.f = JSON.stringify({ why: st.why, mode: st.mode, phase: st.phase, train: st.train, us: st.us, them: st.them, att: st.att, def: st.def, tries: st.tries, hits: st.hits, carrier: st.carrier, men: st.men.map(m => [Math.round(m.x), Math.round(m.y)]), defs: st.defs.map(m => [Math.round(m.x), Math.round(m.y)]), keeper: Math.round(st.keeper), ball: [Math.round(st.ball.x), Math.round(st.ball.y)], shotY: st.shotY, skill: [data.tiro, data.pase, data.ataja], cup: data.cup[L] }); };   // para las pruebas automáticas
+    const publish = () => { api.stage.dataset.f = JSON.stringify({ why: st.why, mode: st.mode, phase: st.phase, train: st.train, us: st.us, them: st.them, att: st.att, def: st.def, tries: st.tries, hits: st.hits, carrier: st.carrier, men: st.men.map(m => [Math.round(m.x), Math.round(m.y)]), defs: st.defs.map(m => [Math.round(m.x), Math.round(m.y)]), keeper: Math.round(st.keeper), ball: [Math.round(st.ball.x), Math.round(st.ball.y)], shotY: st.shotY, skill: [data.tiro, data.pase, data.ataja], team: data.team, cup: data.cup[L] }); };   // para las pruebas automáticas
     const cardOpen = () => { const c = document.getElementById('card'); return !!c && !c.hidden; };
 
     /* ——— botones ——— */
     const bPlay = api.button('⚽', 'Jugar', () => { api.sfx('go'); startMatch(); }, 'go');
+    const bTeam = api.button('👕', 'Cambiar equipo', () => { data.team = data.team ? 0 : 1; save(); api.sfx('pop'); menu(); api.say(data.team ? '¡Juegas con Los Volcanes! Su estrella lleva el diez.' : '¡Juegas con Los Cóndores! Su estrella lleva el siete.'); });
     const bTrain = api.button('🏋️', 'Entrenar', () => { api.sfx('tap'); trainMenu(); });
     const bShot = api.button('🎯', 'Puntería', () => startTraining('tiro'));
     const bPass = api.button('👟', 'Pases', () => startTraining('pase'));
     const bSave = api.button('🧤', 'Atajar', () => startTraining('ataja'));
     const bBack = api.button('↩️', 'Volver', () => { api.sfx('tap'); menu(); });
     const bFix = api.button('🏋️', 'Entrenar eso', () => startTraining(st.fix), 'go');
-    api.controls.append(bPlay, bFix, bTrain, bShot, bPass, bSave, bBack);
-    const show = (...on) => { [bPlay, bFix, bTrain, bShot, bPass, bSave, bBack].forEach(b => { b.hidden = !on.includes(b); }); };
+    api.controls.append(bPlay, bFix, bTeam, bTrain, bShot, bPass, bSave, bBack);
+    const show = (...on) => { [bPlay, bFix, bTeam, bTrain, bShot, bPass, bSave, bBack].forEach(b => { b.hidden = !on.includes(b); }); };
 
     function banner(text, sub, dur, then) { st.phase = 'banner'; st.banner = { text, sub, t: 0, dur, then }; publish(); }
     function menu() {
       st.mode = 'menu'; st.phase = 'idle'; st.train = null; st.banner = null; st.fly = null; place(0, true); st.defs = [];
-      show(bPlay, bTrain); publish(); api.say(data.cup[L] >= 3 ? '¡Ya tienen la copa de este nivel! Pueden jugar otra vez.' : 'Toca Jugar para el partido, o Entrenar para mejorar.', true);
+      show(bPlay, bTeam, bTrain); publish(); api.say(data.cup[L] >= 3 ? '¡Ya tienen la copa de este nivel! Pueden jugar otra vez.' : 'Toca Jugar para el partido, o Entrenar para mejorar.', true);
     }
     function trainMenu() { st.mode = 'menu'; st.phase = 'idle'; show(bShot, bPass, bSave, bBack); publish(); api.say('¿Qué quieres entrenar? Puntería, pases o atajar.'); }
 
@@ -68,7 +70,7 @@ WE.register('futbol', {
     /* ——— partido ——— */
     function startMatch() {
       Object.assign(st, { mode: 'match', us: 0, them: 0, att: 0, def: 0, why: {}, train: null, half: false }); show();
-      banner(RIVALS[rv()][0], 'Partido ' + (rv() + 1) + ' de 3', 1.8, nextTurn);
+      banner(US().name + ' vs ' + THEM().name, 'Partido ' + (rv() + 1) + ' de 3', 1.8, nextTurn);
     }
     function nextTurn() {
       if (st.att + st.def >= TOTAL * 2) return finish();
@@ -146,7 +148,7 @@ WE.register('futbol', {
       if (st.phase !== 'attack') return;
       const k = st.men.findIndex((m, i) => i !== st.carrier && Math.hypot(x - m.x, y - m.y) < 78);
       if (k >= 0) { if (st.train === 'tiro') { st.carrier = k; st.ball = { x: st.men[k].x + 26, y: st.men[k].y }; api.sfx('tap'); publish(); return; } st.from = st.carrier; return kick(st.men[k], P().pass, 'pass', k); }
-      if (x > 800 && st.train !== 'pase') { const ty = Math.max(120, Math.min(480, y)); kick({ x: F.GOAL_X + 14, y: ty }, P().shot, 'shot'); }
+      if (x > 800 && st.train !== 'pase') { const ty = Math.max(120, Math.min(480, y)); kick({ x: F.GOAL_X + 14, y: ty }, P().shot + (st.carrier === 2 ? 70 : 0), 'shot'); }
     }
 
     /* ——— movimiento ——— */
@@ -218,14 +220,18 @@ WE.register('futbol', {
     /* ——— dibujo ——— */
     const line = (ctx, w, col) => { ctx.lineWidth = w || 4; ctx.strokeStyle = col || INK; ctx.lineJoin = ctx.lineCap = 'round'; };
     const txt = (ctx, t, x, y, s, col) => { ctx.font = '800 ' + s + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col || INK; ctx.fillText(t, x, y); };
-    function player(ctx, x, y, shirt, t, moving, face) {
-      ctx.save(); ctx.translate(x, y + (moving ? Math.abs(Math.sin(t * 11)) * -4 : 0));
-      ctx.scale(1.3, 1.3);
+    /* kit: un equipo ({a, b}) o un color liso (arqueros). Camisetas propias: blanca con franja azul; roja con hombros azules. */
+    function player(ctx, x, y, kit, t, moving, face, num, big) {
+      ctx.save(); ctx.translate(x, y + (moving ? Math.abs(Math.sin(t * 11)) * -4 : 0)); const k = big || 1.3; ctx.scale(k, k);
       ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(0, 30, 24, 8, 0, 0, 7); ctx.fill();
       line(ctx, 6); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 9, 14); ctx.lineTo(s * 11 + (moving ? Math.sin(t * 11 + s) * 6 : 0), 28); ctx.stroke(); }
-      line(ctx, 4); ctx.fillStyle = shirt; A.rr(ctx, -19, -12, 38, 30, 11); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(0, -25, 16, 0, 7); ctx.fill(); ctx.stroke();
+      const team = typeof kit === 'object'; line(ctx, 4); ctx.fillStyle = team ? kit.a : kit; A.rr(ctx, -19, -12, 38, 32, 11); ctx.fill();
+      if (team) { ctx.fillStyle = kit.b; if (kit === TEAMS[0]) ctx.fillRect(-19, 1, 38, 11); else for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 15, -6, 8, 9, 0, 0, 7); ctx.fill(); } }
+      A.rr(ctx, -19, -12, 38, 32, 11); ctx.stroke();
+      if (num) { ctx.font = '900 19px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; line(ctx, 5, INK); ctx.strokeText(num, 0, 6); ctx.fillStyle = '#fff'; ctx.fillText(num, 0, 6); }
+      line(ctx, 4); ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(0, -25, 16, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = INK; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 6 + face * 4, -26, 2.6, 0, 7); ctx.fill(); }
+      if (num) txt(ctx, '★', 0, -52, 22, '#ffd60a');
       ctx.restore();
     }
     function ball(ctx, x, y, t, spin) { ctx.save(); ctx.translate(x, y); ctx.rotate(spin ? t * 14 : 0); line(ctx, 3); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill(); for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 2.1) * 10, Math.sin(i * 2.1) * 10, 2.5, 0, 7); ctx.fill(); } ctx.restore(); }
@@ -241,34 +247,35 @@ WE.register('futbol', {
         ctx.fillStyle = '#68c270'; for (let i = 0; i < 10; i += 2) ctx.fillRect(i * 100, -300, 100, 1200);
         line(ctx, 5, 'rgba(255,255,255,.85)'); ctx.strokeRect(60, 40, 880, 520); ctx.beginPath(); ctx.moveTo(500, 40); ctx.lineTo(500, 560); ctx.stroke(); ctx.beginPath(); ctx.arc(500, 300, 80, 0, 7); ctx.stroke(); ctx.strokeRect(60, 150, 130, 300); ctx.strokeRect(810, 150, 130, 300);
         for (const [x, d] of [[F.GOAL_X, 1], [F.OWN_X, -1]]) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(d > 0 ? x : x - 44, F.TOP, 44, F.BOT - F.TOP); line(ctx, 4, '#fff'); for (let y = F.TOP; y <= F.BOT; y += 22) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + d * 44, y); ctx.stroke(); } line(ctx, 8); ctx.beginPath(); ctx.moveTo(x, F.TOP); ctx.lineTo(x, F.BOT); ctx.stroke(); }
-        const mine = '#2f7de1', theirs = RIVALS[rv()][1];
+        const mine = US(), theirs = THEM();
         const defending = st.phase === 'defend' || st.phase === 'shot' || st.phase === 'banner' && st.banner && !st.defs.length && st.mode !== 'menu';
         if (defending) {
           /* mi arquero, el que patea y hacia dónde apunta */
           if (st.phase !== 'banner') { for (const y of F.THIRDS) { ctx.setLineDash([8, 8]); line(ctx, 3, y === st.dive ? '#ffd60a' : 'rgba(255,255,255,.6)'); A.rr(ctx, 66, y - 36, 76, 72, 12); ctx.stroke(); ctx.setLineDash([]); } }
           player(ctx, F.OWN_KEEP, st.keeper, '#ffd60a', t, Math.abs(st.keeper - st.dive) > 4, 1);
           if (st.phase === 'defend') { const a = Math.atan2(st.shotY - 300, F.OWN_X - 372), grow = Math.min(1, st.wind / (P().wind * .6)); line(ctx, 8, 'rgba(255,214,10,' + (.35 + grow * .55) + ')'); ctx.setLineDash([16, 14]); ctx.beginPath(); ctx.moveTo(372, 300); ctx.lineTo(372 + Math.cos(a) * 150 * grow, 300 + Math.sin(a) * 150 * grow); ctx.stroke(); ctx.setLineDash([]); }
-          player(ctx, st.phase === 'shot' ? 392 : 412 + (st.wind || 0) * 4, 300, theirs, t, false, -1);
+          player(ctx, st.phase === 'shot' ? 392 : 412 + (st.wind || 0) * 4, 300, theirs, t, false, -1, theirs.num);
           ball(ctx, st.ball.x, st.ball.y, t, st.phase === 'shot');
         } else {
           if (st.phase === 'attack' && L === 0 && st.train !== 'tiro') st.men.forEach((m, i) => { if (i === st.carrier) return; const c = st.men[st.carrier], ok = F.free(c, m, st.defs); ctx.setLineDash([14, 12]); line(ctx, 7, ok ? '#fff200' : 'rgba(230,57,70,.85)'); ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(m.x, m.y); ctx.stroke(); ctx.setLineDash([]); });
           if (st.phase === 'attack' && st.train !== 'pase') { line(ctx, 5, '#ffd60a'); ctx.setLineDash([10, 10]); A.rr(ctx, 884, F.TOP - 8, 100, F.BOT - F.TOP + 16, 16); ctx.stroke(); ctx.setLineDash([]); }
-          st.men.forEach((m, i) => { if (i === st.carrier && st.mode !== 'menu') { line(ctx, 5, '#ffd60a'); ctx.beginPath(); ctx.ellipse(m.x, m.y + 30, 34 + Math.sin(t * 5) * 3, 13, 0, 0, 7); ctx.stroke(); } player(ctx, m.x, m.y, mine, t + i, st.phase !== 'idle', 1); });
-          st.defs.forEach((d, i) => player(ctx, d.x, d.y, theirs, t + i * 2, st.phase === 'attack' || st.phase === 'flying', -1));
-          if (st.mode !== 'menu' && st.train !== 'pase') player(ctx, F.KEEP_X, st.keeper, theirs, t, st.phase === 'flying', -1);
+          st.men.forEach((m, i) => { if (i === st.carrier && st.mode !== 'menu') { line(ctx, 5, '#ffd60a'); ctx.beginPath(); ctx.ellipse(m.x, m.y + 30, 34 + Math.sin(t * 5) * 3, 13, 0, 0, 7); ctx.stroke(); } player(ctx, m.x, m.y, mine, t + i, st.phase !== 'idle', 1, i === 2 ? mine.num : 0); });
+          st.defs.forEach((d, i) => player(ctx, d.x, d.y, theirs, t + i * 2, st.phase === 'attack' || st.phase === 'flying', -1, i === 0 ? theirs.num : 0));
+          if (st.mode !== 'menu' && st.train !== 'pase') player(ctx, F.KEEP_X, st.keeper, '#2fbf71', t, st.phase === 'flying', -1);
           if (st.mode !== 'menu') ball(ctx, st.ball.x, st.ball.y, t, st.phase === 'flying');
         }
-        if (st.mode === 'match' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 410, 4, 180, 54, 16); ctx.fill(); ctx.stroke(); ctx.fillStyle = mine; ctx.fillRect(424, 18, 24, 26); ctx.fillStyle = theirs; ctx.fillRect(552, 18, 24, 26); txt(ctx, st.us + ' - ' + st.them, 500, 32, 32); }
+        if (st.mode === 'match' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 410, 4, 180, 54, 16); ctx.fill(); ctx.stroke(); for (const [x, k] of [[436, mine], [564, theirs]]) { ctx.fillStyle = k.a; ctx.fillRect(x - 12, 18, 24, 26); ctx.fillStyle = k.b; if (k === TEAMS[0]) ctx.fillRect(x - 12, 28, 24, 8); else ctx.fillRect(x - 12, 18, 24, 9); line(ctx, 3); ctx.strokeRect(x - 12, 18, 24, 26); } txt(ctx, st.us + ' - ' + st.them, 500, 32, 32); }
         if (st.mode === 'train' && st.phase !== 'banner' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 380, 4, 240, 54, 16); ctx.fill(); ctx.stroke(); for (let i = 0; i < 5; i++) txt(ctx, i < st.hits ? '⚽' : i < st.tries ? '✖️' : '⚪', 412 + i * 44, 32, 28); }
         /* menú y resultado: el equipo y lo que ha mejorado */
         if ((st.phase === 'idle' || st.phase === 'end')) {
           ctx.fillStyle = 'rgba(255,255,255,.95)'; line(ctx, 5); A.rr(ctx, 260, 110, 480, 380, 28); ctx.fill(); ctx.stroke();
-          txt(ctx, st.phase === 'end' ? st.result : 'Tu equipo', 500, 156, 46);
+          txt(ctx, st.phase === 'end' ? st.result : US().name, 500, 156, 46);
+          if (st.phase === 'idle') { player(ctx, 678, 340, US(), t, false, -1, US().num, 2.1); txt(ctx, US().star, 678, 432, 22); }
           if (st.phase === 'end' && st.mode === 'match') txt(ctx, st.us + ' - ' + st.them, 500, 212, 52);
           else for (let i = 0; i < 3; i++) { txt(ctx, data.cup[L] > i ? '🏆' : '⚪', 440 + i * 60, 212, 40); }
-          stars(ctx, 340, 280, '🎯 Tiro', data.tiro); stars(ctx, 340, 326, '👟 Pase', data.pase); stars(ctx, 340, 372, '🧤 Arco', data.ataja);
+          stars(ctx, 296, 280, '🎯 Tiro', data.tiro); stars(ctx, 296, 326, '👟 Pase', data.pase); stars(ctx, 296, 372, '🧤 Arco', data.ataja);
           if (st.phase === 'end' && st.tip) { txt(ctx, '💡 Para la próxima', 500, 424, 26); txt(ctx, st.tip.split('. ')[1] || st.tip, 500, 458, 22); }
-          else txt(ctx, data.cup[L] >= 3 ? '¡Copa ganada!' : 'Rival: ' + RIVALS[rv()][0], 500, 440, 28, RIVALS[rv()][1]);
+          else txt(ctx, data.cup[L] >= 3 ? '¡Copa ganada!' : 'Rival: ' + THEM().name, 450, 462, 26, THEM().a === '#ffffff' ? THEM().b : THEM().a);
         }
         /* cartel de transición: entra, se queda y sale */
         const b = st.banner;

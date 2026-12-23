@@ -37,6 +37,7 @@ async function play(good) {
 }
 await page.goto('http://127.0.0.1:8162/#futbol'); await page.waitForSelector('#stage canvas'); await page.evaluate(() => localStorage.clear());
 await page.goto('http://127.0.0.1:8162/#futbol'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(500); await shot('menu');
+const t0 = (await S()).team; await btn('Cambiar equipo').tap(); await page.waitForTimeout(200); ok(t0 === 0 && (await S()).team === 1, 'se puede cambiar de equipo'); await shot('equipo'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); ok((await S()).team === 1, 'el equipo elegido se recuerda'); await btn('Cambiar equipo').tap();
 await btn('Jugar').tap(); let s = await play(false); await page.waitForTimeout(2600); await close();
 ok(s.phase === 'end' && s.them > s.us, `jugando mal se pierde (${s.us}-${s.them})`); await shot('perdido');
 ok(await btn('Entrenar eso').isVisible() && await btn('Revancha').isVisible(), 'al perder: «Entrenar eso» y «Revancha»');

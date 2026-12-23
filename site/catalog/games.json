@@ -29,7 +29,7 @@
     ],
     "parents": {
       "real": "En el fútbol se pasa cuando la línea está libre, se apunta lejos del arquero y el arquero mira el cuerpo del que patea. La práctica repetida, con atención a un error concreto, mejora la ejecución.",
-      "model": "La pelota va recta a velocidad fija; un defensa la corta si la toca; el arquero llega o no según distancia y tiempo. No hay azar. Entrenar (3 aciertos de 5) sube un nivel de velocidad de tiro, de pase o de alcance del arquero; en la vida real la mejora es más lenta y gradual. Al perder se muestra la causa más repetida del partido.",
+      "model": "La pelota va recta a velocidad fija; un defensa la corta si la toca; el arquero llega o no según distancia y tiempo. No hay azar. Entrenar (3 aciertos de 5) sube un nivel de velocidad de tiro, de pase o de alcance del arquero; en la vida real la mejora es más lenta y gradual. Al perder se muestra la causa más repetida del partido. Hay dos equipos inventados (se elige uno); la estrella de cada uno (7 y 10) va marcada, y la tuya patea un poco más fuerte.",
       "sources": "Citado de memoria, no consultado en línea (fundamentos de fútbol infantil y práctica deliberada en términos generales)."
     }
   },
