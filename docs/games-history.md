@@ -89,3 +89,4 @@ Pedido del adulto: «Más niveles del hotel». Tres pisos de tres noches; seis n
 
 ## futbol — Fútbol: la revancha (2026-12-23)
 Pedido del adulto: buena jugabilidad y transiciones, perder no es malo, decir qué mejorar y animar a entrenar. Un toque: pasar, patear, atajar; carteles entre jugadas, medio tiempo, pista única al final, «Entrenar eso». Observar: si usa la pista o solo pide revancha.
+- 2026-12-23 · futbol: se agregan penales de frente (pedido del adulto): patear tocando o deslizando, atajar adivinando, dorsales que cambian. Observar: si nota que repetir lado ayuda al arquero.

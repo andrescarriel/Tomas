@@ -49,5 +49,29 @@ await btn('Jugar').tap(); s = await play(true); await page.waitForTimeout(2600);
 ok(s.phase === 'end' && s.us > s.them && s.cup === 1, `jugando bien se gana (${s.us}-${s.them}) y avanza la copa`); await shot('ganado');
 await page.reload(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); const s2 = await S(); ok(s2.cup === 1 && s2.skill.join() === s.skill.join(), 'al recargar sigue la copa y lo entrenado');
 for (const l of [1, 2]) { await page.locator('#levels button').nth(l).tap(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); await btn('Jugar').tap(); s = await play(true); ok(s.phase === "end" && s.us >= 1, `nivel ${l + 1}: se puede marcar (${s.us}-${s.them}) ${JSON.stringify(s.why)}`); await page.waitForTimeout(2600); await close(); await close(); }
+// penales: reglas puras y tandas completas en los tres niveles (una deslizando el dedo)
+ok(F.over([1,1,1],[0,0,0]) && !F.over([1,1],[0,0]) && !F.over([1,1,1,1,1],[1,1,1,1,1]) && F.over([1,1,1,1,1,1],[1,1,1,1,1,0]), 'la tanda termina cuando ya no se puede alcanzar, y en empate sigue');
+ok(F.habit([0,2,0]) === 0 && F.habit([0,1,2]) === -1, 'el arquero aprende el lado repetido');
+const zone = (z, l) => [170 + 660 * (z.c + .5) / 3, l === 0 ? 266 : z.r ? 320 : 190];
+for (const l of [0, 1, 2]) {
+  await page.goto('http://127.0.0.1:8162/#futbol'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(l).tap(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400);
+  await btn('Penales').tap(); const nums = new Set(); let kicks = 0, t0 = Date.now(), swiped = false, shotN = 0;
+  while (Date.now() - t0 < 120000) {
+    await close(); const s = await S(), q = s.pen; if (q.phase === 'end') break;
+    if (q.phase === 'ready') {
+      nums.add(q.num); const save = q.mine.length > q.theirs.length;
+      if (shots && shotN < 2) { await page.waitForTimeout(250); await shot(`penal-${l}-${save ? 'atajo' : 'pateo'}`); shotN++; }
+      if (l === 0 && !swiped && !save) { swiped = true; const q2 = await page.locator('#stage canvas').boundingBox(), P = (x, y) => [q2.x + q2.width * x / 1000, q2.y + q2.height * y / 600]; await page.mouse.move(...P(500, 505)); await page.mouse.down(); await page.mouse.move(...P(420, 320), { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(100); ok((await S()).pen.zone && (await S()).pen.zone.c === 0, 'deslizar hacia la izquierda desde la pelota patea a la izquierda'); }
+      else { const z = save ? { c: l < 2 ? q.hint : 1, r: 1 } : { c: kicks++ % 3, r: kicks % 2 }; await tap(...zone(z, l)); }
+      if (shots && shotN === 2) { await page.waitForTimeout(1150); await shot(`penal-${l}-vuelo`); shotN++; }
+    }
+    await page.waitForTimeout(150);
+  }
+  const q = (await S()).pen; ok(q.phase === 'end', `penales nivel ${l + 1}: la tanda termina (${q.mine.join('')} / ${q.theirs.join('')})`); ok(nums.size >= 4, `patean números distintos: ${[...nums].join(' ')}`);
+  if (l === 0) ok(q.theirs.every(v => v === 0), 'en Barrio, seguir la pista del cuerpo ataja siempre');
+  await page.waitForTimeout(2600); await close(); await shot(`penal-${l}-fin`);
+  ok(await btn(q.result === 'Esta vez no' ? 'Revancha' : 'Otra tanda').isVisible(), 'al final se puede repetir');
+  await btn('Volver').tap(); ok((await S()).mode === 'menu', '«Volver» regresa al menú');
+}
 console.log('descubrimientos:', [...new Set(cards)].join(' | '));
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (fútbol)');

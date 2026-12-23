@@ -94,3 +94,4 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Modelo: pelota en línea recta a velocidad fija; un defensa corta si la toca; el arquero llega según distancia, velocidad y tiempo. Sin azar.
 - Simplificado: sin altura, efecto, rebotes, faltas ni fuera de juego; la mejora por entrenar es instantánea (en la vida real es gradual, y la ficha lo dice).
 - Fuente: citado de memoria, no consultado en línea.
+- Penales: azar en la elección del arquero; el rival aprende el lado repetido (2 de los últimos 3). Las pistas del cuerpo son una simplificación: en la vida real son mucho menos claras.

@@ -1,8 +1,10 @@
 /* Fútbol: la revancha — ¿Cómo juego mejor la próxima vez?
    Partido corto visto desde arriba, de un toque. Atacas (tocar a un compañero = pase; tocar el arco = tiro) y defiendes (tocar dónde se tira el arquero).
    Modelo: la pelota va en línea recta a velocidad fija; un defensa la corta si llega a tocarla; el arquero llega o no llega según distancia, velocidad y tiempo.
-   Nada se decide al azar: mismo toque en la misma situación, mismo resultado. Perder da una sola pista sacada de lo que pasó, y entrenar sube algo visible.
+   En el partido nada se decide al azar: mismo toque en la misma situación, mismo resultado. Perder da una sola pista sacada de lo que pasó, y entrenar sube algo visible.
    Dos equipos propios (se elige uno): Los Cóndores, blanco y azul, estrella el 7; Los Volcanes, rojo y azul, estrella el 10. La estrella patea un poco más fuerte.
+   Penales: vista de frente desde el punto de penal, cinco por equipo y muerte súbita; cada turno patea otro número. Aquí sí hay azar (hay que adivinar),
+   pero el arquero rival aprende si repites lado. Barrio: 3 zonas y el que patea da pistas con el cuerpo · Liga: 6 zonas, solo los ojos · Copa: sin pistas.
    Niveles: Explorador (1 defensa, líneas de pase visibles) · Inventor (2 defensas) · Científico (3 defensas, rivales más rápidos). Copa de tres partidos cada vez más difíciles por nivel. */
 /*SIM*/
 const FUT = (() => {
@@ -20,7 +22,15 @@ const FUT = (() => {
     [{ x: 280, y: 390 }, { x: 600, y: 110 }, { x: 610, y: 500 }]
   ];
   const DEFS = [{ x: 470, y: 300 }, { x: 690, y: 190 }, { x: 700, y: 420 }];
-  return { GOAL_X, TOP, BOT, KEEP_X, OWN_X, OWN_KEEP, THIRDS, segDist, free, PLAYS, DEFS };
+  /* números de camiseta por equipo; la estrella patea la quinta */
+  const NUMS = [[4, 9, 11, 5, 7], [3, 8, 6, 2, 10]];
+  /* ¿atajada? zona = { c: 0|1|2 (columna), r: 0 arriba | 1 abajo }. Barrio: solo cuenta el lado. Liga: lado y altura. Copa: el lado basta, salvo en las esquinas de arriba. */
+  const saved = (level, shot, dive) => shot.c === dive.c && (level === 0 || (level === 2 && !(shot.r === 0 && shot.c !== 1)) || shot.r === dive.r);
+  /* el arquero rival aprende: si de tus últimos tres tiros dos fueron al mismo lado, se tira ahí */
+  const habit = cols => { const last = cols.slice(-3); for (let c = 0; c < 3; c++) if (last.filter(x => x === c).length >= 2) return c; return -1; };
+  /* ¿terminó la tanda? mine/theirs = goles (1) y fallos (0) */
+  const over = (mine, theirs) => { const a = mine.reduce((x, y) => x + y, 0), b = theirs.reduce((x, y) => x + y, 0); if (mine.length <= 5 && theirs.length <= 5) { if (a > b + 5 - theirs.length || b > a + 5 - mine.length) return true; } return mine.length >= 5 && mine.length === theirs.length && a !== b; };
+  return { GOAL_X, TOP, BOT, KEEP_X, OWN_X, OWN_KEEP, THIRDS, segDist, free, PLAYS, DEFS, NUMS, saved, habit, over };
 })();
 /*MIS*/
 WE.register('futbol', {
@@ -36,8 +46,10 @@ WE.register('futbol', {
       mine: 190 + data.ataja * 55, theirs: [260, 310, 360][L] + rv() * 20, wind: [2.2, 1.8, 1.5][L] - rv() * .12
     });
     const TOTAL = 4;
+    /* como en un partido real, los números que no son la estrella van cambiando de jugada en jugada */
+    const num = (kit, i) => F.NUMS[kit === TEAMS[0] ? 0 : 1][(i + st.att * 2 + st.def) % 4];
     const st = { mode: 'menu', phase: 'idle', us: 0, them: 0, att: 0, def: 0, play: 0, carrier: 0, men: [], defs: [], keeper: 300, ball: { x: 500, y: 300 }, fly: null, banner: null, why: {}, tries: 0, hits: 0, train: null, dive: 300, rivalY: 300, shotY: 300, wind: 0, clock: 0, confetti: [] };
-    const publish = () => { api.stage.dataset.f = JSON.stringify({ why: st.why, mode: st.mode, phase: st.phase, train: st.train, us: st.us, them: st.them, att: st.att, def: st.def, tries: st.tries, hits: st.hits, carrier: st.carrier, men: st.men.map(m => [Math.round(m.x), Math.round(m.y)]), defs: st.defs.map(m => [Math.round(m.x), Math.round(m.y)]), keeper: Math.round(st.keeper), ball: [Math.round(st.ball.x), Math.round(st.ball.y)], shotY: st.shotY, skill: [data.tiro, data.pase, data.ataja], team: data.team, cup: data.cup[L] }); };   // para las pruebas automáticas
+    const publish = () => { api.stage.dataset.f = JSON.stringify({ why: st.why, mode: st.mode, phase: st.phase, train: st.train, us: st.us, them: st.them, att: st.att, def: st.def, tries: st.tries, hits: st.hits, carrier: st.carrier, men: st.men.map(m => [Math.round(m.x), Math.round(m.y)]), defs: st.defs.map(m => [Math.round(m.x), Math.round(m.y)]), keeper: Math.round(st.keeper), ball: [Math.round(st.ball.x), Math.round(st.ball.y)], shotY: st.shotY, skill: [data.tiro, data.pase, data.ataja], team: data.team, cup: data.cup[L], pen: st.pen && { phase: st.pen.phase, mine: st.pen.mine, theirs: st.pen.theirs, num: st.pen.num, zone: st.pen.zone, hint: st.pen.shot && st.pen.shot.c, result: st.pen.result } }); };   // para las pruebas automáticas
     const cardOpen = () => { const c = document.getElementById('card'); return !!c && !c.hidden; };
 
     /* ——— botones ——— */
@@ -49,13 +61,14 @@ WE.register('futbol', {
     const bSave = api.button('🧤', 'Atajar', () => startTraining('ataja'));
     const bBack = api.button('↩️', 'Volver', () => { api.sfx('tap'); menu(); });
     const bFix = api.button('🏋️', 'Entrenar eso', () => startTraining(st.fix), 'go');
-    api.controls.append(bPlay, bFix, bTeam, bTrain, bShot, bPass, bSave, bBack);
-    const show = (...on) => { [bPlay, bFix, bTeam, bTrain, bShot, bPass, bSave, bBack].forEach(b => { b.hidden = !on.includes(b); }); };
+    const bPen = api.button('🥅', 'Penales', () => { api.sfx('go'); startPens(); });
+    api.controls.append(bPlay, bPen, bFix, bTeam, bTrain, bShot, bPass, bSave, bBack);
+    const show = (...on) => { [bPlay, bPen, bFix, bTeam, bTrain, bShot, bPass, bSave, bBack].forEach(b => { b.hidden = !on.includes(b); }); };
 
     function banner(text, sub, dur, then) { st.phase = 'banner'; st.banner = { text, sub, t: 0, dur, then }; publish(); }
     function menu() {
       st.mode = 'menu'; st.phase = 'idle'; st.train = null; st.banner = null; st.fly = null; place(0, true); st.defs = [];
-      show(bPlay, bTeam, bTrain); publish(); api.say(data.cup[L] >= 3 ? '¡Ya tienen la copa de este nivel! Pueden jugar otra vez.' : 'Toca Jugar para el partido, o Entrenar para mejorar.', true);
+      show(bPlay, bPen, bTeam, bTrain); publish(); api.say(data.cup[L] >= 3 ? '¡Ya tienen la copa de este nivel! Pueden jugar otra vez.' : 'Toca Jugar para el partido, o Entrenar para mejorar.', true);
     }
     function trainMenu() { st.mode = 'menu'; st.phase = 'idle'; show(bShot, bPass, bSave, bBack); publish(); api.say('¿Qué quieres entrenar? Puntería, pases o atajar.'); }
 
@@ -231,16 +244,137 @@ WE.register('futbol', {
       if (num) { ctx.font = '900 19px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; line(ctx, 5, INK); ctx.strokeText(num, 0, 6); ctx.fillStyle = '#fff'; ctx.fillText(num, 0, 6); }
       line(ctx, 4); ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(0, -25, 16, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = INK; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 6 + face * 4, -26, 2.6, 0, 7); ctx.fill(); }
-      if (num) txt(ctx, '★', 0, -52, 22, '#ffd60a');
+      if (team && num === kit.num) txt(ctx, '★', 0, -52, 22, '#ffd60a');
       ctx.restore();
     }
     function ball(ctx, x, y, t, spin) { ctx.save(); ctx.translate(x, y); ctx.rotate(spin ? t * 14 : 0); line(ctx, 3); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill(); for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 2.1) * 10, Math.sin(i * 2.1) * 10, 2.5, 0, 7); ctx.fill(); } ctx.restore(); }
     function stars(ctx, x, y, label, n) { ctx.textAlign = 'left'; ctx.font = '800 24px system-ui, sans-serif'; ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y); for (let i = 0; i < 3; i++) txt(ctx, i < n ? '★' : '☆', x + 150 + i * 34, y, 36, i < n ? '#e09b00' : '#7a86a8'); }
+    /* ——— penales: vista de frente ——— */
+    const GX = 170, GW = 660, GY = 118, GH = 270, SPOT = { x: 500, y: 505 };
+    const zx = c => GX + GW * (c + .5) / 3, zy = r => L === 0 ? GY + GH * .55 : GY + GH * (r ? .75 : .27);
+    const zoneAt = (x, y) => ({ c: Math.max(0, Math.min(2, Math.floor((x - GX) / (GW / 3)))), r: L === 0 ? 1 : y < GY + GH / 2 ? 0 : 1 });
+    function startPens() {
+      st.mode = 'pen'; st.train = null; st.banner = null; st.phase = 'pen'; st.confetti = []; st.pen = { mine: [], theirs: [], cols: [], last: [], habits: 0, phase: 'banner', t: 0 };
+      show(bBack); api.say('¡Tanda de penales! Toca el arco para patear, o desliza el dedo desde la pelota.'); penNext();
+    }
+    function penNext() {
+      const q = st.pen, mine = q.mine.length === q.theirs.length, i = (mine ? q.mine : q.theirs).length, kit = mine ? US() : THEM();
+      if (F.over(q.mine, q.theirs)) return penEnd();
+      Object.assign(q, { phase: 'ready', t: 0, turn: mine ? 'kick' : 'save', kit, num: F.NUMS[kit === TEAMS[0] ? 0 : 1][i % 5], zone: null, shot: null, dive: null, ok: false });
+      if (!mine) {   // el rival elige antes: sus pistas salen de esta elección
+        let c, r; do { c = Math.floor(Math.random() * 3); } while (q.last.length >= 2 && q.last.slice(-2).every(x => x === c));
+        r = L === 0 ? 1 : Math.floor(Math.random() * 2); q.shot = { c, r }; q.last.push(c);
+      }
+      api.say(mine ? 'Te toca patear. Elige dónde.' : L === 0 ? 'Eres el arquero. Mira cómo se inclina y elige un lado.' : L === 1 ? 'Eres el arquero. Mira sus ojos y elige dónde tirarte.' : 'Eres el arquero. Adivina dónde va a patear.', true);
+      publish();
+    }
+    /* el niño elige una zona: patea o se tira */
+    function choose(z) {
+      const q = st.pen; if (!q || q.phase !== 'ready') return;
+      q.zone = z; q.phase = 'run'; q.t = 0; api.sfx('tap');
+      if (q.turn === 'kick') {
+        const h = F.habit(q.cols); q.shot = z; q.habit = h === z.c; q.cols.push(z.c);
+        q.dive = { c: h >= 0 ? h : Math.floor(Math.random() * 3), r: h >= 0 ? z.r : L === 0 ? 1 : Math.floor(Math.random() * 2) };
+      } else q.dive = z;
+      publish();
+    }
+    function penUpdate(dt) {
+      const q = st.pen; q.t += dt;
+      if (q.phase === 'run' && q.t >= .85) { q.phase = 'fly'; q.t = 0; api.sfx('boing'); publish(); }
+      else if (q.phase === 'fly' && q.t >= .55) {
+        const saved = F.saved(L, q.shot, q.dive); q.phase = 'shown'; q.t = 0; q.saved = saved;
+        if (q.turn === 'kick') { q.mine.push(saved ? 0 : 1); q.ok = !saved; if (saved && q.habit) q.habits++; }
+        else { q.theirs.push(saved ? 0 : 1); q.ok = saved; }
+        api.sfx(q.ok ? 'good' : 'oops');
+        if (q.ok) for (let i = 0; i < 60; i++) st.confetti.push({ x: zx(q.shot.c), y: zy(q.shot.r), vx: (Math.random() - .5) * 460, vy: -Math.random() * 320, c: ['#ffd60a', '#2fbf71', '#2f7de1', '#ff5d8f'][i % 4], t: 1.4 });
+        if (q.turn === 'save' && saved) api.discover('adivinar', '🤔', 'Mirar y adivinar', 'Antes de patear, el cuerpo da pistas. A veces hay que mirar, adivinar y tirarse.');
+        publish();
+      } else if (q.phase === 'shown' && q.t >= 1.7) penNext();
+    }
+    function penEnd() {
+      const q = st.pen, a = q.mine.reduce((x, y) => x + y, 0), b = q.theirs.reduce((x, y) => x + y, 0), win = a > b;
+      q.phase = 'end'; q.result = win ? '¡Ganaron la tanda!' : 'Esta vez no'; q.score = a + ' - ' + b;
+      q.tip = q.habits ? 'El arquero adivinó porque repetiste el lado. Cambia de lado.' : win ? 'Cambiar de lado confunde al arquero. ¡Sigue así!' : b >= 3 && L < 2 ? 'Antes de elegir, mira bien al que patea. Su cuerpo da pistas.' : 'Prueba otro lado cada vez. Así el arquero no te lee.';
+      if (!win) { data.lost = true; save(); } api.sfx(win ? 'star' : 'pop'); show(bPen, bBack); bPen.lastChild.textContent = win ? 'Otra tanda' : 'Revancha';
+      api.say(win ? '¡Ganaron la tanda de penales!' : 'Perder no es malo: así se aprende. La próxima puedes hacerlo mejor.'); publish();
+      api.after(2200, () => { if (st.mode !== 'pen' || st.pen !== q || q.phase !== 'end') return; api.say(q.tip); api.discover('penales', '🥅', 'Cambiar de lado', 'Si pateas siempre al mismo lado, el arquero lo aprende. Cambiar lo confunde.'); });
+    }
+    /* jugador de espaldas, con su número grande, que toma carrera y pega */
+    function kicker(ctx, x, y, kit, n, run, swing) {
+      ctx.save(); ctx.translate(x, y + (run ? -Math.abs(Math.sin(run * 18)) * 8 : 0));
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 92, 56, 13, 0, 0, 7); ctx.fill();
+      line(ctx, 17); ctx.beginPath(); ctx.moveTo(-18, 34); ctx.lineTo(-24, 88); ctx.stroke(); ctx.beginPath(); ctx.moveTo(18, 34); ctx.lineTo(24 + swing * 46, 88 - swing * 58); ctx.stroke();
+      line(ctx, 5); ctx.fillStyle = kit.a; A.rr(ctx, -46, -48, 92, 86, 26); ctx.fill();
+      ctx.fillStyle = kit.b; if (kit === TEAMS[0]) ctx.fillRect(-46, 6, 92, 24); else for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 34, -30, 18, 20, 0, 0, 7); ctx.fill(); }
+      A.rr(ctx, -46, -48, 92, 86, 26); ctx.stroke();
+      ctx.font = '900 46px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; line(ctx, 8); ctx.strokeText(n, 0, -10); ctx.fillStyle = '#fff'; ctx.fillText(n, 0, -10);
+      line(ctx, 5); ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(0, -82, 33, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#4a3222'; ctx.beginPath(); ctx.arc(0, -86, 32, Math.PI * .85, Math.PI * 2.15); ctx.fill();
+      ctx.restore();
+    }
+    /* arquero de frente: se estira y vuela hacia la zona elegida */
+    function keeper(ctx, t, k, dive, shirt, hint, eyes) {
+      const q = st.pen, tx = dive ? zx(dive.c) : 500, ty = dive ? zy(dive.r) : 0, side = dive ? dive.c - 1 : 0;
+      const x = 500 + (tx - 500) * k * .86, y = 330 + (dive ? (ty + 20 - 330) * k : Math.sin(t * 3) * 3);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(side * k * 1.05 + hint * .2); ctx.scale(1.3, 1.3);
+      line(ctx, 15); ctx.beginPath(); ctx.moveTo(-18, 26); ctx.lineTo(-26, 62); ctx.moveTo(18, 26); ctx.lineTo(26, 62); ctx.stroke();
+      const up = dive && dive.r === 0 ? k : 0;
+      line(ctx, 14); ctx.beginPath(); ctx.moveTo(-30, -20); ctx.lineTo(-66 + up * 30, -16 - up * 66); ctx.moveTo(30, -20); ctx.lineTo(66 - up * 30, -16 - up * 66); ctx.stroke();
+      ctx.fillStyle = '#fff'; line(ctx, 4); for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * (72 - up * 36), -16 - up * 72, 15, 0, 7); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = shirt; A.rr(ctx, -34, -34, 68, 66, 20); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(0, -60, 26, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 9 + eyes * 6, -62, 4, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+    function penDraw(ctx, t) {
+      const q = st.pen, mine = US(), theirs = THEM();
+      ctx.fillStyle = '#8fd3ff'; ctx.fillRect(-600, -300, 2200, 1200);
+      ctx.fillStyle = '#4b5d8a'; ctx.fillRect(-600, 90, 2200, 200); for (let i = 0; i < 90; i++) { ctx.fillStyle = [mine.a, theirs.a, '#ffd60a', mine.b, theirs.b][i % 5]; ctx.beginPath(); ctx.arc(-40 + (i * 67) % 1080, 130 + (i * 41) % 120 + (q.phase === 'shown' && q.ok ? -Math.abs(Math.sin(t * 9 + i)) * 10 : 0), 11, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#5fb865'; ctx.fillRect(-600, 290, 2200, 700); ctx.fillStyle = '#68c270'; for (let y = 330; y < 700; y += 90) ctx.fillRect(-600, y, 2200, 45);
+      line(ctx, 5, '#fff'); ctx.beginPath(); ctx.moveTo(-600, GY + GH); ctx.lineTo(1600, GY + GH); ctx.moveTo(130, GY + GH); ctx.lineTo(40, 600); ctx.moveTo(870, GY + GH); ctx.lineTo(960, 600); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(SPOT.x, SPOT.y + 16, 22, 8, 0, 0, 7); ctx.fill();
+      /* arco y red */
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(GX, GY, GW, GH); line(ctx, 2, 'rgba(255,255,255,.55)'); ctx.beginPath(); for (let x = GX + 30; x < GX + GW; x += 30) { ctx.moveTo(x, GY); ctx.lineTo(x, GY + GH); } for (let y = GY + 30; y < GY + GH; y += 30) { ctx.moveTo(GX, y); ctx.lineTo(GX + GW, y); } ctx.stroke();
+      line(ctx, 18); ctx.beginPath(); ctx.moveTo(GX, GY + GH); ctx.lineTo(GX, GY); ctx.lineTo(GX + GW, GY); ctx.lineTo(GX + GW, GY + GH); ctx.stroke(); line(ctx, 10, '#fff'); ctx.stroke();
+      if (q.phase === 'ready') for (let c = 0; c < 3; c++) for (let r = L === 0 ? 1 : 0; r < 2; r++) { ctx.setLineDash([10, 9]); line(ctx, 4, 'rgba(255,214,10,.9)'); A.rr(ctx, GX + GW * c / 3 + 12, L === 0 ? GY + 16 : GY + GH * r / 2 + 12, GW / 3 - 24, L === 0 ? GH - 30 : GH / 2 - 22, 14); ctx.stroke(); ctx.setLineDash([]); }
+      const flight = q.phase === 'fly' ? Math.min(1, q.t / .55) : q.phase === 'shown' || q.phase === 'end' ? 1 : 0, saving = q.turn === 'save';
+      /* pistas del que patea (solo cuando atajas): en Barrio se inclina; en Liga solo mira */
+      const hint = saving && q.shot && L < 2 && (q.phase === 'ready' || q.phase === 'run') ? q.shot.c - 1 : 0;
+      keeper(ctx, t, flight, flight ? q.dive : null, saving ? '#ffd60a' : '#2fbf71', 0, 0);
+      /* pelota: sale del punto, se achica al alejarse; si la atajan, cae */
+      let bx = SPOT.x, by = SPOT.y, sc = 1.7;
+      if (flight && q.shot) { bx = SPOT.x + (zx(q.shot.c) - SPOT.x) * flight; by = SPOT.y + (zy(q.shot.r) - SPOT.y) * flight - Math.sin(flight * Math.PI) * 40; sc = 1.7 - flight * .6; }
+      if (q.phase === 'shown' && q.saved) by += Math.min(1, q.t * 2) * (GY + GH - 14 - by);
+      ctx.save(); ctx.translate(bx, by); ctx.scale(sc, sc); ball(ctx, 0, 0, t, q.phase === 'fly'); ctx.restore();
+      /* el que patea: toma carrera y pega */
+      const r = q.phase === 'run' ? q.t / .85 : q.phase === 'ready' ? 0 : 1, swing = q.phase === 'run' ? (q.t > .65 ? (q.t - .65) / .2 : q.t > .45 ? -(q.t - .45) * 3 : 0) : q.phase === 'fly' ? 1 - q.t : 0;
+      if (q.phase !== 'end') {
+        ctx.save(); const kx = 340 + r * 95, ky = 488 + r * 6; ctx.translate(kx + hint * 16, ky); ctx.rotate(hint * .34); kicker(ctx, 0, 0, q.kit, q.num, q.phase === 'run' ? q.t : 0, swing); ctx.restore();
+        if (saving && L < 2 && q.phase === 'ready') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 3); ctx.beginPath(); ctx.arc(kx + 66, ky - 100, 24, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(kx + 66 + s * 8 + hint * 7, ky - 100, 5, 0, 7); ctx.fill(); } }
+        ctx.fillStyle = 'rgba(22,38,74,.9)'; A.rr(ctx, 700, 520, 270, 62, 18); ctx.fill(); txt(ctx, (saving ? 'Patea el ' : 'Pateas: ') + q.num, 835, 551, 30, '#fff');
+      }
+      /* marcador de la tanda */
+      for (const [row, list, kit] of [[0, q.mine, mine], [1, q.theirs, theirs]]) { const y = 30 + row * 38, n = Math.max(5, list.length); ctx.fillStyle = 'rgba(255,255,255,.93)'; line(ctx, 3); A.rr(ctx, 320, y - 17, 70 + n * 34, 34, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = kit.a; ctx.fillRect(330, y - 11, 22, 22); ctx.fillStyle = kit.b; if (kit === TEAMS[0]) ctx.fillRect(330, y - 3, 22, 7); else ctx.fillRect(330, y - 11, 22, 8); line(ctx, 2); ctx.strokeRect(330, y - 11, 22, 22); for (let i = 0; i < n; i++) txt(ctx, i < list.length ? (list[i] ? '⚽' : '✖️') : '⚪', 376 + i * 34, y, 22); }
+      if (q.phase === 'shown') { ctx.fillStyle = 'rgba(22,38,74,.9)'; A.rr(ctx, 300, 400, 400, 80, 24); ctx.fill(); txt(ctx, saving ? (q.saved ? '¡Atajaste!' : 'Gol de ellos') : (q.saved ? '¡La atajó!' : '¡GOOOL!'), 500, 441, 46, '#ffd60a'); }
+      if (q.phase === 'end') { ctx.fillStyle = 'rgba(255,255,255,.96)'; line(ctx, 5); A.rr(ctx, 210, 170, 580, 290, 28); ctx.fill(); ctx.stroke(); txt(ctx, q.result, 500, 220, 46); txt(ctx, q.score, 500, 284, 60); txt(ctx, '💡 Para la próxima', 500, 350, 28); const parts = q.tip.split('. '); txt(ctx, parts[0] + (parts[1] ? '.' : ''), 500, 392, 21); if (parts[1]) txt(ctx, parts[1], 500, 424, 21); }
+    }
+    let from = null;
+    /* patear: tocar la zona, o deslizar el dedo desde la pelota hacia el arco */
+    function penDown(x, y) { if (cardOpen() || !st.pen) return; from = { x, y }; if (y >= GY - 30 && y <= GY + GH + 10 && x >= GX - 40 && x <= GX + GW + 40) { from = null; choose(zoneAt(x, y)); } }
+    function penUp(x, y) { const a = from; from = null; if (!a || !st.pen || cardOpen() || a.y < 420 || a.y - y < 50) return; const dy = a.y - y, gx = SPOT.x + (x - a.x) * ((SPOT.y - 250) / dy); choose(zoneAt(gx, dy > 190 ? GY + 40 : GY + GH - 40)); }
+
     const scene = api.scene({
       label: 'Una cancha de fútbol vista desde arriba. Para atacar, toca a un compañero para pasarle o toca el arco para patear. Para atajar, toca el lado del arco donde quieres que se tire tu arquero',
-      down: tap,
+      down: (x, y) => st.mode === 'pen' ? penDown(x, y) : tap(x, y),
+      up: (x, y) => { if (st.mode === 'pen') penUp(x, y); },
       draw(ctx, t, rawDt) {
         const dt = Math.min(rawDt, .05);
+        if (st.mode === 'pen') {
+          if (!cardOpen()) penUpdate(dt);
+          penDraw(ctx, t);
+          for (const c of st.confetti) { c.t -= dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 420 * dt; ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 10, 10); }
+          st.confetti = st.confetti.filter(c => c.t > 0);
+          if ((st.pub = (st.pub || 0) + dt) > .08) { st.pub = 0; publish(); }
+          return;
+        }
         if (!cardOpen()) update(dt);
         /* cancha */
         ctx.fillStyle = '#5fb865'; ctx.fillRect(-600, -300, 2200, 1200);
@@ -259,8 +393,8 @@ WE.register('futbol', {
         } else {
           if (st.phase === 'attack' && L === 0 && st.train !== 'tiro') st.men.forEach((m, i) => { if (i === st.carrier) return; const c = st.men[st.carrier], ok = F.free(c, m, st.defs); ctx.setLineDash([14, 12]); line(ctx, 7, ok ? '#fff200' : 'rgba(230,57,70,.85)'); ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(m.x, m.y); ctx.stroke(); ctx.setLineDash([]); });
           if (st.phase === 'attack' && st.train !== 'pase') { line(ctx, 5, '#ffd60a'); ctx.setLineDash([10, 10]); A.rr(ctx, 884, F.TOP - 8, 100, F.BOT - F.TOP + 16, 16); ctx.stroke(); ctx.setLineDash([]); }
-          st.men.forEach((m, i) => { if (i === st.carrier && st.mode !== 'menu') { line(ctx, 5, '#ffd60a'); ctx.beginPath(); ctx.ellipse(m.x, m.y + 30, 34 + Math.sin(t * 5) * 3, 13, 0, 0, 7); ctx.stroke(); } player(ctx, m.x, m.y, mine, t + i, st.phase !== 'idle', 1, i === 2 ? mine.num : 0); });
-          st.defs.forEach((d, i) => player(ctx, d.x, d.y, theirs, t + i * 2, st.phase === 'attack' || st.phase === 'flying', -1, i === 0 ? theirs.num : 0));
+          st.men.forEach((m, i) => { if (i === st.carrier && st.mode !== 'menu') { line(ctx, 5, '#ffd60a'); ctx.beginPath(); ctx.ellipse(m.x, m.y + 30, 34 + Math.sin(t * 5) * 3, 13, 0, 0, 7); ctx.stroke(); } player(ctx, m.x, m.y, mine, t + i, st.phase !== 'idle', 1, i === 2 ? mine.num : num(mine, i)); });
+          st.defs.forEach((d, i) => player(ctx, d.x, d.y, theirs, t + i * 2, st.phase === 'attack' || st.phase === 'flying', -1, i === 0 ? theirs.num : num(theirs, i)));
           if (st.mode !== 'menu' && st.train !== 'pase') player(ctx, F.KEEP_X, st.keeper, '#2fbf71', t, st.phase === 'flying', -1);
           if (st.mode !== 'menu') ball(ctx, st.ball.x, st.ball.y, t, st.phase === 'flying');
         }

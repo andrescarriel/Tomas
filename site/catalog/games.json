@@ -6,7 +6,7 @@
     "question": "¿Cómo juego mejor la próxima vez?",
     "concept": "Mejorar con práctica: cada error deja una pista concreta, y entrenar eso cambia lo que pasa en el siguiente partido; pasar cuando el camino está libre",
     "ages": "5-9",
-    "discoveries": 7,
+    "discoveries": 9,
     "status": "live",
     "mission": {
       "title": "Cinco tiros, una cosa distinta",
@@ -29,7 +29,7 @@
     ],
     "parents": {
       "real": "En el fútbol se pasa cuando la línea está libre, se apunta lejos del arquero y el arquero mira el cuerpo del que patea. La práctica repetida, con atención a un error concreto, mejora la ejecución.",
-      "model": "La pelota va recta a velocidad fija; un defensa la corta si la toca; el arquero llega o no según distancia y tiempo. No hay azar. Entrenar (3 aciertos de 5) sube un nivel de velocidad de tiro, de pase o de alcance del arquero; en la vida real la mejora es más lenta y gradual. Al perder se muestra la causa más repetida del partido. Hay dos equipos inventados (se elige uno); la estrella de cada uno (7 y 10) va marcada, y la tuya patea un poco más fuerte.",
+      "model": "La pelota va recta a velocidad fija; un defensa la corta si la toca; el arquero llega o no según distancia y tiempo. No hay azar. Entrenar (3 aciertos de 5) sube un nivel de velocidad de tiro, de pase o de alcance del arquero; en la vida real la mejora es más lenta y gradual. Al perder se muestra la causa más repetida del partido. Hay dos equipos inventados (se elige uno); la estrella de cada uno (7 y 10) va marcada, y la tuya patea un poco más fuerte. Penales: cinco por lado y muerte súbita, vistos de frente. Aquí sí hay azar porque hay que adivinar, pero el arquero rival aprende si repites lado. Los números de camiseta cambian de turno en turno.",
       "sources": "Citado de memoria, no consultado en línea (fundamentos de fútbol infantil y práctica deliberada en términos generales)."
     }
   },
