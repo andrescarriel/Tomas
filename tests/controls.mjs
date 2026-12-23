@@ -37,12 +37,12 @@ await test('rana · reinicio: ↺ vuelve a la primera pantalla aunque vaya por l
   await page.locator('#b-reset').tap(); await page.waitForTimeout(500); const r = await data(page, 'r'); eq([r.s, r.pos, r.path.length], [0, 1, 0], 'tras ↺ (pantalla, casilla, saltos)');
 });
 await test('rana · reinicio: ↺ no borra los descubrimientos ganados', async page => {
-  await open(page, 'rana'); await jump(page, 2); await cards(page); eq(await page.locator('#stars').textContent(), '★ 1/2', 'estrellas tras ganar la pantalla 1');
-  await page.locator('#b-reset').tap(); await page.waitForTimeout(500); eq(await page.locator('#stars').textContent(), '★ 1/2', 'estrellas tras ↺');
+  await open(page, 'rana'); await jump(page, 2); await cards(page); eq(await page.locator('#stars').textContent(), '★ 1/4', 'estrellas tras ganar la pantalla 1');
+  await page.locator('#b-reset').tap(); await page.waitForTimeout(500); eq(await page.locator('#stars').textContent(), '★ 1/4', 'estrellas tras ↺');
 });
 await test('guardado: un descubrimiento sigue ahí al recargar la página', async page => {
   await open(page, 'rana'); await jump(page, 2); await cards(page); await page.reload(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400);
-  eq(await page.locator('#stars').textContent(), '★ 1/2', 'estrellas tras recargar');
+  eq(await page.locator('#stars').textContent(), '★ 1/4', 'estrellas tras recargar');
 });
 await test('guardado: el silencio elegido sigue al recargar la página', async page => {
   await open(page, 'rana'); await page.locator('#b-mute').tap(); eq(await page.locator('#b-mute').getAttribute('aria-pressed'), 'true', 'silencio tras tocar');
