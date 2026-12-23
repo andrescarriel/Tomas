@@ -1,5 +1,39 @@
 [
   {
+    "id": "futbol",
+    "title": "Fútbol: la revancha",
+    "category": "ciencia",
+    "question": "¿Cómo juego mejor la próxima vez?",
+    "concept": "Mejorar con práctica: cada error deja una pista concreta, y entrenar eso cambia lo que pasa en el siguiente partido; pasar cuando el camino está libre",
+    "ages": "5-9",
+    "discoveries": 7,
+    "status": "live",
+    "mission": {
+      "title": "Cinco tiros, una cosa distinta",
+      "text": "Con una pelota blanda y dos zapatos de arco, pateen 5 veces y cuenten los goles. Elijan UNA cosa para mejorar (dónde apoyar el pie, a qué lado apuntar), practiquen y vuelvan a contar. ¿Cambió?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "⚽",
+        "Barrio"
+      ],
+      [
+        "🥅",
+        "Liga"
+      ],
+      [
+        "🏆",
+        "Copa"
+      ]
+    ],
+    "parents": {
+      "real": "En el fútbol se pasa cuando la línea está libre, se apunta lejos del arquero y el arquero mira el cuerpo del que patea. La práctica repetida, con atención a un error concreto, mejora la ejecución.",
+      "model": "La pelota va recta a velocidad fija; un defensa la corta si la toca; el arquero llega o no según distancia y tiempo. No hay azar. Entrenar (3 aciertos de 5) sube un nivel de velocidad de tiro, de pase o de alcance del arquero; en la vida real la mejora es más lenta y gradual. Al perder se muestra la causa más repetida del partido.",
+      "sources": "Citado de memoria, no consultado en línea (fundamentos de fútbol infantil y práctica deliberada en términos generales)."
+    }
+  },
+  {
     "id": "hotel",
     "title": "El hotel de las criaturas que no duermen",
     "category": "ciencia",
@@ -46,7 +80,6 @@
       "title": "Huellas en la harina",
       "text": "En una bandeja con harina o arena, apoyen una tapa de botella de canto y luego una tapa plana con la misma moneda encima. ¿Cuál deja la huella más honda? ¿Y con tres monedas?"
     },
-    "isNew": true,
     "levels": [
       [
         "🛞",

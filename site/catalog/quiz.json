@@ -1107,5 +1107,52 @@
    "a": 1,
    "why": "La tabla es grande y reparte el peso en mucho espacio."
   }
+ ],
+ "futbol": [
+  {
+   "q": "¿Cuándo conviene pasar la pelota?",
+   "o": [
+    [
+     "🟢",
+     "Cuando el camino está libre"
+    ],
+    [
+     "🔴",
+     "Cuando hay un rival en medio"
+    ]
+   ],
+   "a": 0,
+   "why": "Con el camino libre, el pase llega a tu compañero."
+  },
+  {
+   "q": "Perdiste un partido. ¿Qué puedes hacer?",
+   "o": [
+    [
+     "😠",
+     "No jugar nunca más"
+    ],
+    [
+     "🏋️",
+     "Ver qué faltó y entrenar"
+    ]
+   ],
+   "a": 1,
+   "why": "Perder muestra qué practicar. Así se mejora."
+  },
+  {
+   "q": "¿Dónde le cuesta más llegar al arquero?",
+   "o": [
+    [
+     "🥅",
+     "Cerca del palo, lejos de él"
+    ],
+    [
+     "🧤",
+     "Justo donde está"
+    ]
+   ],
+   "a": 0,
+   "why": "Si la pelota va lejos del arquero, tiene que correr más."
+  }
  ]
 }

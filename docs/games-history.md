@@ -86,3 +86,6 @@ Pantano (ahora cinco pantallas), Río (saltos hacia atrás) y Lago (hasta 20 con
 
 ## hotel — nueve noches (2026-12-23)
 Pedido del adulto: «Más niveles del hotel». Tres pisos de tres noches; seis nuevas: lamparita, tortuga friolera, pingüino, dos biombos con luna, tortuga y pingüino con luna, hotel lleno. «Otra noche» queda siempre visible para que una noche difícil no lo trabe. Observar: si predice la zona de calor antes de mover.
+
+## futbol — Fútbol: la revancha (2026-12-23)
+Pedido del adulto: buena jugabilidad y transiciones, perder no es malo, decir qué mejorar y animar a entrenar. Un toque: pasar, patear, atajar; carteles entre jugadas, medio tiempo, pista única al final, «Entrenar eso». Observar: si usa la pista o solo pide revancha.

@@ -89,3 +89,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Modelo: profundidad = peso × blandura ÷ apoyo (camión 2, caja 1; angostas 1, anchas 2, tabla 4); atasco si > 6. Sin tracción, inercia, agua ni succión.
 - Concepto erróneo que evita: «las ruedas grandes son más fuertes»; el texto habla de repartir el peso en más espacio.
 - Fuente: citado de memoria (física escolar), no consultado en línea.
+
+## futbol
+- Modelo: pelota en línea recta a velocidad fija; un defensa corta si la toca; el arquero llega según distancia, velocidad y tiempo. Sin azar.
+- Simplificado: sin altura, efecto, rebotes, faltas ni fuera de juego; la mejora por entrenar es instantánea (en la vida real es gradual, y la ficha lo dice).
+- Fuente: citado de memoria, no consultado en línea.
