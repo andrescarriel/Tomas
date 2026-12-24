@@ -1201,5 +1201,52 @@
    "a": 0,
    "why": "El cactus guarda agua por dentro."
   }
+ ],
+ "bichos": [
+  {
+   "q": "¿Qué come la mariquita?",
+   "o": [
+    [
+     "🪲",
+     "Pulgones"
+    ],
+    [
+     "🌻",
+     "Girasoles"
+    ]
+   ],
+   "a": 0,
+   "why": "La mariquita come pulgones y así ayuda a las plantas."
+  },
+  {
+   "q": "¿Para qué sirve de verdad un espantapájaros?",
+   "o": [
+    [
+     "🐛",
+     "Para espantar orugas"
+    ],
+    [
+     "🐦",
+     "Para espantar pájaros"
+    ]
+   ],
+   "a": 1,
+   "why": "Asusta a los pájaros que se llevan semillas."
+  },
+  {
+   "q": "¿Todos los insectos son malos para el huerto?",
+   "o": [
+    [
+     "🐝",
+     "No, algunos ayudan mucho"
+    ],
+    [
+     "🚫",
+     "Sí, todos"
+    ]
+   ],
+   "a": 0,
+   "why": "Las abejas y las mariquitas ayudan."
+  }
  ]
 }

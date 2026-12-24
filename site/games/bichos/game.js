@@ -25,12 +25,12 @@
     { rows: 3, cards: ['girasol', 'fresa', 'zanahoria', 'tomate', 'espanta', 'menta', 'trampa', 'mariquita'], goal: ['girasol', 'fresa', 'zanahoria', 'tomate'], bugs: ['oruga', 'pulgon', 'salta', 'oruga'], seeds: 6, first: 7, gap: [8, 7, 6], bird: 22 }
   ];
   const cx = c => X0 + CW * (c + .5);
-  const newGame = (l, round) => ({ l, round, t: 0, seeds: LEVELS[l].seeds, plants: [], bugs: [], n: 0, next: LEVELS[l].first, bird: LEVELS[l].bird || 0, state: 'play', why: null, started: false, events: [] });
+  const newGame = (l, round) => ({ l, round, t: 0, seeds: LEVELS[l].seeds, plants: [], bugs: [], n: 0, next: LEVELS[l].first, bird: LEVELS[l].bird || 0, state: 'play', why: null, started: false, events: [], defended: {} });
   const at = (g, row, col) => g.plants.find(p => p.row === row && p.col === col);
   function plant(g, kind, row, col) {
     const k = KINDS[kind];
     if (g.state !== 'play' || at(g, row, col) || g.seeds < k.cost) return false;
-    g.seeds -= k.cost; g.plants.push({ kind, row, col, hp: k.hp, age: 0, clock: 0, rest: 0 }); g.started = true; return true;
+    g.seeds -= k.cost; g.plants.push({ kind, row, col, hp: k.hp, age: 0, clock: 0, rest: 0 }); g.started = true; if (!k.crop) g.defended[row] = true; return true;
   }
   function pull(g, row, col) { const p = at(g, row, col); if (!p) return false; g.plants = g.plants.filter(q => q !== p); g.seeds += Math.floor(KINDS[p.kind].cost / 2); return true; }
   /* avanza el huerto dt segundos */
@@ -62,7 +62,7 @@
     g.plants = g.plants.filter(p => p.hp > 0); g.bugs = g.bugs.filter(b => b.food > 0);
     if (lost) {
       g.state = 'lost';
-      g.why = !g.plants.some(p => KINDS[p.kind].crop && p.kind === 'girasol') ? 'semillas' : lost.type === 'pulgon' ? 'pulgon' : !g.plants.some(p => p.row === lost.row && !KINDS[p.kind].crop) ? 'fila' : 'tarde';
+      g.why = lost.type === 'pulgon' ? 'pulgon' : !g.defended[lost.row] ? 'fila' : g.seeds < 2 && !g.plants.some(p => p.kind === 'girasol') ? 'semillas' : 'tarde';
       return g;
     }
     if (L.goal.every(kind => g.plants.some(p => p.kind === kind && p.age >= KINDS[kind].grow))) g.state = 'won';

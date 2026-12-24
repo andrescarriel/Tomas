@@ -53,7 +53,7 @@ for (let l = 0; l < 3; l++) {
     await close(); const s = await B(); if (s.state !== 'play') break;
     /* el jugador mira la pantalla: reconstruye lo que ve y decide como en la simulación */
     const g = { l, seeds: s.seeds, plants: s.plants.map(([kind, row, col]) => ({ kind, row, col })), bugs: s.bugs.map(([type, row, x]) => ({ type, row, x })) };
-    const m = move(g); if (m) { await btn('^\\D*' + KINDS[m[0]].name).tap(); await cell(l, m[1], m[2]); }
+    const m = move(g); if (m) { try { await btn('^\\D*' + KINDS[m[0]].name).tap({ timeout: 1500 }); await cell(l, m[1], m[2]); } catch (e) { await close(); } }
     if (shots && !shot && s.bugs.length && s.plants.length > 3) { shot = true; await page.screenshot({ path: `${shots}/bi-${l}.png` }); }
     await page.waitForTimeout(120);
   }

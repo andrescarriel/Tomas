@@ -12,7 +12,6 @@
       "title": "Dos vasos con frijoles",
       "text": "Pongan un frijol en algodón húmedo en dos vasos. Uno junto a la ventana y otro dentro de un armario. Antes de mirar, digan qué creen que pasará. Revisen cada día y dibujen lo que ven."
     },
-    "isNew": true,
     "levels": [
       [
         "💧",
@@ -31,6 +30,40 @@
       "real": "Las plantas necesitan agua, luz, aire y una temperatura adecuada. Cada especie tiene lo suyo: un cactus guarda agua y aguanta sequía; la lechuga sufre con sol y calor fuertes. El exceso de agua deja a las raíces sin aire.",
       "model": "La tierra guarda de 0 a 6 gotas; el sol seca 2 al día, la sombra o las nubes 1, la lluvia agrega 2. Cada planta tiene un rango de agua y prefiere sol o sombra. Cinco días buenos dan cosecha; tres malos acumulados la pierden. Los tiempos están muy acortados y no se modelan abono, temperatura ni plagas.",
       "sources": "Citado de memoria, no consultado en línea (ciencias de primaria: necesidades de las plantas)."
+    }
+  },
+  {
+    "id": "bichos",
+    "title": "Guardianes del huerto",
+    "category": "ciencia",
+    "question": "¿Cómo protejo mis plantas de los insectos?",
+    "concept": "Planificar: unas plantas producen recursos y otras cosas entretienen a los insectos; no todos los bichos hacen daño",
+    "ages": "5-9",
+    "discoveries": 6,
+    "status": "live",
+    "isNew": true,
+    "mission": {
+      "title": "Visitantes de una planta",
+      "text": "Con un adulto, miren una planta durante cinco minutos sin tocar nada. ¿Qué bichos llegan? ¿Cuál come hojas y cuál visita flores? Dibujen dos."
+    },
+    "levels": [
+      [
+        "🐛",
+        "Una fila"
+      ],
+      [
+        "🦗",
+        "Dos filas"
+      ],
+      [
+        "🐞",
+        "Tres filas"
+      ]
+    ],
+    "parents": {
+      "real": "En un huerto real muchos insectos ayudan: las abejas polinizan y las mariquitas comen pulgones. Plantar especies variadas favorece a esos aliados. El espantapájaros sirve para pájaros, no para insectos.",
+      "model": "Es un juego de estrategia, no un modelo de control de plagas: cada bicho come un rato y se va; que un muñeco de paja entretenga insectos y que la menta los frene son simplificaciones de juego. Las plantas crecen en segundos y las «semillas» son la moneda del juego. Hay pausa para pensar.",
+      "sources": "Citado de memoria, no consultado en línea (mariquitas depredadoras de pulgones, polinización)."
     }
   },
   {

@@ -101,3 +101,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Modelo: agua en la tierra 0-6; secado sol 2, sombra/nube 1; lluvia +2; rango de agua y preferencia de sol por planta; 5 días buenos = cosecha.
 - Simplificado: tiempos muy acortados, sin temperatura, abono ni plagas; la preferencia de sombra de lechuga y helecho se presenta como regla.
 - Fuente: citado de memoria, no consultado en línea.
+
+## bichos
+- Hecho: las mariquitas comen pulgones; muchos insectos son aliados; el espantapájaros es contra aves.
+- Simplificado (de juego): paja que entretiene insectos, menta que los frena, crecimiento en segundos.
+- Fuente: citado de memoria, no consultado en línea.

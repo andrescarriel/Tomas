@@ -93,3 +93,6 @@ Pedido del adulto: buena jugabilidad y transiciones, perder no es malo, decir qu
 
 ## huerto — El huerto (2026-12-24)
 Pedido del adulto: «Haz El huerto». Regar, sol o sombra, pasar el día; la planta avisa con hojas y tierra; una pista al perderla. Observar: si mira la tierra antes de regar.
+
+## bichos — Guardianes del huerto (2026-12-24)
+Pedido del adulto: versión de defensa del huerto, con personajes propios. Gana al tener las plantas distintas de la meta; pierde si un bicho llega al fondo; una pista. Observar: si siembra girasol primero y usa la pausa.
