@@ -12,7 +12,7 @@
 - 6 skills propias, documentación y generador `scripts/new-game.mjs`.
 
 ## Publicación
-- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v39 (81 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
+- Artefacto privado de Claude "Mundo Explorador": https://claude.ai/artifact/9C6PZionx5rvXm78siRog6 · slug `42559ca2-fd60-417f-a929-bc54991588a3` · versión viva v41 (87 archivos; consultar la versión con get_artifact antes de republicar) (7 juegos; `mode: replace`, 26 archivos); el dueño lo hizo **público** (republicar con `shared_live: public` y `artifact_title`) (anteriores recuperables: `1796764844-c252`, `1796762554-4ab1`, `1796761514-188d`, `1796760907-8cae`) (consultar la versión viva antes de republicar).
 - Comprobado en el visor de artefactos (emulador de la sesión, Chromium): en v3 el portal y `arena`; en v6 el portal lista los 7 juegos sin errores (los juegos nuevos solo se recorrieron en Chromium local).
 - Narración grabada: 251 frases empaquetadas en un MP3 por juego (`site/audio/<id>.mp3` + `manifest.json` con [paquete, inicio, longitud]; frases sueltas en `voice/cut/`) (ElevenLabs, voz Valeria subida ~2 semitonos). Originales sin procesar en `voice/raw/` para cambiar el tono con `node scripts/gen-voice.mjs --reprocess` sin gastar créditos.
 
@@ -115,3 +115,8 @@
 ## 2026-12-23 · v39 publicada (versión viva `1798056321-7cdd`)
 - Fútbol: tanda de penales de frente (pedido del adulto), dorsales que cambian. Batería completa en Chromium en verde; enlace no abierto, iPad sin probar, audio sin escuchar.
 - En iPad: deslizar para patear; si se notan las pistas del que patea; tamaño del arquero.
+
+## 2026-12-24 · v40 y v41 publicadas (versión viva `1798150613-2d09`)
+- v40: `huerto` (El huerto). v41: `bichos` (Guardianes del huerto). 26 juegos. Batería completa en Chromium en verde; enlace no abierto, iPad sin probar, audio sin escuchar.
+- En iPad: si mira la tierra antes de regar; ritmo de Guardianes, pausa y los 10 botones del nivel 3.
+- Sigue pendiente: estadio etapa 2 (orden de dos salidas). Ideas propuestas: orquesta, «Un día con Lupo» (reloj).
