@@ -1154,5 +1154,52 @@
    "a": 0,
    "why": "Si la pelota va lejos del arquero, tiene que correr más."
   }
+ ],
+ "huerto": [
+  {
+   "q": "La tierra está seca y la planta caída. ¿Qué le falta?",
+   "o": [
+    [
+     "💧",
+     "Agua"
+    ],
+    [
+     "🌙",
+     "Más noche"
+    ]
+   ],
+   "a": 0,
+   "why": "La tierra seca dice que pide agua."
+  },
+  {
+   "q": "¿Qué pasa si riegas muchísimo?",
+   "o": [
+    [
+     "🌳",
+     "Crece gigante enseguida"
+    ],
+    [
+     "🫧",
+     "Las raíces se quedan sin aire"
+    ]
+   ],
+   "a": 1,
+   "why": "Demasiada agua también hace daño."
+  },
+  {
+   "q": "¿Quién necesita menos agua?",
+   "o": [
+    [
+     "🌵",
+     "El cactus"
+    ],
+    [
+     "🥬",
+     "La lechuga"
+    ]
+   ],
+   "a": 0,
+   "why": "El cactus guarda agua por dentro."
+  }
  ]
 }

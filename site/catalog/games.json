@@ -1,5 +1,39 @@
 [
   {
+    "id": "huerto",
+    "title": "El huerto",
+    "category": "ciencia",
+    "question": "¿Qué necesita una planta para crecer?",
+    "concept": "Cada planta necesita cierta cantidad de agua y de luz; ni muy poco ni demasiado, y el cuerpo de la planta avisa lo que le falta",
+    "ages": "5-8",
+    "discoveries": 6,
+    "status": "live",
+    "mission": {
+      "title": "Dos vasos con frijoles",
+      "text": "Pongan un frijol en algodón húmedo en dos vasos. Uno junto a la ventana y otro dentro de un armario. Antes de mirar, digan qué creen que pasará. Revisen cada día y dibujen lo que ven."
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "💧",
+        "Agua"
+      ],
+      [
+        "⛱️",
+        "Sol y sombra"
+      ],
+      [
+        "🌧️",
+        "Clima"
+      ]
+    ],
+    "parents": {
+      "real": "Las plantas necesitan agua, luz, aire y una temperatura adecuada. Cada especie tiene lo suyo: un cactus guarda agua y aguanta sequía; la lechuga sufre con sol y calor fuertes. El exceso de agua deja a las raíces sin aire.",
+      "model": "La tierra guarda de 0 a 6 gotas; el sol seca 2 al día, la sombra o las nubes 1, la lluvia agrega 2. Cada planta tiene un rango de agua y prefiere sol o sombra. Cinco días buenos dan cosecha; tres malos acumulados la pierden. Los tiempos están muy acortados y no se modelan abono, temperatura ni plagas.",
+      "sources": "Citado de memoria, no consultado en línea (ciencias de primaria: necesidades de las plantas)."
+    }
+  },
+  {
     "id": "futbol",
     "title": "Fútbol: la revancha",
     "category": "ciencia",
@@ -12,7 +46,6 @@
       "title": "Cinco tiros, una cosa distinta",
       "text": "Con una pelota blanda y dos zapatos de arco, pateen 5 veces y cuenten los goles. Elijan UNA cosa para mejorar (dónde apoyar el pie, a qué lado apuntar), practiquen y vuelvan a contar. ¿Cambió?"
     },
-    "isNew": true,
     "levels": [
       [
         "⚽",

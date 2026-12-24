@@ -95,3 +95,9 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Simplificado: sin altura, efecto, rebotes, faltas ni fuera de juego; la mejora por entrenar es instantánea (en la vida real es gradual, y la ficha lo dice).
 - Fuente: citado de memoria, no consultado en línea.
 - Penales: azar en la elección del arquero; el rival aprende el lado repetido (2 de los últimos 3). Las pistas del cuerpo son una simplificación: en la vida real son mucho menos claras.
+
+## huerto
+- Hecho: las plantas necesitan agua, luz, aire y temperatura adecuada; el exceso de agua deja las raíces sin oxígeno; las suculentas almacenan agua.
+- Modelo: agua en la tierra 0-6; secado sol 2, sombra/nube 1; lluvia +2; rango de agua y preferencia de sol por planta; 5 días buenos = cosecha.
+- Simplificado: tiempos muy acortados, sin temperatura, abono ni plagas; la preferencia de sombra de lechuga y helecho se presenta como regla.
+- Fuente: citado de memoria, no consultado en línea.
