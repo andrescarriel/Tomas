@@ -208,6 +208,10 @@
     }
   };
 
+  /* carga scripts propios una sola vez (p. ej. la biblioteca 3D, solo al abrir un juego que la usa) */
+  const loading = {};
+  WE.need = (...srcs) => srcs.reduce((p, src) => p.then(() => loading[src] || (loading[src] = new Promise((ok, fail) => { const s = el('script', { src }); s.onload = ok; s.onerror = () => { delete loading[src]; s.remove(); fail(new Error(src)); }; document.head.append(s); }))), Promise.resolve());
+
   /* ---------- escena canvas: mundo lógico W×H escalado a la pantalla, Pointer Events ---------- */
   WE.scene = function (host, o) {
     const W = o.w || 1000, H = o.h || 600, c = el('canvas', { 'aria-label': o.label || 'Escena del juego', role: 'img' });

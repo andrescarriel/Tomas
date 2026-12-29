@@ -9,7 +9,8 @@ const shots = process.argv[2], srv = await serve(8162), b = await chromium.launc
 const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALLA ') + m); if (!c) fails.push(m); };
 // en cada jugada hay al menos un pase libre al empezar, en todos los niveles
 for (let n = 1; n <= 3; n++) ok(F.PLAYS.every(p => [1, 2].some(k => F.free(p[0], p[k], F.DEFS.slice(0, n)))), `con ${n} defensa(s), toda jugada empieza con algún pase libre`);
-const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); page.on('pageerror', e => fails.push('error JS: ' + e.message));
+const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); await page.addInitScript(() => { window.WE_NO3D = true; });   // reglas y partidos completos en la cancha plana (el 3D se prueba en futbol3d.mjs)
+page.on('pageerror', e => fails.push('error JS: ' + e.message));
 const S = async () => JSON.parse(await page.locator('#stage').getAttribute('data-f'));
 const tap = async (x, y) => { const q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * x / 1000, q.y + q.height * y / 600); await page.waitForTimeout(60); };
 const btn = n => page.locator('#controls').getByRole('button', { name: new RegExp(n + '$') });

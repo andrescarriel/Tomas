@@ -349,19 +349,46 @@ WE.register('futbol', {
       if (q.phase !== 'end') {
         ctx.save(); const kx = 340 + r * 95, ky = 488 + r * 6; ctx.translate(kx + hint * 16, ky); ctx.rotate(hint * .34); kicker(ctx, 0, 0, q.kit, q.num, q.phase === 'run' ? q.t : 0, swing); ctx.restore();
         if (saving && L < 2 && q.phase === 'ready') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 3); ctx.beginPath(); ctx.arc(kx + 66, ky - 100, 24, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(kx + 66 + s * 8 + hint * 7, ky - 100, 5, 0, 7); ctx.fill(); } }
-        ctx.fillStyle = 'rgba(22,38,74,.9)'; A.rr(ctx, 700, 520, 270, 62, 18); ctx.fill(); txt(ctx, (saving ? 'Patea el ' : 'Pateas: ') + q.num, 835, 551, 30, '#fff');
       }
+      penHud(ctx);
+    }
+    function penHud(ctx) {
+      const q = st.pen, mine = US(), theirs = THEM(), saving = q.turn === 'save';
+      if (q.phase !== 'end') { ctx.fillStyle = 'rgba(22,38,74,.9)'; A.rr(ctx, 700, 520, 270, 62, 18); ctx.fill(); txt(ctx, (saving ? 'Patea el ' : 'Pateas: ') + q.num, 835, 551, 30, '#fff'); }
       /* marcador de la tanda */
       for (const [row, list, kit] of [[0, q.mine, mine], [1, q.theirs, theirs]]) { const y = 30 + row * 38, n = Math.max(5, list.length); ctx.fillStyle = 'rgba(255,255,255,.93)'; line(ctx, 3); A.rr(ctx, 320, y - 17, 70 + n * 34, 34, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = kit.a; ctx.fillRect(330, y - 11, 22, 22); ctx.fillStyle = kit.b; if (kit === TEAMS[0]) ctx.fillRect(330, y - 3, 22, 7); else ctx.fillRect(330, y - 11, 22, 8); line(ctx, 2); ctx.strokeRect(330, y - 11, 22, 22); for (let i = 0; i < n; i++) txt(ctx, i < list.length ? (list[i] ? '⚽' : '✖️') : '⚪', 376 + i * 34, y, 22); }
       if (q.phase === 'shown') { ctx.fillStyle = 'rgba(22,38,74,.9)'; A.rr(ctx, 300, 400, 400, 80, 24); ctx.fill(); txt(ctx, saving ? (q.saved ? '¡Atajaste!' : 'Gol de ellos') : (q.saved ? '¡La atajó!' : '¡GOOOL!'), 500, 441, 46, '#ffd60a'); }
       if (q.phase === 'end') { ctx.fillStyle = 'rgba(255,255,255,.96)'; line(ctx, 5); A.rr(ctx, 210, 170, 580, 290, 28); ctx.fill(); ctx.stroke(); txt(ctx, q.result, 500, 220, 46); txt(ctx, q.score, 500, 284, 60); txt(ctx, '💡 Para la próxima', 500, 350, 28); const parts = q.tip.split('. '); txt(ctx, parts[0] + (parts[1] ? '.' : ''), 500, 392, 21); if (parts[1]) txt(ctx, parts[1], 500, 424, 21); }
+    }
+    /* marcador, menú, carteles y confeti: igual en la cancha plana y encima de la vista 3D */
+    function hud(ctx, t, dt) {
+      const mine = US(), theirs = THEM();
+  if (st.mode === 'match' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 410, 4, 180, 54, 16); ctx.fill(); ctx.stroke(); for (const [x, k] of [[436, mine], [564, theirs]]) { ctx.fillStyle = k.a; ctx.fillRect(x - 12, 18, 24, 26); ctx.fillStyle = k.b; if (k === TEAMS[0]) ctx.fillRect(x - 12, 28, 24, 8); else ctx.fillRect(x - 12, 18, 24, 9); line(ctx, 3); ctx.strokeRect(x - 12, 18, 24, 26); } txt(ctx, st.us + ' - ' + st.them, 500, 32, 32); }
+      if (st.mode === 'train' && st.phase !== 'banner' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 380, 4, 240, 54, 16); ctx.fill(); ctx.stroke(); for (let i = 0; i < 5; i++) txt(ctx, i < st.hits ? '⚽' : i < st.tries ? '✖️' : '⚪', 412 + i * 44, 32, 28); }
+      /* menú y resultado: el equipo y lo que ha mejorado */
+      if ((st.phase === 'idle' || st.phase === 'end')) {
+        ctx.fillStyle = 'rgba(255,255,255,.95)'; line(ctx, 5); A.rr(ctx, 260, 110, 480, 380, 28); ctx.fill(); ctx.stroke();
+        txt(ctx, st.phase === 'end' ? st.result : US().name, 500, 156, 46);
+        if (st.phase === 'idle') { player(ctx, 678, 340, US(), t, false, -1, US().num, 2.1); txt(ctx, US().star, 678, 432, 22); }
+        if (st.phase === 'end' && st.mode === 'match') txt(ctx, st.us + ' - ' + st.them, 500, 212, 52);
+        else for (let i = 0; i < 3; i++) { txt(ctx, data.cup[L] > i ? '🏆' : '⚪', 440 + i * 60, 212, 40); }
+        stars(ctx, 296, 280, '🎯 Tiro', data.tiro); stars(ctx, 296, 326, '👟 Pase', data.pase); stars(ctx, 296, 372, '🧤 Arco', data.ataja);
+        if (st.phase === 'end' && st.tip) { txt(ctx, '💡 Para la próxima', 500, 424, 26); txt(ctx, st.tip.split('. ')[1] || st.tip, 500, 458, 22); }
+        else txt(ctx, data.cup[L] >= 3 ? '¡Copa ganada!' : 'Rival: ' + THEM().name, 450, 462, 26, THEM().a === '#ffffff' ? THEM().b : THEM().a);
+      }
+      /* cartel de transición: entra, se queda y sale */
+      const b = st.banner;
+      if (b) { const k = Math.min(1, b.t / .28), out = Math.max(0, (b.t - (b.dur - .25)) / .25), x = 500 - (1 - k) * (1 - k) * 900 + out * out * 900; ctx.fillStyle = 'rgba(22,38,74,.93)'; A.rr(ctx, x - 290, 224, 580, 150, 30); ctx.fill(); txt(ctx, b.text, x, 280, b.text.length > 14 ? 50 : 66, '#ffd60a'); txt(ctx, b.sub || '', x, 342, 34, '#fff'); }
+      for (const c of st.confetti) { c.t -= dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 420 * dt; ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 10, 10); }
+      st.confetti = st.confetti.filter(c => c.t > 0);
+
     }
     let from = null;
     /* patear: tocar la zona, o deslizar el dedo desde la pelota hacia el arco */
     function penDown(x, y) { if (cardOpen() || !st.pen) return; from = { x, y }; if (y >= GY - 30 && y <= GY + GH + 10 && x >= GX - 40 && x <= GX + GW + 40) { from = null; choose(zoneAt(x, y)); } }
     function penUp(x, y) { const a = from; from = null; if (!a || !st.pen || cardOpen() || a.y < 420 || a.y - y < 50) return; const dy = a.y - y, gx = SPOT.x + (x - a.x) * ((SPOT.y - 250) / dy); choose(zoneAt(gx, dy > 190 ? GY + 40 : GY + GH - 40)); }
 
-    const scene = api.scene({
+    const flat = () => api.scene({
       label: 'Una cancha de fútbol vista desde arriba. Para atacar, toca a un compañero para pasarle o toca el arco para patear. Para atajar, toca el lado del arco donde quieres que se tire tu arquero',
       down: (x, y) => st.mode === 'pen' ? penDown(x, y) : tap(x, y),
       up: (x, y) => { if (st.mode === 'pen') penUp(x, y); },
@@ -398,29 +425,27 @@ WE.register('futbol', {
           if (st.mode !== 'menu' && st.train !== 'pase') player(ctx, F.KEEP_X, st.keeper, '#2fbf71', t, st.phase === 'flying', -1);
           if (st.mode !== 'menu') ball(ctx, st.ball.x, st.ball.y, t, st.phase === 'flying');
         }
-        if (st.mode === 'match' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 410, 4, 180, 54, 16); ctx.fill(); ctx.stroke(); for (const [x, k] of [[436, mine], [564, theirs]]) { ctx.fillStyle = k.a; ctx.fillRect(x - 12, 18, 24, 26); ctx.fillStyle = k.b; if (k === TEAMS[0]) ctx.fillRect(x - 12, 28, 24, 8); else ctx.fillRect(x - 12, 18, 24, 9); line(ctx, 3); ctx.strokeRect(x - 12, 18, 24, 26); } txt(ctx, st.us + ' - ' + st.them, 500, 32, 32); }
-        if (st.mode === 'train' && st.phase !== 'banner' && st.phase !== 'end') { ctx.fillStyle = 'rgba(255,255,255,.92)'; line(ctx, 4); A.rr(ctx, 380, 4, 240, 54, 16); ctx.fill(); ctx.stroke(); for (let i = 0; i < 5; i++) txt(ctx, i < st.hits ? '⚽' : i < st.tries ? '✖️' : '⚪', 412 + i * 44, 32, 28); }
-        /* menú y resultado: el equipo y lo que ha mejorado */
-        if ((st.phase === 'idle' || st.phase === 'end')) {
-          ctx.fillStyle = 'rgba(255,255,255,.95)'; line(ctx, 5); A.rr(ctx, 260, 110, 480, 380, 28); ctx.fill(); ctx.stroke();
-          txt(ctx, st.phase === 'end' ? st.result : US().name, 500, 156, 46);
-          if (st.phase === 'idle') { player(ctx, 678, 340, US(), t, false, -1, US().num, 2.1); txt(ctx, US().star, 678, 432, 22); }
-          if (st.phase === 'end' && st.mode === 'match') txt(ctx, st.us + ' - ' + st.them, 500, 212, 52);
-          else for (let i = 0; i < 3; i++) { txt(ctx, data.cup[L] > i ? '🏆' : '⚪', 440 + i * 60, 212, 40); }
-          stars(ctx, 296, 280, '🎯 Tiro', data.tiro); stars(ctx, 296, 326, '👟 Pase', data.pase); stars(ctx, 296, 372, '🧤 Arco', data.ataja);
-          if (st.phase === 'end' && st.tip) { txt(ctx, '💡 Para la próxima', 500, 424, 26); txt(ctx, st.tip.split('. ')[1] || st.tip, 500, 458, 22); }
-          else txt(ctx, data.cup[L] >= 3 ? '¡Copa ganada!' : 'Rival: ' + THEM().name, 450, 462, 26, THEM().a === '#ffffff' ? THEM().b : THEM().a);
-        }
-        /* cartel de transición: entra, se queda y sale */
-        const b = st.banner;
-        if (b) { const k = Math.min(1, b.t / .28), out = Math.max(0, (b.t - (b.dur - .25)) / .25), x = 500 - (1 - k) * (1 - k) * 900 + out * out * 900; ctx.fillStyle = 'rgba(22,38,74,.93)'; A.rr(ctx, x - 290, 224, 580, 150, 30); ctx.fill(); txt(ctx, b.text, x, 280, b.text.length > 14 ? 50 : 66, '#ffd60a'); txt(ctx, b.sub || '', x, 342, 34, '#fff'); }
-        for (const c of st.confetti) { c.t -= dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 420 * dt; ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 10, 10); }
-        st.confetti = st.confetti.filter(c => c.t > 0);
+        hud(ctx, t, dt);
         if ((st.pub = (st.pub || 0) + dt) > .08) { st.pub = 0; publish(); }
       }
     });
+    const LABEL = 'Una cancha de fútbol en tres dimensiones. Para atacar, toca a un compañero para pasarle o toca el arco para patear. Para atajar, toca el lado del arco donde quieres que se tire tu arquero';
+    let scene = null, gone = false;
+    /* lo que la vista 3D necesita del juego: el estado, avanzar el tiempo, los toques y el marcador encima */
+    const hooks = () => ({
+      st, F, L, label: LABEL, TEAMS, US, THEM, num, P, data, tap, choose, penDown, penUp, zoneAt, goal: { GX, GW, GY, GH, SPOT }, cardOpen,
+      tick(dt) { if (st.mode === 'pen') { if (!cardOpen() && st.pen) penUpdate(dt); } else if (!cardOpen()) update(dt); if ((st.pub = (st.pub || 0) + dt) > .08) { st.pub = 0; publish(); } },
+      hud(ctx, t, dt) {
+        if (st.mode === 'pen') { penHud(ctx); for (const c of st.confetti) { c.t -= dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 420 * dt; ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 10, 10); } st.confetti = st.confetti.filter(c => c.t > 0); }
+        else hud(ctx, t, dt);
+      }
+    });
+    const flat2d = () => { if (!gone && api.alive()) scene = flat(); };
+    const can3d = (() => { try { return !window.WE_NO3D && !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+    if (can3d) WE.need('vendor/three.min.js', 'shared/tres.js', 'games/futbol/vista3d.js').then(() => { if (gone || !api.alive()) return; if (!WE.tres.supported()) return flat2d(); scene = WE.futbol3d(api.stage, hooks()); }).catch(flat2d);
+    else flat2d();
     menu();
     if (L === 0) api.tip('how', 'Toca a un compañero para pasarle. Toca el arco para patear.');
-    return { destroy() { scene.destroy(); } };
+    return { destroy() { gone = true; if (scene) scene.destroy(); } };
   }
 });

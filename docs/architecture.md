@@ -52,3 +52,6 @@ Cada juego tiene una ruta estable `<enlace del portal>#<id>` (p. ej. `#arena`).
 `WE.shop`: `has(id)`, `earned()`, `left()`. Artículos en `SHOP` (core.js): `[id, zona (yo|car|base), precio, tipo (av|col|emo), valor]`. Canjeados en `we.shop` (lista de ids). Los adornos `ac4-7` y colores `co6-7` amplían el explorador; `st4-11`, `pa9-11` y `fl` el garaje; `de0-7` aparecen en la base.
 
 - `api.bag(clave, n)`: variantes de un mismo reto sin repetir (ver `docs/decisions.md`, 2026-12-11). Botón `#b-dice` del portal: juego sorpresa.
+
+## Juegos en 3D
+`shared/tres.js` (`WE.tres`) crea la escena dentro del escenario: texturas por código, toques y proyección, calidad que baja sola (resolución → sombras y reflejos → menos pasto) y limpieza de memoria al salir. Los juegos lo cargan con `WE.need('vendor/three.min.js', 'shared/tres.js')`. En `futbol` las reglas viven en `game.js` y `vista3d.js` solo dibuja y traduce toques.

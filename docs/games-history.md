@@ -99,3 +99,6 @@ Pedido del adulto: versión de defensa del huerto, con personajes propios. Gana 
 
 ## valle — El valle dormido (2026-12-29)
 Pedido del adulto: «con los aprendizajes del atlas», mejorar juegos o hacer uno más RPG y más realista con capas. Tres direcciones del mismo cuadro (lado con reflejos, tres cuartos pintada, 3D con Three.js); elegida la primera. Una zona, 3 misiones. Observar: si entiende tocar para caminar, la línea del nivel del agua y los animales.
+
+## 2026-12-29 · `valle` y `futbol` en 3D
+Pedido del adulto. Observar en iPad: fluidez y temperatura, si toca bien a los jugadores, si entiende la vista detrás de su arquero y los penales.

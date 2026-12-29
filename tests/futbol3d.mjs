@@ -1,0 +1,30 @@
+// Fútbol en 3D: que cada toque sobre lo que se ve haga lo correcto (pase, tiro, atajada, penales). Las reglas completas se prueban en futbol.mjs. node tests/futbol3d.mjs [carpeta-de-capturas]
+import { createRequire } from 'node:module';
+import { serve } from '../scripts/serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const shots = process.argv[2], srv = await serve(8166), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), fails = [];
+const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALLA ') + m); if (!c) fails.push(m); };
+const page = await (await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true })).newPage(); page.on('pageerror', e => fails.push('error JS: ' + e.message)); page.setDefaultTimeout(90000);
+const S = async () => JSON.parse(await page.locator('#stage').getAttribute('data-f'));
+const card = async () => { const c = page.locator('#card:not([hidden]) #card-b'); if (await c.count()) await c.tap(); };
+const wait = async f => { for (let i = 0; i < 300; i++) { await card(); const s = await S(); if (f(s)) return s; await page.waitForTimeout(150); } return S(); };
+const btn = n => page.locator('#controls').getByRole('button', { name: new RegExp(n + '$') }).tap();
+const at = async (kind, ...args) => { const [fx, fy] = await page.evaluate(([k, a]) => document.getElementById('stage').fut3d[k](...a), [kind, args]), q = await page.locator('#stage canvas').first().boundingBox(); return [q.x + q.width * fx, q.y + q.height * fy]; };
+const touch = async (kind, ...args) => { await card(); await page.touchscreen.tap(...await at(kind, ...args)); };
+const open = async () => { await page.goto('http://127.0.0.1:8166/#futbol'); await page.reload(); await page.waitForFunction(() => document.getElementById('stage').fut3d, null, { timeout: 90000 }); await page.waitForTimeout(800); };
+await page.goto('http://127.0.0.1:8166/#futbol'); await page.waitForSelector('#stage canvas'); await page.evaluate(() => localStorage.clear()); await open();
+ok(await page.locator('#stage canvas').count() === 2, 'abre en 3D, con el marcador encima');
+await btn('Jugar'); let s = await wait(s => s.phase === 'attack'); ok(s.phase === 'attack', 'empieza el partido');
+await page.waitForTimeout(2500); s = await S(); const k = [1, 2].find(i => i !== s.carrier); await touch('pitch', s.men[k][0], s.men[k][1], .9); s = await S(); ok(s.phase === 'flying' || s.carrier === k || s.phase === 'banner', 'tocar a un compañero le pasa la pelota');
+await open(); await btn('Entrenar'); await btn('Puntería'); await wait(s => s.phase === 'attack'); await page.waitForTimeout(2500); await touch('goalMouth', 215); s = await wait(s => s.phase !== 'attack'); ok(s.phase === 'flying' || s.phase === 'banner', 'tocar el arco patea');
+s = await wait(s => s.phase === 'banner' && s.tries === 1); ok(s.tries === 1, 'el tiro termina y cuenta como intento');
+await open(); await btn('Entrenar'); await btn('Atajar'); await wait(s => s.phase === 'defend'); await page.waitForTimeout(1500); s = await S(); await touch('keepMouth', s.shotY); s = await wait(s => s.tries === 1); ok(s.tries === 1 && s.hits === 1, 'tocar el lado correcto del arco ataja');
+if (shots) await page.screenshot({ path: `${shots}/f3-atajada.png` });
+await open(); await btn('Penales'); s = await wait(s => s.pen && s.pen.phase === 'ready'); await page.waitForTimeout(2500);
+await touch('pen', 280, 266); s = await S(); ok(s.pen.zone && s.pen.zone.c === 0, 'penal: tocar a la izquierda patea a la izquierda');
+s = await wait(s => s.pen.phase === 'ready' && s.pen.mine.length === 1); await page.waitForTimeout(1200); await touch('pen', 500, 320); s = await S(); ok(s.pen.zone && s.pen.zone.c === 1, 'atajando: tocar el centro tira el arquero al centro');
+s = await wait(s => s.pen.phase === 'ready' && s.pen.theirs.length === 1); await page.waitForTimeout(1500);
+{ const [x0, y0] = await at('pen', 500, 388); const q = await page.locator('#stage canvas').first().boundingBox(), by = q.y + q.height * .86, [x1, y1] = await at('pen', 720, 200); await page.mouse.move(x0, by); await page.mouse.down(); await page.mouse.move(x0 + (x1 - x0) * .6, by + (y1 - by) * .6, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300); s = await S(); ok(s.pen.zone && s.pen.zone.c === 2, 'penal: deslizar desde la pelota hacia la derecha patea a la derecha'); }
+if (shots) await page.screenshot({ path: `${shots}/f3-penal.png` });
+console.log('  gl', JSON.stringify(await page.evaluate(() => document.getElementById('stage').fut3d.stats())));
+await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (fútbol 3D)');
