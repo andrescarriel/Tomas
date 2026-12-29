@@ -29,7 +29,7 @@ for (const vp of [{ name: 'landscape', width: 1024, height: 768 }, { name: 'port
     // responder preguntas de predicción si las hay
     const answer = async () => { const a = page.locator('#ask:not([hidden]) .btn').first(); if (await a.count()) await a.tap(); };
     await answer();
-    const box = await page.locator('#stage canvas').boundingBox();
+    const box = await page.locator('#stage canvas[role=img]').boundingBox();
     ok(box.width >= 300 && box.height >= 180, `${tag}: canvas demasiado pequeño (${box.width}×${box.height})`);
     ok(box.x >= 0 && box.x + box.width <= vp.width + 1 && box.y + box.height <= vp.height + 1, `${tag}: canvas fuera de pantalla`);
     // botones con tamaño táctil suficiente

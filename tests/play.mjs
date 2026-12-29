@@ -14,7 +14,7 @@ const cards = [];
 const closeCards = async () => { const b = page.locator('#card:not([hidden]) #card-b'); let n = 0; while (await b.count() && n++ < 8) { cards.push(await page.locator('#card-h').textContent()); await b.tap(); await page.waitForTimeout(200); } };
 const open = async (id, level) => { await page.goto(base + '#' + id); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(level).tap(); await page.waitForSelector('#stage canvas'); };
 // toque en coordenadas lógicas del mundo 1000×600
-const world = async (x, y) => { const b = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(b.x + b.width * x / 1000, b.y + b.height * y / 600); };
+const world = async (x, y) => { const b = await page.locator('#stage canvas[role=img]').boundingBox(); await page.touchscreen.tap(b.x + b.width * x / 1000, b.y + b.height * y / 600); };
 const expect = (c, m) => { if (!c) fails.push(m); };
 
 // Rampas (Explorador): altura media en pista → bandera 6; luego baja → 3 ⇒ descubrimiento "altura"
@@ -78,7 +78,7 @@ for (const t of ['Se quedan en el camino', 'Lo pequeño viaja más', 'Corriente 
 await open('arena', 2);
 await page.getByRole('button', { name: /No, diferente/ }).tap();
 for (const n of [/Roca/, /Volcán/]) { await page.locator('#controls').getByRole('button', { name: n }).tap(); await page.waitForTimeout(2600); await closeCards(); }
-{ const b = await page.locator('#stage canvas').boundingBox(), P = (x, y) => [b.x + b.width * x / 1000, b.y + b.height * y / 600];
+{ const b = await page.locator('#stage canvas[role=img]').boundingBox(), P = (x, y) => [b.x + b.width * x / 1000, b.y + b.height * y / 600];
   await page.mouse.move(...P(500, 420)); await page.mouse.down(); await page.mouse.move(...P(700, 430), { steps: 5 }); await page.mouse.move(...P(820, 430), { steps: 5 }); await page.mouse.up(); }
 await page.waitForTimeout(2600); await closeCards();
 for (const t of ['Arena de roca', 'Arena de volcán', 'Arena de conchas y coral']) expect(cards.includes(t), 'arena/lupa: faltó "' + t + '"');
@@ -126,7 +126,7 @@ await page.locator('#controls').getByRole('button', { name: /Alegría/ }).tap();
 expect(/No todos sentimos lo mismo/.test(await bubble()), 'emociones: ninguna respuesta se marca como mala → ' + await bubble()); await closeCards();
 expect(cards.includes('Dos emociones a la vez'), 'emociones: faltó "Dos emociones a la vez"');
 await open('emociones', 2);
-{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width * .7, y = b.y + b.height * .5;
+{ const b = await page.locator('#stage canvas[role=img]').boundingBox(), x = b.x + b.width * .7, y = b.y + b.height * .5;
   for (let i = 0; i < 3; i++) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(3300); await page.mouse.up(); await page.waitForTimeout(4400); } }
 await closeCards(); expect(cards.includes('Respirar para calmarse'), 'emociones: tres respiraciones debían calmar a Pipo');
 await page.getByRole('button', { name: /abrazo/ }).tap(); await page.waitForTimeout(300);
@@ -162,7 +162,7 @@ await page.locator('#controls').getByRole('button', { name: /Otra/ }).tap();
 
 // Nave: subir y bajar con toques largos hasta llegar al planeta; no se puede perder
 await open('nave', 1);
-{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+{ const b = await page.locator('#stage canvas[role=img]').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
   /* primero se deja caer: tocar el suelo es perder el viaje y volver a empezar; luego un piloto que sube cuando baja de la mitad */
   await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(200); await page.mouse.up();
   for (let i = 0; i < 40 && !/se cayó/.test(await bubble()); i++) await page.waitForTimeout(200);
@@ -174,7 +174,7 @@ expect(cards.includes('¡Aterrizaje!'), 'nave: faltó el descubrimiento de aterr
 
 // Carreritas (Ciudad): arrastrar el dedo por lodo → lavadero → garaje → pintura → túnel ⇒ "Explorador de la ciudad"
 await open('carreritas', 1);
-{ const b = await page.locator('#stage canvas').boundingBox(), P = (x, y) => [b.x + b.width * x / 1000, b.y + b.height * y / 600];
+{ const b = await page.locator('#stage canvas[role=img]').boundingBox(), P = (x, y) => [b.x + b.width * x / 1000, b.y + b.height * y / 600];
   await page.mouse.move(...P(500, 330)); await page.mouse.down();
   for (const [x, y] of [[500, 350], [200, 130], [500, 100], [800, 130], [910, 480]]) { await page.mouse.move(...P(x, y), { steps: 4 }); await page.waitForTimeout(3200); }
   await page.mouse.up(); }
@@ -383,7 +383,7 @@ await page.locator('.chap.done').first().tap(); expect(/más alto/.test(await pa
 
 // Globo (Pradera): sin fuego la canasta choca (perder); luego un piloto calienta y enfría hasta aterrizar ⇒ "El aire caliente sube" y "Si se enfría, baja"
 await open('globo', 0);
-{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-g'));
+{ const b = await page.locator('#stage canvas[role=img]').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-g'));
   await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(150); await page.mouse.up();
   for (let i = 0; i < 80 && (await d()).phase !== 'lost'; i++) await page.waitForTimeout(150);
   expect(/chocó/.test(await bubble()), 'globo: sin fuego debía chocar y perder el viaje → ' + await bubble()); await page.waitForTimeout(2600);
@@ -396,7 +396,7 @@ expect(cards.includes('El aire caliente sube') && cards.includes('Si se enfría,
 
 // Abeja (Jardín): sin toques cae y pierde el vuelo; luego un piloto de toquecitos pasa todos los huecos hasta la colmena
 await open('abeja', 0);
-{ const b = await page.locator('#stage canvas').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-b'));
+{ const b = await page.locator('#stage canvas[role=img]').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, d = async () => JSON.parse(await page.locator('#stage').getAttribute('data-b'));
   await page.mouse.click(x, y); for (let i = 0; i < 60 && (await d()).phase !== 'lost'; i++) await page.waitForTimeout(150);
   expect(/chocó/.test(await bubble()), 'abeja: sin toques debía caer y perder el vuelo → ' + await bubble()); await page.waitForTimeout(2600);
   for (let i = 0; i < 2500; i++) { const s = await d(); if (s.phase === 'done' || s.phase === 'lost') break; if (s.phase === 'ready' || (s.y > s.target + 25 && s.vy > -80)) await page.mouse.click(x, y); await page.waitForTimeout(30); } }
