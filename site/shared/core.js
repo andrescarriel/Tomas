@@ -208,6 +208,27 @@
     }
   };
 
+  /* ---------- luz y materiales en canvas 2D. La luz viene de arriba a la izquierda. art.q: 2 completo · 1 sin grano ni brillos · 0 plano ---------- */
+  const A = WE.art; A.q = 2;
+  /* aclara (k > 0) u oscurece (k < 0) un color #rrggbb o rgb(r,g,b) */
+  A.tone = (col, k) => { const c = col[0] === '#' ? null : col.match(/\d+/g), n = c ? c[0] << 16 | c[1] << 8 | c[2] : parseInt(col.slice(1), 16), t = k > 0 ? 255 : 0, m = Math.abs(k), f = v => Math.round(v + (t - v) * m); return 'rgb(' + f(n >> 16) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')'; };
+  /* relleno con volumen para algo redondo de radio r centrado en (x, y) */
+  A.vol = (ctx, x, y, r, col) => { if (!A.q) return col; const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .08, x, y, r * 1.1); g.addColorStop(0, A.tone(col, .45)); g.addColorStop(.55, col); g.addColorStop(1, A.tone(col, -.35)); return g; };
+  A.lin = (ctx, x0, y0, x1, y1, c0, c1) => { if (!A.q) return c0; const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, c0); g.addColorStop(1, c1); return g; };
+  /* elipse con volumen (u óvalo), con contorno opcional */
+  A.blob = (ctx, x, y, rx, ry, col, edge, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(1, ry / rx); ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fillStyle = A.vol(ctx, 0, 0, rx, col); ctx.fill(); ctx.restore(); if (edge !== 0) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, 7); ctx.stroke(); } };
+  /* sombra suave en el suelo */
+  A.shadow = (ctx, x, y, rx, a) => { ctx.save(); ctx.translate(x, y); ctx.scale(1, .28); if (A.q) { const g = ctx.createRadialGradient(0, 0, rx * .2, 0, 0, rx); g.addColorStop(0, 'rgba(20,26,40,' + (a || .35) + ')'); g.addColorStop(1, 'rgba(20,26,40,0)'); ctx.fillStyle = g; } else ctx.fillStyle = 'rgba(20,26,40,.18)'; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore(); };
+  /* grano de material: se pinta encima del trazo actual (tierra, madera, arena) */
+  let grainCanvas = null;
+  A.grain = (ctx, alpha) => {
+    if (A.q < 2) return;
+    if (!grainCanvas) { grainCanvas = document.createElement('canvas'); grainCanvas.width = grainCanvas.height = 128; const g = grainCanvas.getContext('2d'); let r = 11; const R = () => (r = r * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 700; i++) { g.fillStyle = R() < .5 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(R() * 128, R() * 128, .5 + R() * 1.6, 0, 7); g.fill(); } }
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat'); ctx.fill(); ctx.restore();
+  };
+  /* mide la fluidez y baja la calidad si va lento (nunca la sube durante la partida) */
+  A.meter = () => { let n = -40, sum = 0; A.q = 2; return dt => { if (window.WE_KEEPQ || !dt) return A.q; if (++n <= 0) return A.q; sum += dt; if (n >= 60) { if (sum / n > 1 / 45 && A.q) A.q--; n = 0; sum = 0; } return A.q; }; };
+
   /* carga scripts propios una sola vez (p. ej. la biblioteca 3D, solo al abrir un juego que la usa) */
   const loading = {};
   WE.need = (...srcs) => srcs.reduce((p, src) => p.then(() => loading[src] || (loading[src] = new Promise((ok, fail) => { const s = el('script', { src }); s.onload = ok; s.onerror = () => { delete loading[src]; s.remove(); fail(new Error(src)); }; document.head.append(s); }))), Promise.resolve());
