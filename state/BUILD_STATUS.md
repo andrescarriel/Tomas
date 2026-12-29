@@ -2,6 +2,11 @@
 
 Última actualización: 2026-12-11
 
+## v43 y v44 publicadas (2026-12-29)
+v44 = `1798579547-b7c5` (mismo enlace). v43: `bichos` y `lupo` con luz, sombras y materiales (`art.vol/lin/shadow/grain/meter`). v44: camino de etapas (`api.path`), `torres` (quitar, dobles, repartir, inventar) y `robot` (adivina, repetir todo, hasta la pared, inventar).
+Batería completa en verde (incluye `tests/etapas.mjs`). Sin probar en iPad real, audio nuevo sin escuchar, enlace publicado sin abrir.
+Fuera del encargo, sin hacer: etapas de Guardianes, La máquina loca y Fútbol; «La montaña» del valle.
+
 ## v42 publicada (2026-12-29): `valle` y `futbol` en 3D
 Versión `1798526383-246e`, 27 juegos, 94 archivos, mismo enlace. Batería completa en verde (incluye `tests/futbol3d.mjs` y 700 comprobaciones de humo).
 - Medido (Chromium, dibujo por software): Three.js 765 KB (~195 KB comprimido), solo al abrir esos dos juegos; valle ~280–420 llamadas y 200–315 mil triángulos; fútbol ~170 llamadas y ~100 mil.
