@@ -158,3 +158,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
 .levels.many button{min-width:56px}
 .chips{display:contents}
 .chips .btn[aria-pressed=true]{background:var(--sun)}
+
+/* camino de etapas */
+.path{position:absolute;inset:0;z-index:3;background:linear-gradient(#bfe8ff,#c9ecb4);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;gap:14px 26px;padding:16px;overflow:auto}
+.stop{position:relative;width:112px;height:112px;border-radius:50%;border:4px solid var(--ink);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--ink);box-shadow:0 6px 0 rgba(22,38,74,.25)}
+.stop:nth-child(even){transform:translateY(22px)}
+.stop + .stop::before{content:'';position:absolute;right:calc(100% + 4px);top:50%;width:22px;border-top:6px dotted var(--ink)}
+.stop i{font-style:normal;font-size:2.4rem;line-height:1.1}
+.stop b{font-size:.9rem}
+.stop.here{background:var(--sun)}
+.stop.done::after{content:'✔';position:absolute;right:-4px;top:-4px;width:30px;height:30px;border-radius:50%;background:#2fbf71;color:#fff;border:3px solid var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center}
+.path > .btn{flex-basis:100%;margin:26px calc(50% - 100px) 0}

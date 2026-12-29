@@ -55,3 +55,6 @@ Cada juego tiene una ruta estable `<enlace del portal>#<id>` (p. ej. `#arena`).
 
 ## Juegos en 3D
 `shared/tres.js` (`WE.tres`) crea la escena dentro del escenario: texturas por código, toques y proyección, calidad que baja sola (resolución → sombras y reflejos → menos pasto) y limpieza de memoria al salir. Los juegos lo cargan con `WE.need('vendor/three.min.js', 'shared/tres.js')`. En `futbol` las reglas viven en `game.js` y `vista3d.js` solo dibuja y traduce toques.
+
+## Camino de etapas y dibujo con volumen
+`api.path([[icono, nombre]], go)` da el botón «Camino», el mapa de paradas y `done()` / `next()`. `art` trae `tone`, `vol`, `lin`, `blob`, `shadow`, `grain` y `meter()` (baja la calidad si la partida va lenta).

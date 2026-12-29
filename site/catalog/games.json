@@ -413,7 +413,7 @@
     "question": "¿De cuántas formas se arma un número?",
     "concept": "Componer y descomponer números: un número se arma juntando otros más chicos, de varias formas; diez unos forman un diez y un diez se puede partir",
     "ages": "5-9",
-    "discoveries": 9,
+    "discoveries": 14,
     "status": "live",
     "mission": {
       "title": "Torres en la mesa",
@@ -714,7 +714,7 @@
     "question": "¿Cómo se le dan instrucciones a un robot?",
     "concept": "Un programa es una lista ordenada de pasos; el robot los sigue literalmente; depurar es encontrar y cambiar el paso que falla; repetir (bucle) ahorra instrucciones",
     "ages": "5-9",
-    "discoveries": 4,
+    "discoveries": 8,
     "status": "live",
     "mission": {
       "title": "El robot humano",

@@ -111,3 +111,6 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Hechos: el agua corre cuesta abajo y llena las depresiones antes de seguir; germinar pide agua, aire y temperatura; la planta pide luz para crecer; los animales viven donde hay alimento, refugio y sitio de cría.
 - Simplificado: cauce en escalones, recuperación en minutos, sombra = no crece, cada animal pide una cosa.
 - Fuente: citado de memoria, no consultado en línea.
+
+## Etapas de torres y robot (2026-12-29)
+Restar, doble, reparto en dos partes iguales y paridad (torres); traza de un programa, bucle sobre una secuencia y «repetir hasta» una condición (robot). Modelos exactos, sin simplificaciones físicas.

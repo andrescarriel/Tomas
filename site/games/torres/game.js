@@ -2,7 +2,8 @@
    Modelo: un número es una cantidad de bloques iguales. Armar N con piezas = sumar; hay varias formas de armar el mismo N (descomposición).
    Diez unos forman un diez (se funden) y un diez se puede partir en diez unos: es la base del sistema decimal.
    La torre tiene el tamaño exacto: si una pieza se pasa, rebota y no entra (el error es una pista). Sin reloj ni puntos.
-   Niveles: 0 hasta 5 · 1 hasta 10 · 2 hasta 20 · 3 decenas hasta 100. Centenas: pendiente. */
+   Niveles: 0 hasta 5 · 1 hasta 10 · 2 hasta 20 · 3 decenas hasta 100. Centenas: pendiente.
+   Camino de etapas (cada una una idea): armar · quitar (restar) · dobles · repartir entre dos (pares e impares) · inventar un reto para otra persona. */
 WE.register('torres', {
   mount(api) {
     const L = api.level, A = api.art, INK = '#16264a';
@@ -26,6 +27,119 @@ WE.register('torres', {
     const publish = () => { api.stage.dataset.t = JSON.stringify({ n: st.ch.n, total: total(), tray: tray(), found: st.found.length, w: st.ch.w, ord: st.found.reduce((a, f) => a + f.ord.length, 0), en: st.en || 0 }); };   // para las pruebas automáticas
     const once = (k, t) => api.tip(k, t);   // consejos: una sola vez en la vida del juego
 
+    /* ---------- etapas nuevas: cada una trae una idea ---------- */
+    const STAGES = [['🧱', 'Armar'], ['➖', 'Quitar'], ['👯', 'Dobles'], ['⚖️', 'Repartir'], ['✏️', 'Inventar']];
+    const QUITAR = [
+      [{ n: 5, m: 3, p: [1] }, { n: 4, m: 1, p: [1, 2] }, { n: 5, m: 2, p: [2, 1] }],
+      [{ n: 10, m: 7, p: [1, 2] }, { n: 9, m: 4, p: [2, 3] }, { n: 10, m: 4, p: [3, 2] }],
+      [{ n: 15, m: 10, p: [5, 1] }, { n: 20, m: 12, p: [5, 2, 1] }, { n: 18, m: 9, p: [3, 5] }],
+      [{ n: 50, m: 30, p: [10] }, { n: 70, m: 40, p: [10, 20] }, { n: 100, m: 50, p: [20, 10] }]
+    ][L];
+    const DOBLES = [
+      [{ k: 1, p: [1] }, { k: 2, p: [1, 2] }, { k: 3, p: [1, 2] }],
+      [{ k: 3, p: [1, 2, 3] }, { k: 4, p: [2] }, { k: 5, p: [1, 5] }],
+      [{ k: 6, p: [2, 3] }, { k: 8, p: [2, 5, 1] }, { k: 10, p: [5, 10] }],
+      [{ k: 20, p: [10] }, { k: 30, p: [10, 20] }, { k: 50, p: [10, 50] }]
+    ][L];
+    /* u = de cuánto en cuánto se reparte; el tercero es impar: sobra uno */
+    const REPARTIR = [[{ n: 4, u: 1 }, { n: 2, u: 1 }, { n: 5, u: 1 }], [{ n: 6, u: 1 }, { n: 8, u: 1 }, { n: 9, u: 1 }], [{ n: 14, u: 1 }, { n: 16, u: 1 }, { n: 15, u: 1 }], [{ n: 40, u: 10 }, { n: 60, u: 10 }, { n: 50, u: 10 }]][L];
+    const INVENTAR = [{ p: [1, 2], max: 5, min: 2 }, { p: [1, 2, 3, 5], max: 10, min: 3 }, { p: [1, 2, 5, 10], max: 20, min: 6 }, { p: [10, 20, 50], max: 100, min: 20 }][L];
+    let path = null; const ex = { i: 0, ch: null, cut: 0, got: [], a: 0, b: 0, mine: null, wait: false };
+    const sum = a => a.reduce((x, y) => x + y, 0);
+    function publishEx() {
+      const c = ex.ch, at = path.at;
+      api.stage.dataset.t = JSON.stringify(at === 1 ? { stage: at, i: ex.i, n: c.n - sum(ex.got), m: c.m, tray: c.p } : at === 2 ? { stage: at, i: ex.i, n: 2 * c.k, total: sum(ex.got), tray: c.p }
+        : at === 3 ? { stage: at, i: ex.i, pile: c.n - ex.a - ex.b, a: ex.a, b: ex.b, u: c.u } : { stage: at, mine: ex.mine ? sum(ex.mine) : 0, total: sum(ex.got), tray: INVENTAR.p });
+    }
+    function loadStage() {
+      const at = path.at;
+      ex.got = []; ex.a = ex.b = 0; ex.mine = null; ex.wait = false; st.win = 0; st.shake = 0; st.en = 0;
+      ex.ch = at === 1 ? QUITAR[ex.i] : at === 2 ? DOBLES[ex.i] : at === 3 ? REPARTIR[ex.i] : INVENTAR;
+      for (const b of [prev, fwd, next, done, hammer, eng]) if (b) b.hidden = true;
+      ready.hidden = at !== 4; spare.hidden = at !== 3; onward.hidden = true;
+      publishEx();
+      api.intro(at === 1 ? 'Quita bloques hasta que queden los del número.' : at === 2 ? 'Arma dos torres iguales a la pequeña.' : at === 3 ? 'Reparte los bloques. Los dos deben quedar iguales.' : 'Arma la torre que quieras y toca listo.');
+    }
+    function goStage() { ex.i = 0; if (path.at === 0) { for (const b of [prev, fwd]) b.hidden = false; ready.hidden = spare.hidden = onward.hidden = true; load(); } else loadStage(); }
+    /* un reto de etapa logrado: festejar y pasar al siguiente; al tercero, se abre la parada que sigue */
+    function solvedEx(say, disc) {
+      ex.wait = true; st.win = 2.4; api.sfx('good'); publishEx(); api.say(say);
+      const go = () => {
+        if (path.at === 4) { api.after(1400, loadStage); return; }
+        if (ex.i < 2) { api.after(1400, () => { ex.i++; loadStage(); }); return; }
+        path.done(); ready.hidden = spare.hidden = true; onward.hidden = !path.more; done.hidden = false; api.say('¡Lograste esta parada! Se abrió la que sigue.');
+      };
+      api.after(1500, () => disc(go));
+    }
+    function addEx(v) {
+      if (ex.wait || st.win > 0) return;
+      const at = path.at, c = ex.ch, t = sum(ex.got);
+      if (at === 1) {
+        if (c.n - t - v < c.m) { st.shake = .4; api.sfx('drop'); api.say('Así quitas de más. Prueba con una pieza más chica.'); return; }
+        ex.got.push(v); api.sfx('pop'); publishEx();
+        if (c.n - sum(ex.got) === c.m) solvedEx('¡Justo! Quitaste lo que sobraba.', go => api.discover('quita', '➖', 'Quitar es restar', 'Si quitas bloques quedan menos. Lo que queda más lo que quitaste es lo que había.', go));
+        return;
+      }
+      const goal = at === 2 ? 2 * c.k : at === 4 && ex.mine ? sum(ex.mine) : c.max;
+      if (t + v > goal) { st.shake = .4; api.sfx('drop'); api.say('¡Se pasa! Sobran bloques. Prueba con una pieza más chica.'); return; }
+      ex.got.push(v); api.sfx('pop'); publishEx();
+      if (at === 2 && sum(ex.got) === goal) solvedEx('¡Dos torres iguales! Eso es el doble.', go => api.discover('doble', '👯', 'El doble', 'El doble es dos veces lo mismo. Dos manos tienen el doble de dedos que una.', go));
+      if (at === 4 && ex.mine && sum(ex.got) === goal) {
+        const key = a => a.slice().sort((x, y) => x - y).join('+');
+        if (key(ex.got) === key(ex.mine)) { api.say('Esas son las mismas piezas. Busca otra manera.'); ex.got = []; publishEx(); return; }
+        solvedEx('¡Mismo número con otras piezas! Ahora inventa tú.', go => api.discover('autor', '✏️', 'Invento retos', 'Inventaste un reto para otra persona, y lo resolvió de otra manera.', go));
+      }
+    }
+    function give(side) {
+      if (ex.wait || st.win > 0) return; const c = ex.ch;
+      if (c.n - ex.a - ex.b < c.u) return; ex[side] += c.u; api.sfx('pop'); publishEx(); check();
+    }
+    function check() {
+      const c = ex.ch, pile = c.n - ex.a - ex.b;
+      if (pile === 0 && ex.a === ex.b) solvedEx('¡Iguales! A cada uno le tocó lo mismo.', go => api.discover('reparte', '⚖️', 'Repartir en partes iguales', 'Repartir es dar de a uno hasta que no quede nada y todos tengan lo mismo.', go));
+      else if (pile === 0) api.say('Uno tiene más. Toca su torre para quitarle y dáselo al otro.');
+      else if (pile === c.u && ex.a === ex.b && (c.n / c.u) % 2) api.say('Queda uno solo. Si no se puede repartir, toca sobra uno.');
+    }
+    function tapStage(x, y) {
+      if (path.at === 3) { const side = x < 500 ? 'a' : 'b'; if (y > 440) give(side); else if (!ex.wait && ex[side]) { ex[side] -= ex.ch.u; api.sfx('tap'); publishEx(); } return; }
+      const tr = ex.ch.p; if (y > 470) { for (let i = 0; i < tr.length; i++) if (Math.abs(x - tx(i, tr.length)) < Math.min(72, 440 / tr.length)) return addEx(tr[i]); return; }
+      if (x > 200 && x < 820 && !ex.wait && ex.got.length) { ex.got.pop(); api.sfx('tap'); publishEx(); }
+    }
+    function cube(ctx, x, y, cs, col, ghost) { A.rr(ctx, x + 1, y + 1, cs - 2, cs - 2, cs * .22); if (ghost) { ctx.setLineDash([6, 5]); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#8d99ae'; ctx.stroke(); ctx.setLineDash([]); } else { ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = Math.max(2, cs * .08); ctx.strokeStyle = INK; ctx.stroke(); } }
+    /* columnas de 10, de abajo hacia arriba, centradas en cx */
+    const column = (cx, count, cs) => { const x0 = cx - Math.max(1, Math.ceil(count / 10)) * (cs + 4) / 2; return k => [x0 + Math.floor(k / 10) * (cs + 4), 440 - (k % 10 + 1) * cs]; };
+    const card = (ctx, x, y, w, h) => { ctx.fillStyle = '#fff'; A.rr(ctx, x, y, w, h, 24); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); };
+    function drawStage(ctx, t) {
+      const at = path.at, c = ex.ch, sh = st.shake > 0 ? Math.sin(t * 60) * 6 : 0, up = st.win > 0 ? -Math.abs(Math.sin(t * 7)) * 12 : 0, size = n => n <= 10 ? 38 : n <= 20 ? 36 : 28;
+      if (at !== 4) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(440 + i * 60, 30, 14, 0, 7); ctx.fillStyle = i < ex.i || (i === ex.i && ex.wait) ? '#2fbf71' : i === ex.i ? '#ffd60a' : '#fff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
+      ctx.save(); ctx.translate(sh, up);
+      if (at === 1) {
+        const left = c.n - sum(ex.got), cs = size(c.n), cell = column(470, c.n, cs);
+        for (let k = 0; k < c.n; k++) { const [x, y] = cell(k); cube(ctx, x, y, cs, '#3aa0e8', k >= left); if (k >= left) { ctx.strokeStyle = '#e63946'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + cs * .3, y + cs * .3); ctx.lineTo(x + cs * .7, y + cs * .7); ctx.moveTo(x + cs * .7, y + cs * .3); ctx.lineTo(x + cs * .3, y + cs * .7); ctx.stroke(); } }
+        if (left) { const [x, y] = cell(left - 1); face(ctx, x + cs / 2, y + cs / 2, cs, left); }
+        card(ctx, 70, 150, 170, 200); txt(ctx, 'Que queden', 155, 190, 24); txt(ctx, c.m, 155, 300, 90);
+        card(ctx, 700, 190, 200, 120); txt(ctx, 'Hay ' + left, 800, 265, 46);
+      } else if (at === 2) {
+        const n = 2 * c.k, cs = size(c.k), L2 = column(400, c.k, cs), R2 = column(640, c.k, cs), cell = k => k < c.k ? L2(k) : R2(k - c.k);
+        for (let k = 0; k < n; k++) { const [x, y] = cell(k); cube(ctx, x, y, cs, '#fff', true); }
+        let k = 0; for (const v of ex.got) { for (let i = 0; i < v; i++, k++) { const [x, y] = cell(k); cube(ctx, x, y, cs, COL[v] || '#3aa0e8'); } const [x, y] = cell(k - 1); face(ctx, x + cs / 2, y + cs / 2, cs, v); }
+        card(ctx, 40, 90, 200, 370); txt(ctx, c.k, 140, 150, 56); const ms = c.k <= 10 ? 24 : 20, m = column(140, c.k, ms); for (let i = 0; i < c.k; i++) { const [x, y] = m(i); cube(ctx, x, y, ms, '#ffb703'); }
+        txt(ctx, sum(ex.got) + ' / ' + (st.win > 0 ? n : '?'), 860, 260, 40, '#5a6785');
+      } else if (at === 3) {
+        const pile = c.n - ex.a - ex.b, units = c.n / c.u, cs = units <= 10 ? 36 : 30;
+        for (let i = 0; i < units; i++) { const row = units > 10 ? Math.floor(i / 8) : 0, per = units > 10 ? 8 : units, x = 500 - per * (cs + 5) / 2 + (i % per) * (cs + 5), y = 70 + row * (cs + 5); cube(ctx, x, y, cs, '#b388eb', i >= pile / c.u); }
+        for (const [side, cx, col] of [['a', 250, '#3aa0e8'], ['b', 750, '#ff7f50']]) { const have = ex[side] / c.u, cell = column(cx, Math.max(have, 1), cs); for (let k = 0; k < have; k++) { const [x, y] = cell(k); cube(ctx, x, y, cs, col); } if (have) { const [x, y] = cell(have - 1); face(ctx, x + cs / 2, y + cs / 2, cs, have); } txt(ctx, ex[side], cx + 130, 420, 44);
+          card(ctx, cx - 140, 462, 280, 122); A.rr(ctx, cx - 120, 478, 90, 90, 22); ctx.fillStyle = col; ctx.fill(); ctx.stroke(); face(ctx, cx - 75, 522, 80, 2); txt(ctx, '+' + c.u, cx + 56, 538, 52); }
+      } else {
+        const mine = ex.mine, goal = mine ? sum(mine) : c.max, cs = size(goal), cell = column(500, goal, cs);
+        for (let k = 0; k < goal; k++) { const [x, y] = cell(k); cube(ctx, x, y, cs, '#fff', true); }
+        tower(ctx, ex.got, cell, cs, t, st.win > 0);
+        card(ctx, 50, 150, 170, 200); txt(ctx, mine ? 'Arma el' : 'Mi torre', 135, 190, 26); txt(ctx, mine ? sum(mine) : sum(ex.got), 135, 300, 80);
+        if (mine) { card(ctx, 760, 70, 180, 380); txt(ctx, 'La mía', 850, 108, 26); const ms = goal <= 20 ? 14 : 11, m = k => [850 - Math.ceil(goal / 10) * (ms + 2) / 2 + Math.floor(k / 10) * (ms + 2), 420 - (k % 10 + 1) * ms]; tower(ctx, mine, m, ms, t, false); }
+      }
+      ctx.restore();
+      if (at !== 3) { const tr = c.p, w = Math.min(120, 800 / tr.length); tr.forEach((v, i) => { const x = tx(i, tr.length); ctx.fillStyle = COL[v]; A.rr(ctx, x - w / 2 + 6, 480, w - 12, 104, 20); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); face(ctx, x, 512, 50, v); txt(ctx, (at === 1 ? '−' : '') + v, x, 574, 34); }); }
+    }
     function load() {
       st.ch = (api.bag('t' + st.idx, 2) ? ALT : SETS)[st.idx]; st.got = []; st.found = []; st.units = 0; st.win = 0; st.done = false; st.en = 0; st.eq = null; eng.hidden = true; next.hidden = true; done.hidden = true; hammer.hidden = !st.ch.brk; publish();
       api.intro(st.ch.max ? 'Arma este número con solo dos piezas.' : 'Arma este número con las piezas de abajo.');
@@ -66,7 +180,7 @@ WE.register('torres', {
         const more = () => {
           if (st.done) { st.got = []; publish(); return; }
           if (st.found.length < ch.w) { st.got = []; publish(); api.say('¿Hay otra forma? Arma el mismo número de manera distinta.'); return; }
-          st.done = true; st.got = []; publish(); api.best(st.idx + 1); next.hidden = false; done.hidden = false; api.say('¡Lo armaste de todas las formas que buscábamos! ¿Vamos con otro número?');
+          st.done = true; st.got = []; publish(); api.best(st.idx + 1); if (api.mark() >= 2) path.done(); next.hidden = false; done.hidden = false; api.say('¡Lo armaste de todas las formas que buscábamos! ¿Vamos con otro número?');
         };
         api.discover('arma', '🧱', 'Los números se arman', 'Un número grande está hecho de números más chicos. Juntarlos es sumar.', () => {
           const a = () => st.found.length >= 2 ? api.discover('formas', '🔀', 'Hay muchas formas', 'El mismo número se puede armar de varias maneras. Todas valen lo mismo.', b) : b();
@@ -118,17 +232,31 @@ WE.register('torres', {
     const fwd = api.button('▶', 'Otro', () => { api.sfx('tap'); st.idx = (st.idx + 1) % SETS.length; load(); });
     const next = api.button('▶', 'Siguiente', () => { api.sfx('tap'); st.idx = (st.idx + 1) % SETS.length; load(); }, 'go');
     const done = api.button('🏠', 'Terminar', () => api.home());
-    api.controls.append(prev, fwd, hammer, eng, next, done);
+    const ready = api.button('✅', '¡Listo!', () => {
+      if (path.at !== 4 || ex.mine || ex.wait) return;
+      if (sum(ex.got) < INVENTAR.min) { api.sfx('oops'); api.say('Hazla un poco más alta.'); return; }
+      ex.mine = ex.got; ex.got = []; ready.hidden = true; api.sfx('go'); publishEx(); api.say('Pásale el iPad a otra persona. Debe armar tu número con otras piezas.');
+    }, 'go');
+    const spare = api.button('☝️', 'Sobra uno', () => {
+      if (path.at !== 3 || ex.wait) return; const c = ex.ch;
+      if (c.n - ex.a - ex.b === c.u && ex.a === ex.b) solvedEx('¡Sí! Con un número impar siempre sobra uno.', go => api.discover('sobra', '☝️', 'Pares e impares', 'Los números pares se reparten justo entre dos. En los impares siempre sobra uno.', go));
+      else { api.sfx('oops'); api.say('Todavía se puede repartir más. Da de a uno a cada lado.'); }
+    });
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
+    path = api.path(STAGES, goStage); if (api.mark() >= 2 && !path.isDone(0)) path.done();
+    api.controls.append(path.button, prev, fwd, hammer, ready, spare, eng, next, onward, done);
 
     const scene = api.scene({
       label: 'Una torre vacía con la forma de un número y piezas de bloques abajo. Toca una pieza para subirla a la torre; toca la torre para quitar la última',
       down(x, y) {
+        if (path.at) return tapStage(x, y);
         const tr = tray(); if (y > 470) { for (let i = 0; i < tr.length; i++) if (Math.abs(x - tx(i, tr.length)) < Math.min(72, 440 / tr.length)) return add(tr[i]); return; }
         if (x > 200 && x < 620 && y < 460) undo();
       },
       draw(ctx, t, dt) {
         st.win = Math.max(0, st.win - dt); st.shake = Math.max(0, st.shake - dt); st.fuse = Math.max(0, st.fuse - dt);
         ctx.fillStyle = '#eef3ff'; ctx.fillRect(0, 0, 1000, 600); ctx.fillStyle = '#d5def5'; ctx.fillRect(0, 446, 1000, 154); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 446); ctx.lineTo(1000, 446); ctx.stroke();
+        if (path.at) return drawStage(ctx, t);
         const ch = st.ch, G = geo(), sh = st.shake > 0 ? Math.sin(t * 60) * 6 : 0, up = st.win > 0 ? -Math.abs(Math.sin(t * 7)) * 14 : 0;
         ctx.save(); ctx.translate(sh, up);
         ctx.setLineDash([7, 6]); ctx.strokeStyle = '#8d99ae'; ctx.lineWidth = 3; for (let k = 0; k < ch.n; k++) { const [x, y] = G.cell(k); A.rr(ctx, x + 2, y + 2, G.cs - 4, G.cs - 4, G.cs * .22); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); } ctx.setLineDash([]);
@@ -160,7 +288,7 @@ WE.register('torres', {
         });
       }
     });
-    load();
+    goStage();
     return { destroy() { scene.destroy(); } };
   }
 });

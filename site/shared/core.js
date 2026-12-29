@@ -373,6 +373,35 @@
       /* estado propio del juego que se guarda siempre en el dispositivo (`we.keep.<juego>`): keep() lo lee, keep(v) lo guarda */
       keep(v) { const k = 'keep.' + game.id; if (v === undefined) return store.get(k, null); store.set(k, v); },
       scene(o) { return WE.scene(stage, o); },
+      /* camino de etapas: stages = [[icono, nombre]]; go(i) carga la etapa. La siguiente se abre al lograr la anterior y se puede volver a cualquiera.
+         Se guarda por juego y nivel en `we.path.<juego>.<nivel>`, aparte del resto del progreso. */
+      path(stages, go) {
+        const k = 'path.' + game.id + '.' + level, p = Object.assign({ at: 0, done: 0 }, store.get(k, {})), save = () => store.set(k, p);
+        p.at = Math.max(0, Math.min(p.at | 0, p.done | 0, stages.length - 1));
+        const button = api.button(stages[p.at][0], 'Camino', () => { WE.sfx('tap'); show(); });
+        const label = () => { button.firstChild.textContent = stages[p.at][0]; button.setAttribute('aria-label', 'Camino de etapas: ' + stages[p.at][1]); };
+        function show() {
+          const panel = el('div', { cls: 'path', role: 'dialog', 'aria-label': 'Camino de etapas' });
+          stages.forEach(([icon, name], i) => {
+            const locked = i > p.done, b = el('button', { cls: 'stop' + (i === p.at ? ' here' : '') + (i < p.done ? ' done' : ''), 'aria-label': name + (locked ? ' (cerrada)' : ''), on: { click() {
+              if (!alive()) return; if (locked) { WE.sfx('oops'); api.say('Esa parada se abre cuando logres la anterior.'); return; }
+              WE.sfx('pop'); p.at = i; save(); label(); panel.remove(); go(i); } } }, el('i', null, locked ? '🔒' : icon), el('b', null, name));
+            panel.append(b);
+          });
+          panel.append(el('button', { cls: 'btn', on: { click() { WE.sfx('tap'); panel.remove(); } } }, 'Volver'));
+          stage.querySelectorAll('.path').forEach(n => n.remove()); stage.append(panel);
+        }
+        label();
+        return {
+          button, show,
+          get at() { return p.at; },
+          /* la etapa actual quedó lograda */
+          done() { if (p.at >= p.done) { p.done = p.at + 1; save(); } },
+          isDone(i) { return i < p.done; },
+          next() { if (p.at + 1 < stages.length && p.at < p.done) { p.at++; save(); label(); go(p.at); } },
+          get more() { return p.at + 1 < stages.length; }
+        };
+      },
       after(ms, f) { setTimeout(() => { if (alive()) f(); }, ms); },
       has(id) { return found(game.id).includes(id); },
       home() { if (alive()) $('b-home').onclick(); },

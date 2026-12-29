@@ -102,3 +102,6 @@ Pedido del adulto: «con los aprendizajes del atlas», mejorar juegos o hacer un
 
 ## 2026-12-29 · `valle` y `futbol` en 3D
 Pedido del adulto. Observar en iPad: fluidez y temperatura, si toca bien a los jugadores, si entiende la vista detrás de su arquero y los penales.
+
+## 2026-12-29 · Aspecto de `bichos` y `lupo`; etapas de `torres` y `robot`
+Observar: si entiende el candado del camino, si «quitar» y «repartir» se entienden sin leer, si usa «repetir todo» y «hasta la pared».
