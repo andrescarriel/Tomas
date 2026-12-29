@@ -1,5 +1,39 @@
 [
   {
+    "id": "valle",
+    "title": "El valle dormido",
+    "category": "mundo",
+    "question": "¿Cómo vuelve la vida a un valle seco?",
+    "concept": "Causa y efecto en cadena: el agua baja, las semillas necesitan humedad y luz, y los animales un lugar donde quedarse",
+    "ages": "5-9",
+    "discoveries": 7,
+    "status": "live",
+    "mission": {
+      "title": "¿Por dónde baja el agua?",
+      "text": "Con un adulto, en tierra o arena, hagan una lomita y un canal. Echen un poco de agua arriba. ¿Por dónde va? ¿Qué pasa si hay un hoyo en el camino?"
+    },
+    "isNew": true,
+    "levels": [
+      [
+        "💧",
+        "Explorador"
+      ],
+      [
+        "🌱",
+        "Inventor"
+      ],
+      [
+        "🌈",
+        "Científico"
+      ]
+    ],
+    "parents": {
+      "real": "El agua corre cuesta abajo y llena las depresiones antes de seguir. Para germinar, una semilla necesita sobre todo agua, aire y temperatura adecuada; después la planta necesita luz. Cada animal vive donde encuentra alimento, refugio y sitio para criar.",
+      "model": "Es una aventura, no una simulación de ecosistema: el cauce se cuenta en escalones, la recuperación que aquí tarda minutos tarda años, muchas semillas germinan a oscuras (aquí la sombra hace fracasar el brote por falta de luz para crecer) y cada animal pide una sola cosa.",
+      "sources": "Citado de memoria, no consultado en línea (escorrentía, germinación, hábitat)."
+    }
+  },
+  {
     "id": "huerto",
     "title": "El huerto",
     "category": "ciencia",
@@ -41,7 +75,6 @@
     "ages": "5-9",
     "discoveries": 6,
     "status": "live",
-    "isNew": true,
     "mission": {
       "title": "Visitantes de una planta",
       "text": "Con un adulto, miren una planta durante cinco minutos sin tocar nada. ¿Qué bichos llegan? ¿Cuál come hojas y cuál visita flores? Dibujen dos."

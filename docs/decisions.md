@@ -63,3 +63,4 @@
 - 2026-12-23 · Hotel: los niveles pasan a ser pisos (3 × 3 noches) en vez de una noche por botón. Las habitaciones guardadas de las noches 1-3 se conservan.
 - 2026-12-23 · Fútbol: sin reloj ni azar; partido de 4 jugadas por lado; entrenar (3 de 5) sube velocidad de tiro, de pase o alcance del arquero. Personajes y equipos propios.
 - 2026-12-24 · El huerto: días por botón (sin tiempo real), «Deshacer» antes de pasar el día, una idea por nivel (agua, luz, clima).
+- 2026-12-29 · `valle`: aventura en canvas 2D por capas (vista de lado, reflejos, sprites precalculados). Se probó una versión 3D con Three.js 0.188 (MIT) y **no se añadió**: se veía como juguete y sumaba una dependencia grande.

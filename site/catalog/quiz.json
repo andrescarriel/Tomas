@@ -1248,5 +1248,52 @@
    "a": 0,
    "why": "Las abejas y las mariquitas ayudan."
   }
+ ],
+ "valle": [
+  {
+   "q": "¿Hacia dónde corre el agua sola?",
+   "o": [
+    [
+     "⬇️",
+     "Hacia abajo"
+    ],
+    [
+     "⬆️",
+     "Hacia arriba"
+    ]
+   ],
+   "a": 0,
+   "why": "El agua baja. Por eso el cauce tiene que ir bajando."
+  },
+  {
+   "q": "¿Qué necesita una semilla para despertar?",
+   "o": [
+    [
+     "🪨",
+     "Una piedra seca"
+    ],
+    [
+     "💧",
+     "Tierra húmeda"
+    ]
+   ],
+   "a": 1,
+   "why": "Con tierra húmeda, la semilla brota."
+  },
+  {
+   "q": "¿Qué hace que un animal se quede a vivir?",
+   "o": [
+    [
+     "🏡",
+     "Comida y refugio"
+    ],
+    [
+     "📢",
+     "Que lo llamen fuerte"
+    ]
+   ],
+   "a": 0,
+   "why": "Los animales viven donde hay comida y un lugar seguro."
+  }
  ]
 }

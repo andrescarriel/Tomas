@@ -106,3 +106,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Hecho: las mariquitas comen pulgones; muchos insectos son aliados; el espantapájaros es contra aves.
 - Simplificado (de juego): paja que entretiene insectos, menta que los frena, crecimiento en segundos.
 - Fuente: citado de memoria, no consultado en línea.
+
+## valle
+- Hechos: el agua corre cuesta abajo y llena las depresiones antes de seguir; germinar pide agua, aire y temperatura; la planta pide luz para crecer; los animales viven donde hay alimento, refugio y sitio de cría.
+- Simplificado: cauce en escalones, recuperación en minutos, sombra = no crece, cada animal pide una cosa.
+- Fuente: citado de memoria, no consultado en línea.

@@ -96,3 +96,6 @@ Pedido del adulto: «Haz El huerto». Regar, sol o sombra, pasar el día; la pla
 
 ## bichos — Guardianes del huerto (2026-12-24)
 Pedido del adulto: versión de defensa del huerto, con personajes propios. Gana al tener las plantas distintas de la meta; pierde si un bicho llega al fondo; una pista. Observar: si siembra girasol primero y usa la pausa.
+
+## valle — El valle dormido (2026-12-29)
+Pedido del adulto: «con los aprendizajes del atlas», mejorar juegos o hacer uno más RPG y más realista con capas. Tres direcciones del mismo cuadro (lado con reflejos, tres cuartos pintada, 3D con Three.js); elegida la primera. Una zona, 3 misiones. Observar: si entiende tocar para caminar, la línea del nivel del agua y los animales.
