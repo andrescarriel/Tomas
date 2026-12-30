@@ -217,5 +217,33 @@ GAMES.rampas = async level => {
     ok(await page.evaluate(l => JSON.parse(localStorage.getItem('we.path.rampas.' + l)).done, level) >= stage + 1, 'rampas: progreso guardado');
   }
 };
+GAMES.fuerzas = async level => {
+  const F = () => data('f'), canvasY = async y => { const q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * .5, q.y + q.height * y / 600); };
+  /* conductor automático: el carril sin nada delante y con mejor suelo para sus ruedas */
+  const GOOD = [[1, .2, .1, .3], [.8, .9, .2, .7], [.7, .5, .8, .3]];
+  for (const stage of [1, 2, 3]) {
+    await open('fuerzas', stage, level);
+    let won = false, tries = 0;
+    while (!won && tries++ < 6) {
+      const car = [1, 0, 2, 1, 0, 2][tries - 1], wheel = [1, 2, 0, 1, 0, 2][tries - 1];
+      if (level === 2) { const g = page.locator('#controls [role="group"]'); await g.nth(1).locator('button').nth(wheel).tap(); } else await tap(200 + car * 300, 190);
+      if (tries === 1) await shot(`fuerzas-garaje-${stage}-${level}`);
+      await btn('¡Correr!'); const t0 = Date.now(); let shotted = false;
+      while (Date.now() - t0 < 60000) {
+        const say = await page.locator('#bubble-t').textContent(); if (/Tuerca|Perdiste/.test(say) && !/Mueve/.test(say)) break;
+        const raw = await page.locator('#stage').getAttribute('data-f'); if (raw) { const f = JSON.parse(raw), w = level === 2 ? wheel : [0, 1, 2][car];
+          const score = l => GOOD[w][f.lanes[l]] - (f.obs.some(o => o[1] === l && o[0] < 380 && o[2] === 'cone') ? 5 : 0) - (f.obs.some(o => o[1] === l && o[0] < 300) ? .6 : 0);
+          const best = [0, 1, 2].sort((a, b) => score(b) - score(a))[0]; await canvasY([197, 330, 463][best]);
+          if (!shotted && f.x > 1500 && tries === 1) { await shot(`fuerzas-${stage}-${level}`); shotted = true; } }
+        await page.waitForTimeout(100); await close();
+      }
+      won = /antes que Tuerca/.test(await page.locator('#bubble-t').textContent());
+      await page.waitForTimeout(1500); await close(); await page.waitForTimeout(500); await close();
+      if (!won) { await until(() => page.locator('#controls').getByRole('button', { name: /Otra$/ }).isVisible(), 6000); await btn('Otra'); }
+    }
+    ok(won, `fuerzas parada ${stage + 1} nivel ${level + 1}: se puede ganar (intento ${tries})`);
+    if (won && stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 8000), `fuerzas parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
