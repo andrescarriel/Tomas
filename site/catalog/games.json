@@ -549,7 +549,7 @@
     "question": "¿Puedes llegar hasta el globo?",
     "concept": "Juego de plataformas de pura diversión: coordinar dos manos (caminar y saltar), calcular distancias y volver a intentar. Sin vidas ni reloj; se puede perder el intento y volver a empezar",
     "ages": "5-9",
-    "discoveries": 3,
+    "discoveries": 4,
     "status": "live",
     "mission": {
       "title": "El suelo es lava",
@@ -582,7 +582,7 @@
     "question": "¿En cuántos lugares te puedes meter?",
     "concept": "Juego de pura diversión visto desde arriba: conducir siguiendo el dedo, girar y explorar lugares. Sin vidas ni reloj; se puede perder el intento y volver a empezar",
     "ages": "4-8",
-    "discoveries": 3,
+    "discoveries": 4,
     "status": "live",
     "mission": {
       "title": "Ciudad de cinta",
@@ -615,7 +615,7 @@
     "question": "¿Puedes pasar por todos los anillos?",
     "concept": "Juego de pura diversión: pulso, ritmo y anticipación al subir y bajar. Sin vidas ni reloj; si la nave toca el suelo se pierde el viaje y se vuelve a empezar",
     "ages": "4-8",
-    "discoveries": 3,
+    "discoveries": 4,
     "status": "live",
     "mission": {
       "title": "Avión de papel",
@@ -648,7 +648,7 @@
     "question": "¿Cuántas estrellas puedes atrapar?",
     "concept": "Juego de pura diversión: ritmo, anticipación y coordinación. Sin vidas ni reloj; se puede perder el intento y volver a empezar",
     "ages": "4-8",
-    "discoveries": 3,
+    "discoveries": 4,
     "status": "live",
     "mission": {
       "title": "Pista de cojines",

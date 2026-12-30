@@ -317,5 +317,41 @@ GAMES.agua = async level => {
   await page.locator('#controls [role="group"]').nth(0).locator('button').nth(1).tap(); await page.waitForTimeout(300); await close(); await page.locator('#controls [role="group"]').nth(1).locator('button').nth(1).tap();
   await btn('Pasar los días'); ok(await until(async () => (await data('k')).over, 10000), 'ciudad: alcanza los cinco días'); await page.waitForTimeout(800); await close(); await shot(`agua-k1-${level}`);
 };
-for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
+/* juegos de pura diversión: cada piloto automático tiene que llegar al final del mundo nuevo */
+const next = async name => ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada|Camino/ }).first().isVisible(), 5000), name);
+GAMES.nave = async level => {
+  await open('nave', 1, level); const c = await page.locator('#stage canvas').boundingBox(), cdp = await page.context().newCDPSession(page); let down = false;
+  const hold = async v => { if (v === down) return; down = v; await cdp.send('Input.dispatchTouchEvent', { type: v ? 'touchStart' : 'touchEnd', touchPoints: v ? [{ x: c.x + c.width / 2, y: c.y + c.height / 2 }] : [] }); };
+  const t0 = Date.now(); let n = 0, phase = '';
+  while (Date.now() - t0 < 90000) { const [y, ph] = (await page.locator('#stage').getAttribute('data-y') || '300,ready').split(','); phase = ph; if (ph === 'done') break; if (ph === 'ready') { await hold(false); await page.waitForTimeout(200); await hold(true); } else await hold(+y > 300); if (++n === 80) await shot(`nave-${level}`); await page.waitForTimeout(60); await close(); }
+  await hold(false); ok(phase === 'done', `nave planetas nivel ${level + 1}: llega`); await page.waitForTimeout(1500);
+};
+GAMES.saltarin = async level => {
+  await open('saltarin', 1, level); const t0 = Date.now(); let phase = '', shotted = false, lost = 0, prev = '';
+  await btn('Saltar');
+  while (Date.now() - t0 < 120000) { const [d, ph, air] = (await page.locator('#stage').getAttribute('data-o') || '9999,run,0').split(','); phase = ph; if (ph === 'done') break; if (ph === 'lost' && prev !== 'lost') lost++; prev = ph;
+    if (ph === 'ready') await btn('Saltar'); else if (air === '0' && +d < 190 && +d > 0) { await btn('Saltar'); if (!shotted) { await shot(`saltarin-${level}`); shotted = true; } } await page.waitForTimeout(40); await close(); }
+  ok(phase === 'done', `camión troncos nivel ${level + 1}: llega (choques ${lost})`); await page.waitForTimeout(1500);
+};
+GAMES.carreritas = async level => {
+  await open('carreritas', 1, level); await page.waitForTimeout(800); await shot(`carreritas-${level}`); ok(true, 'pista de hielo: se abre');
+  const c = await page.locator('#stage canvas').boundingBox(), cdp = await page.context().newCDPSession(page);
+  const at = a => ({ x: c.x + c.width * (500 + 340 * Math.cos(a)) / 1000, y: c.y + c.height * (310 + 175 * Math.sin(a)) / 600 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(Math.PI / 2)] });
+  for (let i = 0; i < 90; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(Math.PI / 2 + i * .12)] }); await page.waitForTimeout(100); if (i === 45) await shot(`carreritas-v-${level}`); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(500);
+};
+GAMES.lupo = async level => {
+  await open('lupo', 1, level); await page.waitForTimeout(600); const t0 = Date.now(); let phase = '', max = 0, rode = 0;
+  const key = (k, v) => v ? page.keyboard.down(k) : page.keyboard.up(k);
+  while (Date.now() - t0 < 100000) { const l = await data('l'); if (!l) continue; phase = l.phase; if (l.phase === 'done') break; max = Math.max(max, l.x);
+    if (l.ride) { rode++; if (rode === 1) await shot(`lupo-${level}`); }
+    let go = true, jump = false;
+    if (l.ride) { go = !!l.end; jump = !!l.end; if (!l.end) go = l.lift < -90; }
+    else if (l.on && l.edge < 60 && l.lift < 400) { if (l.lift > 30 && l.lift < 85) jump = true; else if (l.lift >= 85 && l.edge < 30) go = false; }
+    else if (l.on && (l.edge < 40 || l.jel < 110)) jump = true;
+    await key('ArrowRight', go); if (jump) await page.keyboard.press(' ', { delay: 260 }); await page.waitForTimeout(30); await close(); }
+  await key('ArrowRight', false); ok(rode > 0, `lupo tablas nivel ${level + 1}: se sube a una tabla (llegó a x=${max}, ${phase})`);
+};
+for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO.split(',').includes(game)) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');

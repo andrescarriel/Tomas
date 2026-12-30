@@ -1,5 +1,6 @@
 /* El camión saltarín — juego de pura diversión: saltar, dar volteretas y atrapar estrellas.
    Sin vidas ni reloj. Chocar con una roca pierde la pista y se vuelve a empezar. Cada pista termina en una meta (pausa natural).
+   Camino de etapas: la pista · los troncos (ruedan hacia el camión: hay que saltar antes).
    Único dato científico: en la Luna la gravedad es más débil, así que los saltos son más altos y lentos (aquí ×0,4 para que sea jugable; la real es ×0,17). */
 WE.register('saltarin', {
   mount(api) {
@@ -11,6 +12,9 @@ WE.register('saltarin', {
     ][L];
     const COLS = ['#e63946', '#3aa0e8', '#2fbf71', '#ffb703'], TX = 250, LEN = 9500, G = 1900 * W.g, SPEED = 300;
     const st = { col: 0, phase: 'ready', cam: 0, y: 0, vy: 0, air: false, jumps: 0, hold: false, holdT: 0, spin: 0, flip: 0, stars: 0, flips: 0, obj: [], fx: [], seed: 1, rot: 0, bump: 0, doneT: 0 };
+    const path = api.path([['🚚', 'La pista'], ['🪵', 'Los troncos']], () => api.setLevel(L)), LOGS = path.at === 1;
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+    function pass() { if (path.at || !path.isDone(0)) path.done(); onward.hidden = !path.more; }
     const amp = x => Math.min(1, Math.max(0, (x - 500) / 500), Math.max(0, (LEN - 300 - x) / 500));
     const gy = x => 455 - amp(x) * (38 * Math.sin(x / 270 + st.seed) + 22 * Math.sin(x / 120 + st.seed * 2.3));
 
@@ -24,6 +28,7 @@ WE.register('saltarin', {
         else st.obj.push({ k: 'star', x, h: 250 / (W.g < 1 ? .6 : 1) }, { k: 'star', x: x + 60, h: 40 });
         if (st.obj.length % 5 === 0) st.obj.push({ k: 'bolt', x: x + 150, h: 60 });   // rayo de turbo
       }
+      if (LOGS) st.obj.forEach(o => { if (o.k === 'rock') o.k = 'log'; else if (o.k === 'puddle') o.k = 'log'; });
       st.y = gy(TX);
     }
     function puff(x, y, col, n, up) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: (Math.random() - .5) * 320, vy: -Math.random() * up, col, life: .6 + Math.random() * .5, r: 4 + Math.random() * 6 }); }
@@ -40,7 +45,9 @@ WE.register('saltarin', {
       for (let i = 0; i < 60; i++) st.fx.push({ x: st.cam + 200 + Math.random() * 600, y: 80 + Math.random() * 120, vx: (Math.random() - .5) * 200, vy: -Math.random() * 200, col: COLS[i % 4], life: 2 + Math.random(), r: 6 + Math.random() * 5 });
       const prev = api.best(st.stars); done.hidden = false;
       api.say((prev && st.stars > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste a la meta! ¿Otra pista?'); mark = Math.max(prev, st.stars);
+      pass();
       api.after(900, () => {
+        if (LOGS) return api.discover('troncos', '🪵', 'Viene hacia ti', 'Cuando algo se acerca mientras tú avanzas, las dos velocidades se suman: llega antes y hay que saltar más pronto.');
         if (L === 2) api.discover('luna', '🌙', 'Saltos de Luna', 'En la Luna la gravedad es más débil: los saltos son más altos y más lentos que en la Tierra.');
         if (st.flips) api.discover('voltereta', '🌀', '¡Voltereta!', 'Si tocas otra vez mientras estás en el aire, el camión da una voltereta y sube un poco más.');
         api.discover('meta', '🏁', '¡A la meta!', 'Mirar lo que viene y saltar justo a tiempo. ¡Cada pista es diferente!');
@@ -50,11 +57,11 @@ WE.register('saltarin', {
     /* perder: chocar con una roca termina la pista y se vuelve a empezar (sin vidas ni castigo acumulado) */
     function lose() {
       st.phase = 'lost'; st.spin = 1; st.hold = false; api.sfx('crash');
-      api.say('¡Chocaste con la roca! Perdiste esta pista. Salta un poquito antes.');
+      api.say(LOGS ? '¡Chocaste con el tronco! Viene rodando: salta antes.' : '¡Chocaste con la roca! Perdiste esta pista. Salta un poquito antes.');
       api.after(2200, () => { if (st.phase === 'lost') { build(); st.phase = 'ready'; } });
     }
     function step(dt) {
-      { const wx0 = st.cam + TX, nx = st.obj.find(o => o.k === 'rock' && !o.hit && o.x > wx0 - 30); api.stage.dataset.o = (nx ? Math.round(nx.x - wx0) : 9999) + ',' + st.phase + ',' + (st.air ? 1 : 0); }   // para las pruebas automáticas
+      { const wx0 = st.cam + TX, nx = st.obj.find(o => (o.k === 'rock' || o.k === 'log') && !o.hit && o.x > wx0 - 30); api.stage.dataset.o = (nx ? Math.round(nx.x - wx0) : 9999) + ',' + st.phase + ',' + (st.air ? 1 : 0); }   // para las pruebas automáticas
       if (st.phase === 'lost') { st.spin = Math.max(0, st.spin - dt * 1.5); return; }
       if (st.phase === 'ready') { st.y = gy(TX); return; }
       const run = st.phase === 'run';
@@ -69,6 +76,7 @@ WE.register('saltarin', {
         if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 2);
         if (st.y >= ground && st.vy > 0) { st.y = ground; st.air = false; st.jumps = 0; st.flip = 0; st.spin = 0; st.vy = 0; api.sfx('tap'); puff(wx - 20, ground, 'rgba(255,255,255,.8)', 8, 160); }
       } else { st.y = ground; if (run && Math.random() < dt * 14) st.fx.push({ x: wx - 55, y: ground - 4, vx: -60, vy: -40, col: 'rgba(255,255,255,.6)', life: .5, r: 5 }); }
+      if (run && LOGS) for (const o of st.obj) if (o.k === 'log' && !o.hit && o.x - wx < 800) o.x -= 130 * dt;   // el tronco rueda hacia el camión
       for (const o of st.obj) {
         if (o.hit || Math.abs(o.x - wx) > 60) continue;
         if (o.k === 'bolt') { if (Math.abs(gy(o.x) - o.h - (st.y - 38)) < 70) { o.hit = true; st.turbo = 2; api.sfx('whoosh'); } }
@@ -98,8 +106,8 @@ WE.register('saltarin', {
     const horn = api.button('📯', 'Bocina', () => api.sfx('honk'));
     let mark = api.mark();
     const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
-    const again = api.button('🔁', 'Otra', () => { again.hidden = true; done.hidden = true; build(); st.phase = 'run'; api.sfx('go'); });
-    again.hidden = true; api.controls.append(color.el, horn, bj, again, done);
+    const again = api.button('🔁', 'Otra', () => { again.hidden = true; done.hidden = true; onward.hidden = true; build(); st.phase = 'run'; api.sfx('go'); });
+    again.hidden = true; api.controls.append(path.button, color.el, horn, bj, again, onward, done);
 
     const scene = api.scene({
       label: 'Un camión corre por una pista con colinas, charcos, rocas y estrellas. Toca para saltar',
@@ -132,6 +140,7 @@ WE.register('saltarin', {
           if (o.k === 'bolt') { if (!o.hit) bolt(ctx, x, y - o.h + Math.sin(t * 5 + o.x) * 4, 1.1); }
           else if (o.k === 'star') { if (!o.hit) star(ctx, x, y - o.h + Math.sin(t * 3 + o.x) * 5, 24, t); }
           else if (o.k === 'puddle') { ctx.fillStyle = o.hit ? '#3d8fc4' : '#5bc0f8'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 8, 50, 11, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+          else if (o.k === 'log') { ctx.save(); ctx.translate(x, y - 24); ctx.rotate(-o.x / 24); ctx.fillStyle = '#9a6a44'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 26, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 5); ctx.moveTo(0, 0); ctx.lineTo(24, 0); ctx.stroke(); ctx.restore(); }
           else { ctx.fillStyle = W.rock; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y - 14, 30, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); }
         }
         const slope = Math.atan2(gy(c + TX + 30) - gy(c + TX - 30), 60);
@@ -146,7 +155,7 @@ WE.register('saltarin', {
     });
 
     build();
-    api.intro(L === 2 ? '¡A la Luna! Aquí los saltos son enormes. Toca para arrancar.' : 'Toca para saltar. Toca otra vez en el aire para dar una voltereta. ¡Atrapa las estrellas!');
+    api.intro(LOGS ? 'Ahora vienen troncos rodando hacia el camión. ¡Salta antes que con las rocas!' : L === 2 ? '¡A la Luna! Aquí los saltos son enormes. Toca para arrancar.' : 'Toca para saltar. Toca otra vez en el aire para dar una voltereta. ¡Atrapa las estrellas!');
     return { destroy() { scene.destroy(); } };
   }
 });

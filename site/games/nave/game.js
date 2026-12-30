@@ -1,5 +1,6 @@
 /* La nave saltaestrellas — juego de pura diversión: tocar para subir, soltar para bajar, pasar por anillos y atrapar estrellas.
    Sin vidas ni reloj; tocar el suelo pierde el viaje y se vuelve a empezar; las rocas se rompen y solo la desvían. Cada viaje termina en un planeta (pausa natural).
+   Camino de etapas: el viaje · planetas que jalan (pasar cerca de un planeta curva el camino de la nave).
    No pretende enseñar física: en el espacio real una nave no "cae" hacia abajo de la pantalla. */
 WE.register('nave', {
   mount(api) {
@@ -11,6 +12,9 @@ WE.register('nave', {
     ][L];
     const COLS = ['#e63946', '#3aa0e8', '#2fbf71', '#ffb703'], TX = 260, LEN = 9500, SPEED = 280;
     const st = { col: 0, phase: 'ready', cam: 0, y: 300, vy: 0, hold: false, spin: 0, stars: 0, rings: 0, obj: [], fx: [], seed: 1, doneT: 0 };
+    const path = api.path([['🚀', 'El viaje'], ['🧲', 'Planetas que jalan']], () => api.setLevel(L)), PULL = path.at === 1, WR = 200;
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+    function pass() { if (path.at || !path.isDone(0)) path.done(); onward.hidden = !path.more; }
     const amp = x => Math.min(1, Math.max(0, (x - 600) / 500), Math.max(0, (LEN - 500 - x) / 500));
     const top = x => L === 2 ? 40 + amp(x) * (70 + 60 * Math.sin(x / 300 + st.seed)) : 20;
     const bot = x => L === 2 ? 560 - amp(x) * (70 - 60 * Math.sin(x / 300 + st.seed)) : 580;   // la cueva serpentea con ~380 de paso libre
@@ -24,6 +28,7 @@ WE.register('nave', {
         else if (r < .55) st.obj.push({ k: 'rock', x, y, r: 30 + Math.random() * 16, a: Math.random() * 6 }, { k: 'star', x: x + 110, y: mid(x + 110) });
         else for (let i = 0; i < 3; i++) st.obj.push({ k: 'star', x: x + i * 70, y: y + Math.sin(i * 1.5 + x) * 40 });
       }
+      st.wells = []; if (PULL) for (let x = 1500, i = 0; x < LEN - 1200; x += 950, i++) st.wells.push({ x, y: mid(x) + (i % 2 ? 1 : -1) * Math.min(150, room(x) / 2 - 90), c: i % 3 });
     }
     function puff(x, y, col, n, v) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: (Math.random() - .5) * v, vy: (Math.random() - .5) * v, col, life: .5 + Math.random() * .6, r: 4 + Math.random() * 6 }); }
 
@@ -37,7 +42,9 @@ WE.register('nave', {
       for (let i = 0; i < 60; i++) st.fx.push({ x: st.cam + 200 + Math.random() * 600, y: 100 + Math.random() * 300, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, col: COLS[i % 4], life: 2 + Math.random(), r: 6 + Math.random() * 5 });
       const prev = api.best(st.stars); done.hidden = false;
       api.say((prev && st.stars > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste al planeta! ¿Otro viaje?'); mark = Math.max(prev, st.stars);
+      pass();
       api.after(900, () => {
+        if (PULL) return api.discover('jala', '🧲', 'Los planetas jalan', 'Lo que pasa cerca de un planeta se curva hacia él. Las naves de verdad aprovechan ese jalón para cambiar de rumbo.');
         if (L === 2) api.discover('cueva', '💎', 'Piloto de cuevas', 'Cruzaste la cueva de cristales siguiendo sus curvas. ¡Qué buen pulso!');
         if (st.rings >= 3) api.discover('anillos', '⭕', 'Atraviesa anillos', 'Para pasar por un anillo hay que subir o bajar con tiempo, antes de llegar a él.');
         api.discover('planeta', '🪐', '¡Aterrizaje!', 'Toques cortos para subir poquito, toque largo para subir mucho. Así se pilota la nave.');
@@ -71,6 +78,11 @@ WE.register('nave', {
         else if (o.k === 'ring') { if (Math.abs(dx) < 12) { o.hit = true; if (Math.abs(dy) < 62) { o.ok = true; st.rings++; st.stars += 2; api.sfx('good'); puff(o.x, o.y, '#ff8fb1', 18, 420); } } }
         else if (d < o.r + 30) { o.hit = true; api.sfx('drop'); st.vy = dy > 0 ? -330 : 330; st.spin = 1; puff(o.x, o.y, W.bit, 16, 460); }
       }
+      for (const w of st.wells) {
+        const dx = w.x - wx, dy = w.y - st.y, d = Math.hypot(dx, dy); if (!run || d > WR) { w.hit = false; continue; }
+        st.y += dy / (d || 1) * 300 * (1 - d / WR) * dt;
+        if (d < 68 && !w.hit) { w.hit = true; api.sfx('drop'); st.vy = dy > 0 ? -380 : 380; st.spin = 1; puff(wx, st.y, '#fff', 14, 360); }
+      }
       if (run && wx > LEN - 420) finish();
       for (const p of st.fx) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; }
       st.fx = st.fx.filter(p => p.life > 0);
@@ -96,8 +108,8 @@ WE.register('nave', {
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
     let mark = api.mark();
     const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
-    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; build(); st.phase = 'run'; api.sfx('go'); }, 'go');
-    again.hidden = true; api.controls.append(color.el, again, done);
+    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; onward.hidden = true; build(); st.phase = 'run'; api.sfx('go'); }, 'go');
+    again.hidden = true; api.controls.append(path.button, color.el, again, onward, done);
 
     const scene = api.scene({
       label: 'Una nave vuela hacia la derecha entre estrellas, anillos y rocas. Mantén el dedo para subir y suelta para bajar',
@@ -131,6 +143,11 @@ WE.register('nave', {
             ctx.restore();
           }
         }
+        for (const w of st.wells) {
+          const x = w.x - c; if (x < -WR || x > 1000 + WR) continue;
+          ctx.strokeStyle = L === 0 ? 'rgba(22,38,74,.35)' : 'rgba(255,255,255,.4)'; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, w.y, WR - ((t * 60 + k * 45) % 135), 0, 7); ctx.stroke(); }
+          ctx.fillStyle = ['#ff9f1c', '#9b5de5', '#2fbf71'][w.c]; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, w.y, 40, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.arc(x - 12, w.y - 12, 11, 0, 7); ctx.fill();
+        }
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x - c, p.y, p.r, 0, 7); ctx.fill(); }
         ctx.globalAlpha = 1;
         ship(ctx, TX, st.y, Math.max(-.5, Math.min(.5, st.vy / 700)) + st.spin * Math.PI * 2, t);
@@ -141,7 +158,7 @@ WE.register('nave', {
     });
 
     build();
-    api.intro(L === 2 ? 'Una cueva de cristales. Sigue sus curvas sin apuro y no toques el suelo.' : 'Mantén el dedo para que la nave suba. Suelta y baja despacio. ¡Que no toque el suelo!');
+    api.intro(PULL ? 'Estos planetas jalan la nave. Pasa lejos, o usa el jalón para cambiar de rumbo.' : L === 2 ? 'Una cueva de cristales. Sigue sus curvas sin apuro y no toques el suelo.' : 'Mantén el dedo para que la nave suba. Suelta y baja despacio. ¡Que no toque el suelo!');
     return { destroy() { scene.destroy(); } };
   }
 });

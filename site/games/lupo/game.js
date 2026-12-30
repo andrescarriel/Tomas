@@ -1,5 +1,6 @@
 /* Lupo el saltarín — juego de plataformas de pura diversión con personaje original (un zorrito).
    Caminar, saltar, rebotar en gelatinas y resortes, juntar estrellas y llegar al globo.
+   Camino de etapas: el camino · tablas que se mueven (hay que esperar el momento).
    Sin vidas ni reloj. Caer a un hueco pierde el intento: una burbuja lo devuelve al inicio del camino. No pretende enseñar física. */
 WE.register('lupo', {
   mount(api) {
@@ -9,6 +10,9 @@ WE.register('lupo', {
       { sky: ['#ffb56e', '#ffe9c2'], top: '#f2d28a', soil: '#d9a95a', plat: '#e07a5f', hill: '#f6c98b' },
       { sky: ['#6b5bd6', '#c9b8ff'], top: '#ffffff', soil: '#e6e9ff', plat: '#ffffff', hill: '#8f7fe6' }
     ][L];
+    const path = api.path([['🦊', 'El camino'], ['🛗', 'Tablas viajeras']], () => api.setLevel(L)), LIFTS = path.at === 1;
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+    function pass() { if (path.at || !path.isDone(0)) path.done(); onward.hidden = !path.more; }
     const GY = 500, G = 2000, COLS = ['#ff8c42', '#3aa0e8', '#b388eb', '#2fbf71'];
     const st = { x: 120, y: GY, vx: 0, vy: 0, face: 1, on: true, left: false, right: false, jumpHeld: false, coyote: 0, buffer: 0, walk: 0, cam: 0, sx: 120, sy: GY, bub: 0, col: 0,
       plats: [], stars: [], jellies: [], springs: [], fx: [], len: 0, bx: 0, n: 0, phase: 'run', lift: 0, squished: 0, sprung: 0, fell: 0, same: 0, lastFall: -999 };
@@ -22,9 +26,11 @@ WE.register('lupo', {
         jelly(x) { Gd(x, 460); st.jellies.push({ x0: x + 110, x1: x + 390, x: x + 250, dir: 1, sq: 0 }); S(x + 250, 330); return 460; },
         spring(x) { Gd(x, 480); st.springs.push({ x: x + 120, t: 0 }); P(x + 230, 220, 190); for (let i = 0; i < 3; i++) S(x + 275 + i * 50, 170); return 480; },
         gap(x) { Gd(x, 200); for (let i = 0; i < 3; i++) S(x + 225 + i * 45, 380 - [0, 30, 0][i]); return 340; },
+        lift(x) { Gd(x, 140); st.plats.push({ x: x + 180, y: 430, w: 140, x0: x + 180, x1: x + 390, dir: 1 }); for (let i = 0; i < 3; i++) S(x + 250 + i * 80, 370); return 580; },
         hop(x) { Gd(x, 160); P(x + 230, 430, 110); P(x + 410, 380, 110); S(x + 285, 370); S(x + 465, 320); return 590; }
       };
-      const pool = [['flat', 'steps', 'jelly', 'spring', 'steps', 'jelly'], ['flat', 'steps', 'jelly', 'spring', 'gap', 'hop'], ['steps', 'jelly', 'spring', 'gap', 'hop', 'hop', 'gap']][L];
+      const pool = LIFTS ? ['lift', 'flat', 'lift', 'steps', 'lift', 'jelly'] : [['flat', 'steps', 'jelly', 'spring', 'steps', 'jelly'], ['flat', 'steps', 'jelly', 'spring', 'gap', 'hop'], ['steps', 'jelly', 'spring', 'gap', 'hop', 'hop', 'gap']][L];
+      st.ride = null;
       let x = 0, last = ''; Gd(0, 500); x = 500;
       for (let i = 0; i < 12; i++) { let k; do k = pool[Math.floor(Math.random() * pool.length)]; while (k === last); last = k; x += C[k](x); }
       Gd(x, 700); st.bx = x + 380; st.len = x + 700;
@@ -38,7 +44,9 @@ WE.register('lupo', {
       for (let i = 0; i < 60; i++) st.fx.push({ x: st.bx - 300 + Math.random() * 600, y: 100 + Math.random() * 200, vx: (Math.random() - .5) * 220, vy: -Math.random() * 200, col: COLS[i % 4], life: 2 + Math.random(), r: 6 + Math.random() * 5 });
       const prev = api.best(st.n); done.hidden = false;
       api.say((prev && st.n > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste al globo! ¿Otro camino?'); mark = Math.max(prev, st.n);
+      pass();
       api.after(900, () => {
+        if (LIFTS) api.discover('tabla', '🛗', 'Esperar el momento', 'Si algo se mueve, conviene mirar su ritmo y saltar cuando viene, no cuando se va. Y al subirte, te lleva.');
         if (st.sprung) api.discover('resorte', '🌀', '¡Resorte!', 'Los resortes te lanzan muy alto. Así se llega a las plataformas de arriba.');
         if (st.squished >= 2) api.discover('gelatina', '🍮', 'Rebota en la gelatina', 'Si caes encima de una gelatina, rebotas. Si la tocas de lado, solo te empuja un poquito.');
         api.discover('globo', '🎈', '¡Al globo!', 'Caminar, saltar y volver a intentar. Si caes, empiezas el camino otra vez.');
@@ -48,13 +56,15 @@ WE.register('lupo', {
     function publish() {   // para las pruebas automáticas: distancia al borde del piso que pisa y a la gelatina más cercana por delante
       let edge = 9999; if (st.on) { let end = st.x; for (let k = 0; k < 12; k++) { const p = st.plats.find(p => p.y === st.y && p.x <= end + 30 && p.x + p.w > end + 1); if (!p) break; end = p.x + p.w; } edge = Math.round(end - st.x); }
       const j = st.jellies.filter(j => j.sq <= 0 && j.x > st.x).map(j => j.x - st.x).sort((a, b) => a - b)[0];
-      api.stage.dataset.l = JSON.stringify({ x: Math.round(st.x), y: Math.round(st.y), on: st.on ? 1 : 0, edge, jel: j == null ? 9999 : Math.round(j), fell: st.fell, phase: st.phase });
+      const m = st.plats.find(p => p.dir && p.x + p.w > st.x - 20);
+      api.stage.dataset.l = JSON.stringify({ lift: m ? Math.round(m.x - st.x) : 9999, end: m ? (m.x >= m.x1 - 14 ? 1 : 0) : 0, ride: st.ride ? 1 : 0, x: Math.round(st.x), y: Math.round(st.y), on: st.on ? 1 : 0, edge, jel: j == null ? 9999 : Math.round(j), fell: st.fell, phase: st.phase });
     }
     function step(dt) {
       publish();
       for (const p of st.fx) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
       st.fx = st.fx.filter(p => p.life > 0);
       for (const j of st.jellies) { j.sq = Math.max(0, j.sq - dt); if (j.sq <= 0) { j.x += j.dir * 60 * dt; if (j.x > j.x1) j.dir = -1; if (j.x < j.x0) j.dir = 1; } }
+      for (const p of st.plats) if (p.dir) { const before = p.x; p.x += p.dir * 85 * dt; if (p.x > p.x1) { p.x = p.x1; p.dir = -1; } if (p.x < p.x0) { p.x = p.x0; p.dir = 1; } if (st.ride === p && st.on) st.x += p.x - before; }
       for (const s of st.springs) s.t = Math.max(0, s.t - dt * 3);
       if (st.phase === 'done') { st.lift += dt; st.x += (st.bx - st.x) * Math.min(1, dt * 5); st.y = GY - Math.min(260, Math.max(0, st.lift - .6) * 90); st.cam += (Math.max(0, Math.min(st.len - 1000, st.x - 500)) - st.cam) * Math.min(1, dt * 3); return; }
       if (st.bub > 0) { st.bub -= dt; st.y += 110 * dt; st.vy = 0; st.vx = 0; if (st.bub <= 0) { api.sfx('pop'); puff(st.x, st.y - 30, '#d9f2ff', 12, 260); } }
@@ -66,6 +76,7 @@ WE.register('lupo', {
         const py = st.y; st.vy = Math.min(1100, st.vy + G * dt); st.x = Math.max(24, Math.min(st.len - 24, st.x + st.vx * dt)); st.y += st.vy * dt;
         let on = false;
         if (st.vy >= 0) for (const p of st.plats) if (st.x + 14 > p.x && st.x - 14 < p.x + p.w && py <= p.y + 2 && st.y >= p.y) { st.y = p.y; if (!st.on && st.vy > 300) { api.sfx('tap'); puff(st.x, p.y, 'rgba(255,255,255,.7)', 5, 120); } st.vy = 0; on = true; st.sx = Math.max(p.x + 24, Math.min(p.x + p.w - 24, st.x)); st.sy = p.y; break; }
+        st.ride = on ? st.plats.find(p => p.dir && p.y === st.y && st.x + 14 > p.x && st.x - 14 < p.x + p.w) || null : null;
         st.on = on; if (on && Math.abs(st.vx) > 30) st.walk += Math.abs(st.vx) * dt / 22;
         if (on && st.y === GY) for (const s of st.springs) if (Math.abs(st.x - s.x - 25) < 32) { st.vy = -1160; st.on = false; s.t = 1; st.sprung++; api.sfx('go'); puff(s.x + 25, GY, '#ffc93c', 10, 300); }
         for (const j of st.jellies) {
@@ -161,8 +172,8 @@ WE.register('lupo', {
     const tint = api.button('🎨', 'Color', () => { st.col = (st.col + 1) % COLS.length; api.sfx('tap'); });
     let mark = api.mark();
     const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
-    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; build(); api.sfx('go'); }); again.hidden = true;
-    api.controls.append(bl, br, tint, again, done, bj);
+    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; onward.hidden = true; build(); api.sfx('go'); }); again.hidden = true;
+    api.controls.append(path.button, bl, br, tint, again, onward, done, bj);
     const kd = e => { if (e.key === 'ArrowLeft') st.left = true; else if (e.key === 'ArrowRight') st.right = true; else if ((e.key === ' ' || e.key === 'ArrowUp') && !e.repeat) jumpPress(); else return; e.preventDefault(); };
     const ku = e => { if (e.key === 'ArrowLeft') st.left = false; else if (e.key === 'ArrowRight') st.right = false; else if (e.key === ' ' || e.key === 'ArrowUp') jumpRelease(); };
     addEventListener('keydown', kd); addEventListener('keyup', ku);
@@ -197,7 +208,7 @@ WE.register('lupo', {
     });
 
     build();
-    api.intro(L === 2 ? 'Un camino entre las nubes. Hay muchos huecos: salta antes del borde.' : 'Usa las flechas para caminar y el botón grande para saltar. ¡Lleva a Lupo hasta el globo!');
+    api.intro(LIFTS ? 'Las tablas se mueven. Espera a que se acerque, salta encima y deja que te lleve.' : L === 2 ? 'Un camino entre las nubes. Hay muchos huecos: salta antes del borde.' : 'Usa las flechas para caminar y el botón grande para saltar. ¡Lleva a Lupo hasta el globo!');
     return { destroy() { scene.destroy(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); } };
   }
 });

@@ -1,18 +1,23 @@
 /* Carreritas locas — juego de pura diversión visto desde arriba: el auto sigue al dedo, da trompos y se mete en lugares.
+   Camino de etapas: a correr (según el nivel) · pista de hielo (sobre el hielo el auto casi no puede doblar ni frenar).
    Sin vidas ni reloj. En la pista, chocar con otro auto pierde la carrera: las vueltas vuelven a cero. No pretende enseñar física. */
 WE.register('carreritas', {
   mount(api) {
     const L = api.level, A = api.art, INK = '#16264a';   // 0 Pista · 1 Ciudad · 2 Noche
     const COLS = ['#e63946', '#3aa0e8', '#2fbf71', '#ffb703', '#b388eb', '#ff8fb1'], CX = 500, CY = 310;
-    const st = { x: 500, y: L ? 240 : 500, ang: 0, sp: 0, col: 0, tx: null, ty: 0, spin: 0, mud: 0, shine: 0, turbo: 0, hide: 0, cool: 0, in: null, seen: new Set(), laps: 0, acc: 0, pa: 0, fx: [], said: 0, trompos: 0 };
-    const PLACES = L === 0 ? [
+    const path = api.path([['🏎️', 'A correr'], ['🧊', 'Pista de hielo']], () => api.setLevel(L)), ICY = path.at === 1, TRACK = L === 0 || ICY;
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+    function pass() { if (path.at || !path.isDone(0)) path.done(); onward.hidden = !path.more; }
+    const ICE = ICY ? [{ x: 840, y: 310, r: 80 }, { x: 410, y: 138, r: 74 }, { x: 250, y: 450, r: 74 }] : [];
+    const st = { x: 500, y: !TRACK ? 240 : 500, ang: 0, sp: 0, col: 0, tx: null, ty: 0, spin: 0, mud: 0, shine: 0, turbo: 0, hide: 0, cool: 0, in: null, seen: new Set(), laps: 0, acc: 0, pa: 0, fx: [], said: 0, trompos: 0 };
+    const PLACES = TRACK ? [
       { k: 'trompo', x: 500, y: 310, r: 46 }, { k: 'lodo', x: 760, y: 470, r: 40 }
     ] : [
       { k: 'lavadero', x: 200, y: 130, r: 52 }, { k: 'pintura', x: 800, y: 130, r: 52 }, { k: 'garaje', x: 500, y: 100, r: 50 },
       { k: 'lodo', x: 500, y: 350, r: 54 }, { k: 'tunel', x: 90, y: 480, r: 44, to: [850, 480] }, { k: 'tunel', x: 910, y: 480, r: 44, to: [150, 480] },
       { k: 'trompo', x: 300, y: 420, r: 44 }, { k: 'trompo', x: 720, y: 300, r: 44 }
     ];
-    const rivals = L === 0 ? [{ a: 1, v: .55, col: '#3aa0e8', spin: 0, lane: .9 }, { a: 3.4, v: .42, col: '#2fbf71', spin: 0, lane: 1.08 }] : [];
+    const rivals = TRACK ? [{ a: 1, v: .55, col: '#3aa0e8', spin: 0, lane: .9 }, { a: 3.4, v: .42, col: '#2fbf71', spin: 0, lane: 1.08 }] : [];
     const rpos = r => [CX + Math.cos(r.a) * 340 * r.lane, CY + Math.sin(r.a) * 170 * r.lane];
     const onTrack = (x, y) => { const o = ((x - CX) / 440) ** 2 + ((y - CY) / 255) ** 2, i = ((x - CX) / 240) ** 2 + ((y - CY) / 95) ** 2; return o <= 1 && i >= 1; };
     function puff(x, y, col, n, v) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: (Math.random() - .5) * v, vy: (Math.random() - .5) * v, col, life: .5 + Math.random() * .7, r: 4 + Math.random() * 7 }); }
@@ -27,17 +32,21 @@ WE.register('carreritas', {
       else if (p.k === 'garaje') { st.turbo = 4; api.sfx('whoosh'); say1('gar', '¡Garaje turbo! A toda velocidad.'); }
       else if (p.k === 'lodo') { st.mud = 1; st.shine = 0; api.sfx('splash'); puff(p.x, p.y, '#7a5230', 26, 380); say1('lod', '¡Lodo! Quedó todo sucio. ¿Dónde se puede lavar?'); }
       else if (p.k === 'tunel' && st.cool <= 0) { st.hide = .7; st.cool = 2; st.out = p.to; api.sfx('drop'); say1('tun', '¡Al túnel! ¿Por dónde saldrá?'); }
-      if (L && st.seen.size >= 5 && !st.said) { st.said = 1; api.after(1600, () => api.discover('lugares', '🗺️', 'Explorador de la ciudad', 'Entraste al lavadero, al taller, al garaje, al lodo y al túnel. ¡Conoces toda la ciudad!')); }
+      if (!TRACK && st.seen.size >= 5 && !st.said) { st.said = 1; pass(); api.after(1600, () => api.discover('lugares', '🗺️', 'Explorador de la ciudad', 'Entraste al lavadero, al taller, al garaje, al lodo y al túnel. ¡Conoces toda la ciudad!')); }
     }
 
     const bolt = (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); [[6, -26], [-14, 4], [-2, 4], [-8, 26], [14, -6], [2, -6]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
-    const BOLTS = (L === 0 ? [[500, 135], [500, 485]] : [[350, 250], [650, 470]]).map(q => ({ x: q[0], y: q[1], off: 0 }));   // rayos de turbo: vuelven a aparecer
+    const BOLTS = (TRACK ? [[500, 135], [500, 485]] : [[350, 250], [650, 470]]).map(q => ({ x: q[0], y: q[1], off: 0 }));   // rayos de turbo: vuelven a aparecer
     function step(dt) {
       for (const b of BOLTS) { b.off -= dt; if (b.off <= 0 && Math.hypot(b.x - st.x, b.y - st.y) < 46) { b.off = 6; st.turbo = 3; api.sfx('whoosh'); } }
       st.cool -= dt; st.turbo = Math.max(0, st.turbo - dt); st.shine = Math.max(0, st.shine - dt);
       if (st.hide > 0) { st.hide -= dt; if (st.hide <= 0) { st.x = st.out[0]; st.y = st.out[1]; st.sp = 260; api.sfx('pop'); puff(st.x, st.y, '#fff', 14, 300); } return; }
-      const MAX = (st.turbo > 0 ? 520 : 340) * (L === 0 && !onTrack(st.x, st.y) ? .6 : 1);
-      if (st.tx !== null) {
+      const MAX = (st.turbo > 0 ? 520 : 340) * (TRACK && !onTrack(st.x, st.y) ? .6 : 1);
+      const ice = ICE.some(p => Math.hypot(p.x - st.x, p.y - st.y) < p.r);
+      if (ice && st.sp > 60) {   // en el hielo sigue derecho: casi no dobla ni frena
+        if (!st.slid) { st.slid = 1; api.sfx('whoosh'); api.discover('hielo', '🧊', 'En el hielo se sigue derecho', 'Las ruedas necesitan agarrarse al suelo para doblar y para frenar. Sobre el hielo agarran muy poco.'); }
+        if (st.tx !== null) { let da = Math.atan2(st.ty - st.y, st.tx - st.x) - st.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); st.ang += Math.max(-.7 * dt, Math.min(.7 * dt, da)); }
+      } else if (st.tx !== null) {
         const dx = st.tx - st.x, dy = st.ty - st.y, d = Math.hypot(dx, dy);
         if (d > 26) { let da = Math.atan2(dy, dx) - st.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); st.ang += Math.max(-6 * dt, Math.min(6 * dt, da)); st.sp += (Math.min(MAX, d * 3.2) - st.sp) * Math.min(1, dt * 5); }
         else st.sp *= 1 - Math.min(1, dt * 8);
@@ -56,11 +65,11 @@ WE.register('carreritas', {
           api.say('¡Choque! Perdiste la carrera. Empieza otra vez y esquiva a los otros autos.');
         }
       }
-      if (L === 0) { // vueltas: ángulo acumulado alrededor del centro de la pista
+      if (TRACK) { // vueltas: ángulo acumulado alrededor del centro de la pista
         const a = Math.atan2(st.y - CY, st.x - CX); let d = a - st.pa; d = Math.atan2(Math.sin(d), Math.cos(d)); st.pa = a; if (onTrack(st.x, st.y)) st.acc += d;
         if (Math.abs(st.acc) >= Math.PI * 2) {
           st.acc = 0; st.laps++; api.sfx('star');
-          if (st.laps % 3 === 0) { api.sfx('good'); for (let i = 0; i < 50; i++) st.fx.push({ x: Math.random() * 1000, y: Math.random() * 300, vx: (Math.random() - .5) * 200, vy: 100 + Math.random() * 100, col: COLS[i % 6], life: 2 + Math.random(), r: 6 + Math.random() * 5 }); api.say('¡Tres vueltas completas! ¿Sigues corriendo?'); api.after(1200, () => api.discover('vueltas', '🏁', 'Tres vueltas', 'Diste tres vueltas enteras a la pista. También puedes correr al revés.')); }
+          if (st.laps % 3 === 0) { pass(); api.sfx('good'); for (let i = 0; i < 50; i++) st.fx.push({ x: Math.random() * 1000, y: Math.random() * 300, vx: (Math.random() - .5) * 200, vy: 100 + Math.random() * 100, col: COLS[i % 6], life: 2 + Math.random(), r: 6 + Math.random() * 5 }); api.say('¡Tres vueltas completas! ¿Sigues corriendo?'); api.after(1200, () => api.discover('vueltas', '🏁', 'Tres vueltas', 'Diste tres vueltas enteras a la pista. También puedes correr al revés.')); }
         }
       }
       for (const p of st.fx) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; }
@@ -98,7 +107,7 @@ WE.register('carreritas', {
     const reset = () => { st.tx = null; };
     const color = api.choice('Color', COLS.slice(0, 4).map(() => ({ icon: '■', label: '' })), 0, i => { st.own = false; st.col = i; });
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
-    api.controls.append(color.el, api.button('🌀', 'Trompo', trompo, 'go'), api.button('📯', 'Bocina', () => api.sfx('honk')));
+    api.controls.append(path.button, color.el, api.button('🌀', 'Trompo', trompo, 'go'), api.button('📯', 'Bocina', () => api.sfx('honk')), onward);
 
     const scene = api.scene({
       label: 'Un auto visto desde arriba que sigue a tu dedo. Hay espirales para girar y lugares donde entrar',
@@ -107,8 +116,8 @@ WE.register('carreritas', {
       up: reset,
       draw(ctx, t, dt) {
         step(Math.min(dt, .05));
-        ctx.fillStyle = L === 0 ? '#7cc46a' : '#b9c2d0'; ctx.fillRect(0, 0, 1000, 600);
-        if (L === 0) {
+        ctx.fillStyle = TRACK ? '#7cc46a' : '#b9c2d0'; ctx.fillRect(0, 0, 1000, 600);
+        if (TRACK) {
           ctx.fillStyle = '#5a6478'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(CX, CY, 440, 255, 0, 0, 7); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#8fd67c'; ctx.beginPath(); ctx.ellipse(CX, CY, 240, 95, 0, 0, 7); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 5; ctx.setLineDash([26, 26]); ctx.beginPath(); ctx.ellipse(CX, CY, 340, 175, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
@@ -119,6 +128,7 @@ WE.register('carreritas', {
           ctx.fillStyle = '#7cc46a'; for (const [x, y, w, h] of [[290, 60, 120, 100], [590, 60, 120, 100], [120, 270, 110, 120], [840, 270, 110, 120]]) { A.rr(ctx, x, y, w, h, 16); ctx.fill(); }
           ctx.fillStyle = '#2f9e5b'; for (const [x, y] of [[350, 110], [650, 110], [175, 330], [895, 330]]) { ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fill(); }
         }
+        for (const p of ICE) { ctx.fillStyle = 'rgba(200,240,255,.85)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * .62, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.x - 30, p.y + 8); ctx.lineTo(p.x - 6, p.y - 18); ctx.moveTo(p.x + 6, p.y + 14); ctx.lineTo(p.x + 26, p.y - 8); ctx.stroke(); }
         for (const p of PLACES) place(ctx, p, t);
         for (const b of BOLTS) if (b.off <= 0) bolt(ctx, b.x, b.y + Math.sin(t * 5 + b.x) * 3, 1);
         for (const p of st.fx) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
@@ -134,7 +144,7 @@ WE.register('carreritas', {
       }
     });
 
-    api.intro(L === 0 ? 'Pon el dedo en la pista y el auto lo sigue. ¡Da vueltas y toca el auto para hacer un trompo!'
+    api.intro(ICY ? 'Hay manchas de hielo. Sobre el hielo el auto casi no dobla: prepárate antes de llegar.' : L === 0 ? 'Pon el dedo en la pista y el auto lo sigue. ¡Da vueltas y toca el auto para hacer un trompo!'
       : L === 1 ? 'El auto sigue a tu dedo. Métete al túnel, al lavadero, al taller y al garaje. ¿Qué pasa en cada uno?'
         : 'Es de noche. Usa las luces del auto para encontrar los lugares escondidos.');
     return { destroy() { scene.destroy(); } };
