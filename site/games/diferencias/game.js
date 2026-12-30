@@ -1,5 +1,6 @@
 /* Busca las diferencias — dos imágenes casi iguales, dibujadas por el propio juego a partir de un número (semilla).
    39 imágenes fijas (13 por nivel) + imágenes sorpresa sin límite. Diferencias: nivel 0 → 7 a 10 · nivel 1 → 11 a 15 · nivel 2 → 16 a 20.
+   Camino de etapas: buscar · de memoria (se mira una imagen, se tapa y se busca en la otra qué cambió) · mundos nuevos (nieve, desierto, bosque).
    Lo que se practica: comparar con método (zona por zona) y nombrar qué atributo cambió: color, tamaño, cantidad, giro, ausencia.
    Sin reloj, sin vidas: tocar donde no hay diferencia no resta nada. La pista señala una zona, no la respuesta exacta. */
 WE.register('diferencias', {
@@ -37,16 +38,24 @@ WE.register('diferencias', {
       { sky: ['#ffe9c2', '#ffd9a0'], gr: '#c98f4a', s: [0, 1, 16, 7, 13, 15], g: [12, 11, 14, 4, 8, 0] },
       { sky: ['#27306b', '#6b5bd6'], gr: '#eef3ff', s: [15, 1, 6, 7], g: [3, 4, 11, 9, 12] }
     ];
+    const NEW = [
+      { sky: ['#cfe8ff', '#eef7ff'], gr: '#ffffff', s: [6, 1, 7, 13, 15], g: [3, 4, 11, 12, 9] },
+      { sky: ['#ffb36b', '#ffe3b0'], gr: '#e0b25f', s: [6, 16, 13, 10, 1], g: [4, 11, 12, 0, 2] },
+      { sky: ['#a8dba8', '#d8f3dc'], gr: '#4f8a4a', s: [10, 7, 6, 13, 16], g: [3, 9, 2, 11, 3] }
+    ];
+    const STAGES = [['🔎', 'Buscar'], ['🧠', 'De memoria'], ['🏔️', 'Mundos nuevos']];
+    let path = null;
+    const at = () => path ? path.at : 0;
     const KSAY = ['¡Cambió el color!', '¡Cambió el tamaño!', '¡Aquí falta algo!', '¡Está girado!', '¡Cambió cuántos hay!', '¡Es otra cosa!'];
-    const st = { idx: Math.min(api.mark(), PER - 1), rand: false, objs: [], diffs: [], theme: THEMES[0], found: 0, miss: 0, hint: null, hinted: false, done: false, fx: [], kinds: new Set(), num: 1 };
+    const st = { idx: Math.min(api.mark(), PER - 1), rand: false, objs: [], diffs: [], theme: THEMES[0], found: 0, miss: 0, hint: null, hinted: false, done: false, fx: [], kinds: new Set(), num: 1, wins: 0, phase: 'find' };
 
     function gen(idx, seed) {
-      const r = rng(seed), pick = a => a[Math.floor(r() * a.length)], th = st.rand ? pick(THEMES) : THEMES[idx % 5];
-      const nd = st.rand ? RANGE[0] + Math.floor(r() * (RANGE[1] - RANGE[0] + 1)) : RANGE[0] + Math.floor(idx * (RANGE[1] - RANGE[0] + 1) / PER);
+      const r = rng(seed), pick = a => a[Math.floor(r() * a.length)], th = at() === 2 ? NEW[idx % 3] : st.rand ? pick(THEMES) : THEMES[idx % 5], mem = at() === 1;
+      const nd = mem ? [3, 4, 5][L] : st.rand ? RANGE[0] + Math.floor(r() * (RANGE[1] - RANGE[0] + 1)) : RANGE[0] + Math.floor(idx * (RANGE[1] - RANGE[0] + 1) / PER);
       const cells = [...Array(36)].map((_, i) => i); for (let i = 35; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
       const mk = (t, o) => { const n = T[t].n; return Object.assign(o, { t, n: n ? n[0] + Math.floor(r() * (n[1] - n[0] + 1)) : 0, flip: T[t].flip ? r() < .5 : false }); };
       const kinds = L === 0 ? [0, 2, 5, 1] : [0, 2, 5, 1, 3, 4], off = Math.floor(r() * 6);
-      st.objs = cells.slice(0, Math.min(36, Math.max(20, nd + 10))).map((c, i) => {
+      st.objs = cells.slice(0, mem ? [12, 14, 18][L] : Math.min(36, Math.max(20, nd + 10))).map((c, i) => {
         const row = Math.floor(c / 6), zone = row < 3 ? th.s : th.g, ci = Math.floor(r() * 8);
         const o = mk(pick(zone), { x: (c % 6) * 80 + 40 + (r() - .5) * 12, y: row * 90 + 45 + (r() - .5) * 14, col: PAL[ci], c2: PAL[(ci + 1 + Math.floor(r() * 6)) % 8], k: .92 + r() * .2, rot: 0 });
         if (i >= nd) return o;
@@ -65,16 +74,23 @@ WE.register('diferencias', {
     const publish = () => { api.stage.dataset.d = st.diffs.filter(o => !o.ok).map(o => Math.round(o.x + 10) + ',' + Math.round(o.y + 50)).join(' '); };   // para las pruebas automáticas
     function load(rand) {
       st.rand = !!rand; st.num = st.idx + 1 + L * PER; gen(st.idx, rand ? Math.floor(Math.random() * 1e9) : 1000 + (L * PER + st.idx) * 7919);
-      next.hidden = true; done.hidden = true; hintB.hidden = false;
+      next.hidden = true; done.hidden = true; onward.hidden = true; hintB.hidden = false; dice.hidden = !!at();
+      st.phase = at() === 1 ? 'look' : 'find'; seen.hidden = at() !== 1; label(); api.stage.dataset.p = st.phase;
+      if (at() === 1) return api.say('Mira bien esta imagen. Cuando la tengas, toca: ya la vi.');
       api.say('Hay ' + st.diffs.length + ' diferencias. ' + 'Toca cada cosa que cambió.');
     }
     function finish() {
       st.done = true; hintB.hidden = true; api.sfx('good');
       for (let i = 0; i < 70; i++) st.fx.push({ x: Math.random() * 1000, y: -20 - Math.random() * 200, vy: 180 + Math.random() * 220, col: PAL[i % 7], r: 6 + Math.random() * 6, life: 3 });
-      if (!st.rand) api.best(st.idx + 1);
+      if (!st.rand && !at()) api.best(st.idx + 1);
+      seen.hidden = true; st.phase = 'find'; st.wins++;
+      const through = at() ? st.wins >= 3 : api.mark() >= 3;
+      if (through && (at() || !path.isDone(0))) path.done();
       api.say('¡Las encontraste todas! ¿Vamos con otra imagen?');
       api.after(900, () => {
-        const end = () => { next.hidden = false; done.hidden = false; }, n = st.diffs.length, hinted = st.hinted, all = st.kinds.size >= (L ? 6 : 4);
+        const end = () => { next.hidden = false; done.hidden = false; onward.hidden = !(through && path.more); }, n = st.diffs.length, hinted = st.hinted, all = st.kinds.size >= (L ? 6 : 4);
+        if (at() === 1) return api.discover('memoria', '🧠', 'Guardar en la memoria', 'Para recordar una imagen ayuda mirarla por partes y decir en voz baja lo que hay.', end);
+        if (at() === 2) return api.discover('mundos', '🏔️', 'En cualquier lugar', 'Comparar por partes sirve igual en la nieve, en el desierto o en el bosque.', end);
         api.discover('todas', '🔎', 'Ojo de explorador', 'Comparar es mirar lo mismo en los dos lados, pedacito por pedacito.', () => {
           const a = () => all ? api.discover('tipos', '🎨', 'Muchas formas de cambiar', 'Las cosas pueden cambiar de color, de tamaño o de cantidad. También pueden girar o desaparecer.', b) : b();
           const b = () => hinted ? api.discover('zonas', '🧭', 'Mirar por zonas', 'Cuando algo no aparece, sirve elegir una zona pequeña y compararla con calma.', c) : c();
@@ -85,7 +101,7 @@ WE.register('diferencias', {
       });
     }
     function tap(x, y) {
-      if (st.done || y < 50) return;
+      if (st.done || y < 50 || (at() === 1 && (st.phase === 'look' || x < 500))) return;
       const px = x < 500 ? x - 10 : x - 510, py = y - 50; let best = null, bd = 56;
       for (const o of st.diffs) { const d = Math.hypot(o.x - px, o.y - py); if (!o.ok && d < bd) { bd = d; best = o; } }
       if (!best) {
@@ -117,13 +133,17 @@ WE.register('diferencias', {
       ctx.strokeStyle = INK; ctx.lineWidth = 5; A.rr(ctx, 0, 0, 480, 540, 18); ctx.stroke(); ctx.restore();
     }
 
+    const label = () => { seen.lastChild.textContent = st.phase === 'look' ? 'Ya la vi' : 'Mirar otra vez'; };
+    const seen = api.button('👀', 'Ya la vi', () => { st.phase = st.phase === 'look' ? 'find' : 'look'; api.stage.dataset.p = st.phase; api.sfx('whoosh'); label(); if (st.phase === 'find') api.say('¿Qué cambió? Tócalo.'); }, 'go');
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
     const prev = api.button('◀', 'Antes', () => { api.sfx('tap'); st.idx = (st.idx + PER - 1) % PER; load(); });
     const fwd = api.button('▶', 'Otra', () => { api.sfx('tap'); st.idx = (st.idx + 1) % PER; load(); });
     const hintB = api.button('🔍', 'Pista', hint);
     const dice = api.button('🎲', 'Sorpresa', () => { api.sfx('pop'); load(true); });
     const next = api.button('▶', 'Siguiente', () => { api.sfx('tap'); if (!st.rand) st.idx = (st.idx + 1) % PER; load(st.rand); }, 'go');
     const done = api.button('🏠', 'Terminar', () => api.home());
-    api.controls.append(prev, fwd, dice, hintB, next, done);
+    path = api.path(STAGES, () => { st.idx = at() ? 0 : Math.min(api.mark(), PER - 1); st.wins = 0; st.kinds = new Set(); load(); });
+    api.controls.append(path.button, prev, fwd, dice, seen, hintB, next, onward, done);
 
     const scene = api.scene({
       label: 'Dos imágenes casi iguales, una al lado de la otra. Toca en cualquiera de las dos cada cosa que cambió',
@@ -132,6 +152,7 @@ WE.register('diferencias', {
         ctx.fillStyle = '#fffbe6'; ctx.fillRect(0, 0, 1000, 600);
         if (st.hint && (st.hint.t -= dt) <= 0) st.hint = null;
         panel(ctx, 10, false, t); panel(ctx, 510, true, t);
+        if (at() === 1 && !st.done) { const cx = st.phase === 'look' ? 510 : 10; ctx.fillStyle = '#6b5bd6'; A.rr(ctx, cx, 50, 480, 540, 18); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '800 120px system-ui, sans-serif'; ctx.fillText('?', cx + 240, 360); }
         const n = st.diffs.length, w = Math.min(26, 620 / n); ctx.strokeStyle = INK; ctx.lineWidth = 3;
         for (let i = 0; i < n; i++) { ctx.fillStyle = i < st.found ? '#2fbf71' : '#fff'; ctx.beginPath(); ctx.arc(500 - (n - 1) * w / 2 + i * w, 25, Math.min(10, w / 2 - 2), 0, 7); ctx.fill(); ctx.stroke(); }
         ctx.font = '800 26px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.fillText(st.rand ? '🎲' : '🖼 ' + st.num, 16, 34);
@@ -144,7 +165,7 @@ WE.register('diferencias', {
         st.fx = st.fx.filter(p => p.life > 0);
       }
     });
-    load();
+    st.idx = at() ? 0 : st.idx; load();
     return { destroy() { scene.destroy(); } };
   }
 });

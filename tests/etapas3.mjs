@@ -141,5 +141,19 @@ GAMES.huerto = async level => {
     if (stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `huerto parada ${stage + 1}: ofrece la siguiente`);
   }
 };
+GAMES.diferencias = async level => {
+  for (const stage of [1, 2]) {
+    await open('diferencias', stage, level);
+    for (let r = 0; r < 3; r++) {
+      await close();
+      if (stage === 1) { const before = await page.locator('#stage').getAttribute('data-d'); await tap(Number(before.split(' ')[0].split(',')[0]) + 500, Number(before.split(' ')[0].split(',')[1])); ok(await page.locator('#stage').getAttribute('data-d') === before, 'diferencias: mientras se mira no se puede marcar'); if (r === 0) await shot(`diferencias-mirar-${level}`); await btn('Ya la vi'); }
+      if (r === 0) await shot(`diferencias-${stage}-${level}`);
+      for (const q of (await page.locator('#stage').getAttribute('data-d')).split(' ').filter(Boolean)) { const [x, y] = q.split(',').map(Number); await tap(x + (stage === 1 ? 500 : 0), y); }
+      ok(await until(async () => !(await page.locator('#stage').getAttribute('data-d')) && await page.locator('#controls').getByRole('button', { name: /^(?!Camino).*Siguiente$/ }).isVisible(), 9000), `diferencias parada ${stage + 1} nivel ${level + 1}: imagen ${r + 1}`);
+      if (r < 2) await btn('Siguiente');
+    }
+    if (stage < 2) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `diferencias parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
