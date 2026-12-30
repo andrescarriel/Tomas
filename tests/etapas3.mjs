@@ -259,5 +259,20 @@ GAMES.hotel = async level => {
     if (r < 2) await btn('Otra noche');
   }
 };
+GAMES.globo = async level => {
+  await open('globo', 1, level);
+  const c = await page.locator('#stage canvas').boundingBox(), x = c.x + c.width / 2, y = c.y + c.height / 2;
+  const touch = await page.context().newCDPSession(page); let down = false, shotted = false; const t0 = Date.now();
+  const hold = async v => { if (v === down) return; down = v; await touch.send('Input.dispatchTouchEvent', { type: v ? 'touchStart' : 'touchEnd', touchPoints: v ? [{ x, y }] : [] }); };
+  while (Date.now() - t0 < 90000) {
+    const g = await data('g'); if (!g) { await hold(true); await page.waitForTimeout(100); continue; }
+    if (g.phase === 'done') break; if (g.phase !== 'run') { await hold(false); await page.waitForTimeout(150); await hold(true); await page.waitForTimeout(150); continue; }
+    const want = g.dx > 160 ? 195 : g.dx > 50 ? 232 : 432; await hold(g.y + g.vy * .9 > want);
+    if (!shotted && g.pts === 1) { await shot(`globo-${level}`); shotted = true; }
+    await page.waitForTimeout(60); await close();
+  }
+  await hold(false); const g = await data('g'); ok(g.phase === 'done' && g.pts === 3, `globo vientos nivel ${level + 1}: llega a las tres banderas (${g.pts}, caídas ${g.falls})`);
+  await page.waitForTimeout(1500); await shot(`globo-fin-${level}`);
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
