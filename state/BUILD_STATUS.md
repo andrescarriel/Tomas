@@ -2,6 +2,12 @@
 
 Última actualización: 2026-12-30
 
+## Últimas etapas (2026-12-30) · publicadas `1798631362-a51c` y `1798636234-0c0d` (v50)
+- Puentes (arco, viento), Hotel (El camaleón), Valle (El bosque, La laguna). Con esto queda construido `docs/plan-etapas.md`.
+- `tests/etapas3.mjs` completo ya tarda más de 40 min: darle 3600 s o partirlo con `JUEGO=`.
+- Sin probar en iPad real; audio sin escuchar; enlace sin abrir.
+- **Sigue:** el RPG de carritos (`docs/rpg-carritos.md`), empezando por un primer cuadro.
+
 ## La máquina loca en 3D (2026-12-30) · publicada `1798627026-9877` (v48)
 - `motion()` en game.js + `vista3d.js`; textura de madera y encuadre fijo en `tres.js`. Pruebas: `tests/maquina.mjs` (incluye continuidad del movimiento) y `tests/maquina3d.mjs` (puerto 8169). Técnicas y medidas: `docs/tecnicas-3d.md`.
 - Sin probar: iPad real, fluidez real (aquí el 3D se dibuja por software).
