@@ -808,7 +808,7 @@
     "question": "¿Hasta dónde llega el camión?",
     "concept": "Altura (energía) y fricción determinan la distancia",
     "ages": "5-8",
-    "discoveries": 4,
+    "discoveries": 6,
     "status": "live",
     "mission": {
       "title": "Tu propia rampa",
@@ -846,7 +846,7 @@
     "question": "¿Cómo cruza el camión el río?",
     "concept": "Apoyos, luz entre apoyos y triángulos en estructuras",
     "ages": "5-9",
-    "discoveries": 4,
+    "discoveries": 6,
     "status": "live",
     "mission": {
       "title": "Puente de papel",

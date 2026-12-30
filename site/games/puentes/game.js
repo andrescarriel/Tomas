@@ -1,21 +1,39 @@
 /* Constructor de puentes — ¿Cómo cruza el camión el río?
    Modelo: una tabla aguanta si tiene apoyo propio (pilar, orilla o triángulo anclado) o está junto a una que lo tiene.
+   Camino de etapas: puentes · colgante (cables desde torres en las orillas, pocos) · con presupuesto (pilar 3 monedas, cable 2; el cable
+   solo llega cerca de las orillas).
    Es una simplificación de "cuanto más largo el tramo sin apoyo, más se dobla". Ver docs/scientific-sources.md */
 WE.register('puentes', {
   mount(api) {
     const L = api.level, A = api.art;
-    const N = [5, 7, 9][L], MAXP = [99, 2, 3][L], TRUSS = L === 2, CH = L === 2 ? [3, 4, 5] : [];
+    const N = [5, 7, 9][L];
+    let MAXP = [99, 2, 3][L], TRUSS = L === 2, CH = L === 2 ? [3, 4, 5] : [];
+    const CABLES = [2, 3, 3][L], COINS = [4, 7, 7][L], REACH = i => i <= 2 || i >= N - 3;
+    const STAGES = [['🌉', 'Puentes'], ['🪢', 'Colgante'], ['🪙', 'Presupuesto']];
+    let path = null;
+    const at = () => path ? path.at : 0;
     const X1 = 220, X2 = 780, SW = (X2 - X1) / N, DY = 300, WY = 430;
     const COLS = ['#e9a04b', '#e63946', '#3aa0e8', '#2fbf71'];
-    const st = { plank: Array(N).fill(false), pillar: Array(N).fill(false), truss: Array(N).fill(false), col: 0, phase: 'build', x: 110, y: DY, vy: 0, ang: 0, rot: 0, sag: 0, fail: -1, t: 0, guess: null, splashed: false };
+    const st = { plank: Array(N).fill(false), pillar: Array(N).fill(false), cable: Array(N).fill(false), truss: Array(N).fill(false), col: 0, phase: 'build', x: 110, y: DY, vy: 0, ang: 0, rot: 0, sag: 0, fail: -1, t: 0, guess: null, splashed: false };
 
-    const direct = i => i < 0 || i >= N || (st.plank[i] && st.pillar[i]);
+    const direct = i => i < 0 || i >= N || (st.plank[i] && (st.pillar[i] || st.cable[i]));
     const trussed = i => [i - 1, i, i + 1].some(c => c >= 1 && c <= N - 2 && st.truss[c] && st.plank[c - 1] && st.plank[c] && st.plank[c + 1] && direct(c - 2) && direct(c + 2));
     const strong = i => direct(i) || trussed(i);
     const ok = i => st.plank[i] && (strong(i) || strong(i - 1) || strong(i + 1));
-    const nPillars = () => st.pillar.filter(Boolean).length;
+    const nPillars = () => st.pillar.filter(Boolean).length, nCables = () => st.cable.filter(Boolean).length;
+    const spent = () => 3 * nPillars() + 2 * nCables();
+    const publish = () => { api.stage.dataset.p = JSON.stringify({ stage: at(), phase: st.phase, n: N, plank: st.plank, pillar: st.pillar, cable: st.cable }); };
+    const counter = () => { pills.hidden = at() === 0 && MAXP > 90; pills.textContent = at() === 1 ? 'Cables: ' + '▮'.repeat(CABLES - nCables()) + '▯'.repeat(nCables()) : at() === 2 ? '🪙 ' + (COINS - spent()) : MAXP < 99 ? 'Pilares: ' + '▮'.repeat(MAXP - nPillars()) + '▯'.repeat(nPillars()) : ''; publish(); };
+    /* en las etapas, por encima de las tablas se ponen cables */
+    function cableTap(i) {
+      if (at() === 2 && !REACH(i) && !st.cable[i]) { api.sfx('oops'); api.say('El cable no llega tan lejos de la torre.'); return; }
+      if (!st.cable[i] && at() === 1 && nCables() >= CABLES) { api.sfx('oops'); api.say('No quedan cables. Toca uno para quitarlo.'); return; }
+      if (!st.cable[i] && at() === 2 && spent() + 2 > COINS) { api.sfx('oops'); api.say('No alcanzan las monedas. Quita algo.'); return; }
+      st.cable[i] = !st.cable[i]; api.sfx(st.cable[i] ? 'pop' : 'tap');
+    }
 
     function intro() {
+      if (at()) return api.say(at() === 1 ? 'Ahora no hay pilares. Toca arriba de una tabla para colgarla con un cable.' : 'Cada pilar cuesta tres monedas y cada cable dos. Los cables solo llegan cerca de las orillas.');
       api.say(L === 0 ? 'El camión quiere cruzar el río. Toca para poner tablas y pilares.'
         : L === 1 ? 'El río es más ancho y solo tienes 2 pilares. ¿Dónde los pones?'
           : 'Los barcos pasan por el centro: ahí no caben pilares. Prueba un triángulo arriba.');
@@ -24,14 +42,17 @@ WE.register('puentes', {
     function tap(x, y) {
       if (st.phase !== 'build' || x < X1 || x >= X2) return;
       const i = Math.floor((x - X1) / SW); st.fail = -1;
-      if (TRUSS && y < DY - 34) {
+      if (at() && y < DY - 34) cableTap(i);
+      else if (TRUSS && y < DY - 34) {
         const c = Math.max(1, Math.min(N - 2, i)), on = !st.truss[c];
         st.truss.fill(false); st.truss[c] = on; api.sfx(on ? 'pop' : 'tap');
       } else if (y < DY + 44) { st.plank[i] = !st.plank[i]; api.sfx(st.plank[i] ? 'pop' : 'tap'); }
       else if (CH.includes(i)) { api.sfx('oops'); api.say('Por aquí pasan los barcos. No cabe un pilar. ¿Qué otra cosa puede sostener el puente?'); }
+      else if (at() === 1) { api.sfx('oops'); api.say('Aquí no hay pilares. Usa los cables.'); }
+      else if (at() === 2 && !st.pillar[i] && spent() + 3 > COINS) { api.sfx('oops'); api.say('No alcanzan las monedas. Quita algo.'); }
       else if (!st.pillar[i] && nPillars() >= MAXP) { api.sfx('oops'); api.say('Solo tienes ' + MAXP + ' pilares. Toca uno para quitarlo y ponerlo en otro lugar.'); }
       else { st.pillar[i] = !st.pillar[i]; api.sfx(st.pillar[i] ? 'pop' : 'tap'); }
-      pills.textContent = MAXP < 99 ? 'Pilares: ' + '▮'.repeat(MAXP - nPillars()) + '▯'.repeat(nPillars()) : '';
+      counter();
     }
 
     function cross() {
@@ -55,9 +76,12 @@ WE.register('puentes', {
     function win() {
       st.phase = 'win'; api.sfx('honk'); api.sfx('good');
       api.say((st.guess ? '¡Como pensaste! ' : '¡Sorpresa! ') + '¡El puente aguantó!');
+      if (at() || !path.isDone(0)) path.done(); onward.hidden = !path.more;
       const next = () => api.say('¿Puedes hacer otro puente diferente que también aguante?');
       api.after(1500, () => {
-        if (st.truss.some(Boolean) && L === 2) api.discover('triangulo', '🔺', 'El poder del triángulo', 'Un triángulo no se deforma: reparte el peso hacia los pilares. Por eso tantos puentes tienen triángulos.', next);
+        if (at() === 1) api.discover('colgante', '🪢', 'Sostener desde arriba', 'Un puente colgante sujeta las tablas con cables desde torres. Así no hacen falta pilares en el agua.', next);
+        else if (at() === 2) api.discover('ahorro', '🪙', 'Construir con poco', 'Los ingenieros buscan que el puente aguante gastando lo menos posible.', next);
+        else if (st.truss.some(Boolean) && L === 2) api.discover('triangulo', '🔺', 'El poder del triángulo', 'Un triángulo no se deforma: reparte el peso hacia los pilares. Por eso tantos puentes tienen triángulos.', next);
         else if (L === 1) api.discover('pocos', '🧠', 'Pocos pilares, bien puestos', 'Repartiste los pilares para que ninguna tabla quedara lejos de un apoyo. ¡Así se ahorra material!', next);
         else api.discover('apoyo', '🌉', 'Los pilares sostienen', 'Una tabla larga sin apoyo se dobla. Los pilares llevan el peso hasta el suelo del río.', next);
         api.after(2500, rebuild);
@@ -68,8 +92,14 @@ WE.register('puentes', {
     const color = api.choice('Color', COLS.map(() => ({ icon: '■', label: '' })), 0, i => { st.col = i; });
     [...color.el.querySelectorAll('button')].forEach((b, i) => { b.style.color = COLS[i]; b.setAttribute('aria-label', 'Color ' + (i + 1)); });
     const go = api.button('🚚', '¡Cruzar!', cross, 'go');
-    const pills = api.el('div', { cls: 'ctl', 'aria-live': 'polite' }, MAXP < 99 ? 'Pilares: ' + '▮'.repeat(MAXP) : '');
-    api.controls.append(color.el, go); if (MAXP < 99) api.controls.append(pills);
+    const pills = api.el('div', { cls: 'ctl', 'aria-live': 'polite' }, '');
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
+    function setStage() {
+      const a = at(); MAXP = a ? 99 : [99, 2, 3][L]; TRUSS = !a && L === 2; CH = !a && L === 2 ? [3, 4, 5] : [];
+      st.plank.fill(false); st.pillar.fill(false); st.cable.fill(false); st.truss.fill(false); st.fail = -1; onward.hidden = true; rebuild(); counter(); intro();
+    }
+    path = api.path(STAGES, () => setStage());
+    api.controls.append(path.button, color.el, go, pills, onward);
 
     const scene = api.scene({
       label: 'Río entre dos orillas con huecos para tablas, pilares y triángulos',
@@ -104,13 +134,20 @@ WE.register('puentes', {
         for (let i = 0; i < N; i++) {
           const cx = X1 + (i + 0.5) * SW;
           if (st.pillar[i]) { ctx.fillStyle = '#aab3c5'; A.rr(ctx, cx - 16, DY + 18, 32, 260, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8b95aa'; ctx.fillRect(cx - 22, DY + 14, 44, 12); ctx.strokeRect(cx - 22, DY + 14, 44, 12); }
-          else if (st.phase === 'build' && !CH.includes(i)) { ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(cx - 16, DY + 60, 32, 150); ctx.setLineDash([]); ctx.strokeStyle = '#16264a'; A.text(ctx, '+', cx, DY + 135, 30, '#fff'); }
+          else if (st.phase === 'build' && !CH.includes(i) && at() !== 1) { ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(cx - 16, DY + 60, 32, 150); ctx.setLineDash([]); ctx.strokeStyle = '#16264a'; A.text(ctx, '+', cx, DY + 135, 30, '#fff'); }
         }
         /* barco en el canal */
         if (CH.length) {
           const bx = X1 + (CH[1] + 0.5) * SW + 30 * Math.sin(t / 2), by = WY + 4 * Math.sin(t * 2);
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx, by - 70); ctx.lineTo(bx + 34, by - 14); ctx.lineTo(bx, by - 14); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(bx - 44, by - 10); ctx.lineTo(bx + 44, by - 10); ctx.lineTo(bx + 30, by + 12); ctx.lineTo(bx - 30, by + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        /* cables y sus torres */
+        if (at()) {
+          ctx.strokeStyle = '#16264a'; ctx.lineWidth = 3;
+          for (const tx of [X1 - 20, X2 + 20]) { ctx.fillStyle = '#aab3c5'; A.rr(ctx, tx - 12, 90, 24, DY - 90, 6); ctx.fill(); ctx.stroke(); }
+          for (let i = 0; i < N; i++) { const cx = X1 + (i + .5) * SW; if (st.cable[i]) { ctx.beginPath(); ctx.moveTo(cx < 500 ? X1 - 20 : X2 + 20, 96); ctx.lineTo(cx, DY); ctx.stroke(); } else if (st.phase === 'build' && (at() === 1 || REACH(i))) A.text(ctx, '○', cx, DY - 62, 30, 'rgba(22,38,74,.55)'); }
+          ctx.lineWidth = 4;
         }
         /* orillas */
         for (const [a, b] of [[-10, X1], [X2, 1010]]) { ctx.fillStyle = '#8a6a48'; ctx.fillRect(a, DY + 8, b - a, 300); ctx.fillStyle = '#69c24c'; ctx.fillRect(a, DY, b - a, 18); ctx.strokeRect(a, DY, b - a, 310); }
@@ -143,7 +180,7 @@ WE.register('puentes', {
       }
     });
 
-    intro();
+    setStage();
     return { destroy() { scene.destroy(); } };
   }
 });

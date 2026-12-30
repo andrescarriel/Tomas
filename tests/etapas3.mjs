@@ -183,5 +183,39 @@ GAMES.charco = async level => {
   }
 };
 GAMES.charco.levels = [0, 1, 2];
+GAMES.puentes = async level => {
+  const P = () => data('p'), n = [5, 7, 9][level], sw = 560 / n, x = i => 220 + (i + .5) * sw;
+  const plan = { 1: { cable: [[1, 3], [1, 3, 5], [1, 4, 7]][level], pillar: [] }, 2: { cable: [[1, 3], [1, 5], [1, 7]][level], pillar: [[], [3], [4]][level] } };
+  for (const stage of [1, 2]) {
+    await open('puentes', stage, level);
+    for (let i = 0; i < n; i++) await tap(x(i), 305);
+    for (const i of plan[stage].cable) await tap(x(i), 200);
+    for (const i of plan[stage].pillar) await tap(x(i), 420);
+    await shot(`puentes-${stage}-${level}`);
+    await btn("¡Cruzar!"); await page.getByRole("button", { name: /Sí$/ }).tap();
+    ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible().then(v => v || stage === 2), 15000), `puentes parada ${stage + 1} nivel ${level + 1}: el camión cruza`);
+    await page.waitForTimeout(stage === 2 ? 9000 : 2000); await close();
+    ok((await P()).stage === stage, `puentes parada ${stage + 1} nivel ${level + 1}: sigue en su parada`);
+    if (stage === 2) ok(await page.evaluate(l => JSON.parse(localStorage.getItem('we.path.puentes.' + l)).at, level) === 2, 'puentes: progreso guardado');
+  }
+};
+GAMES.puentes.levels = [0, 1, 2];
+GAMES.rampas = async level => {
+  const R = () => data('r'), sname = ['Pista', 'Pasto', 'Arena'], k = [3, 2, 1];
+  for (const stage of [1, 2]) {
+    await open('rampas', stage, level);
+    for (let hit = 0; hit < 2; hit++) {
+      await until(async () => (await R()).phase === 'setup'); const r = await R(); let sol;
+      for (const h of r.hs) for (const a of [0, 1, 2]) for (const b of [0, 1, 2]) { const d = stage === 1 ? (h * k[a] <= 2 ? h * k[a] : 2 + (h - 2 / k[a]) * k[b]) : (h - 2.5 / k[a] > .5 ? h * k[a] : Math.min(h * k[a], 2)); if (!sol && Math.abs(d - r.target) < .01) sol = { h, a, b }; }
+      const ctl = page.locator('#controls [role="group"], #controls .choice');
+      await ctl.nth(0).locator('button').nth(r.hs.indexOf(sol.h)).tap(); await ctl.nth(1).locator('button').nth(sol.a).tap(); if (stage === 1) await ctl.nth(2).locator('button').nth(sol.b).tap();
+      if (hit === 0) await shot(`rampas-${stage}-${level}`);
+      await btn('¡Soltar!'); ok(await until(async () => (await R()).phase === 'done' || (await R()).phase === 'setup' && (await R()).target !== r.target, 20000), `rampas parada ${stage + 1} nivel ${level + 1}: estrella ${hit + 1}`);
+      await page.waitForTimeout(3200); await close();
+    }
+    ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible().then(v => v || stage === 2), 6000), `rampas parada ${stage + 1}: completada`);
+    ok(await page.evaluate(l => JSON.parse(localStorage.getItem('we.path.rampas.' + l)).done, level) >= stage + 1, 'rampas: progreso guardado');
+  }
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
