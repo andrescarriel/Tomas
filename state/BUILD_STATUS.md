@@ -2,7 +2,12 @@
 
 Última actualización: 2026-12-11
 
-## Tanda 2 de etapas (2026-12-30)
+## Tanda 3 de etapas (2026-12-30) · en curso
+- Construidas, en batería antes de publicar: Sílabas (escondida, rimas, frase), Tiendita (dos clientes, pocas monedas, presupuesto, reponer), Rana (saltos iguales, hojas que se hunden, bajo cero), Emociones (escuela, dos a la vez, qué hago), Silly Story (amigos nuevos, ayer), Huerto (abono, estaciones, abejas), Diferencias (de memoria, mundos nuevos).
+- Prueba nueva: `tests/etapas3.mjs` (juega cada etapa tocando). `check.mjs` ahora detecta un game.js que no compila.
+- Pendientes del plan: puentes, rampas, charco, hotel, fuerzas, agua, gravedad, arena, globo y los juegos de puro juego.
+
+## Tanda 2 de etapas (2026-12-30) · publicada `1798611127-77c8` (v46)
 `futbol`: Camino de 6 paradas. `valle`: zona 2 «La montaña» (3 misiones). Sin probar en iPad real; audio sin escuchar.
 
 ## Tanda 1 de etapas (2026-12-30) · publicada `1798606997-baad` (v45)

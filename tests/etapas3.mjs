@@ -155,5 +155,33 @@ GAMES.diferencias = async level => {
     if (stage < 2) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `diferencias parada ${stage + 1}: ofrece la siguiente`);
   }
 };
+GAMES.charco = async level => {
+  const C = () => data('c'), depth = (s, b, w, pl) => (2 + b) * s / (pl ? 4 : w ? 2 : 1);
+  const subsets = (n, p) => Array.from({ length: 1 << n }, (_, m) => [...Array(n).keys()].filter(i => m >> i & 1)).filter(a => a.length <= p);
+  const need = { 1: [[2, 2, 4], [3, 4, 3], [4, 4, 4]], 2: [[2, 2, 2], [4, 4, 4], [4, 4, 4]] }, planks = { 1: [[0, 0, 0], [1, 2, 2], [2, 3, 3]], 2: [[1, 2, 2], [2, 2, 2], [2, 2, 3]] };
+  for (const stage of [1, 2]) {
+    await open('charco', stage, level);
+    for (let r = 0; r < 3; r++) {
+      for (let trip = 0; trip < (stage === 1 ? 2 : 1); trip++) {
+        await until(async () => { const c = await C(); return c.i === r && c.phase === 'edit' && (stage !== 1 || c.wet === !!trip); });
+        const c = await C(), n = c.seg, boxes = need[stage][level][r], long = stage === 2, cover = a => long ? a.flatMap(k => [k, k + 1]) : a;
+        /* dónde queda una tabla larga al tocar cada tramo (la misma regla que el juego) */
+        const place = taps => taps.reduce((set, i) => { const busy = cover(set); if (busy.includes(i)) return set; let k = i; if (long) { if (k + 1 >= n || busy.includes(k + 1) || (!c.soft[k + 1] && c.soft[k - 1] && !busy.includes(k - 1))) k = i - 1; if (k < 0 || busy.includes(k)) k = i; } return [...set, k]; }, []);
+        let sol; for (const wide of [false, true]) { for (const taps of subsets(n, planks[stage][level][r]).filter(a => a.every(i => c.soft[i]))) { const set = place(taps); if (set.length === taps.length && c.soft.every((v, i) => depth(v, boxes, wide, cover(set).includes(i)) <= 6)) { sol = { wide, set, taps }; break; } } if (sol) break; }
+        if (!sol) { ok(false, `charco parada ${stage + 1} nivel ${level + 1}: reto ${r + 1} sin solución`); return; }
+        for (let k = c.boxes; k < boxes; k++) await btn('Subir caja');
+        if (c.wide !== sol.wide) await btn('Ruedas anchas');
+        for (const k of sol.taps) await tap(200 + (k + .5) * 600 / n, 440);
+        if (r === 1 && trip === (stage === 1 ? 1 : 0)) await shot(`charco-${stage}-${level}`);
+        await btn('Cruzar'); await until(async () => (await C()).phase !== 'run');
+      }
+      const c = await C(); if (c.phase !== 'done') console.log('estado', JSON.stringify(c));
+      ok(c.phase === 'done', `charco parada ${stage + 1} nivel ${level + 1}: reto ${r + 1}`);
+      await page.waitForTimeout(1500); await close(); if (r < 2) await btn('Siguiente');
+    }
+    if (stage < 2) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `charco parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
+GAMES.charco.levels = [0, 1, 2];
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');

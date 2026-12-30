@@ -122,3 +122,8 @@ Modelos de juego, no medidas: una pelota por arriba tarda más que una rasante; 
 
 ## valle: La montaña (2026-12-30)
 El hielo y la nieve de montaña alimentan ríos en la estación seca; las superficies oscuras absorben más radiación y aceleran el derretimiento; una capa aislante (paja, aserrín, mantas geotextiles) lo frena, como en los antiguos pozos de hielo. Modelo simplificado: unidades enteras por día, según sol o sombra, tiempo y cubierta. Una capa muy fina de polvo oscuro acelera el derretimiento, pero una capa gruesa de tierra o roca puede aislar: el juego supone una capa fina.
+
+## Etapas de la tanda 3 (2026-12-30): simplificaciones
+- El huerto: «abono» es un contador de alimento en la tierra (en realidad son varios nutrientes y se gastan de forma gradual). La evaporación por estación es una regla del juego. Las abejas ayudan a polinizar el tomate, que también puede polinizarse con viento o vibración; en el juego dependen de las flores y del sol.
+- Emociones: ninguna situación tiene una respuesta correcta; solo se señala que una acción (empujar, gritar, romper) puede lastimar.
+- Rana, bajo cero: recta numérica; el ejemplo de la temperatura es el único vínculo con el mundo real.
