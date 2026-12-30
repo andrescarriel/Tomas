@@ -2,7 +2,14 @@
 
 Última actualización: 2026-12-30
 
-## Tanda 3 de etapas (2026-12-30) · en curso
+## La máquina loca en 3D (2026-12-30) · hecha y en la rama, falta batería y publicar
+- `motion()` en game.js + `vista3d.js`; textura de madera y encuadre fijo en `tres.js`. Pruebas: `tests/maquina.mjs` (incluye continuidad del movimiento) y `tests/maquina3d.mjs` (puerto 8169). Técnicas y medidas: `docs/tecnicas-3d.md`.
+- Sin probar: iPad real, fluidez real (aquí el 3D se dibuja por software).
+
+## Pedidos en cola
+`docs/pedidos.md`: después de la máquina y las etapas que faltan, RPG de carritos para las cuatro operaciones.
+
+## Tanda 3 de etapas (2026-12-30) · 3a publicada `1798616018-0458`; 3b en pruebas
 - Construidas, en batería antes de publicar: Sílabas (escondida, rimas, frase), Tiendita (dos clientes, pocas monedas, presupuesto, reponer), Rana (saltos iguales, hojas que se hunden, bajo cero), Emociones (escuela, dos a la vez, qué hago), Silly Story (amigos nuevos, ayer), Huerto (abono, estaciones, abejas), Diferencias (de memoria, mundos nuevos).
 - Prueba nueva: `tests/etapas3.mjs` (juega cada etapa tocando). `check.mjs` ahora detecta un game.js que no compila.
 - Segunda parte (3b), construida después: Puentes, Rampas, Charco, Hotel (espejo), Carrera de las fuerzas, Agua (bajo tierra, ciudad), Gravedad (mareas, satélite), Arena (dunas, castillo), Globo (vientos) y un mundo nuevo en la abeja, Lupo, carreritas, nave y camión.

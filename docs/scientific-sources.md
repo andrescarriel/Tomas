@@ -81,6 +81,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 ## abeja
 - Sin modelo científico: juego de ritmo. Único hecho que afirma: las abejas van de flor en flor juntando polen y néctar y lo llevan a la colmena (biología escolar, de memoria). El vuelo por toques no imita el de una abeja.
 
+**Movimiento (2026-12-30):** la regla sigue siendo por casillas. Lo que se ve entre casillas (caída que acelera, giro, rebote chico, arco del resorte, camión que cabecea al frenar) es una animación aproximada, no una simulación de física: no usa masa, rozamiento real ni energía.
+
 ## maquina · Estadio
 - Mismo mundo por casillas. «Botón pesado»: solo actúa si la pelota se queda encima (regla de juego, parecida a una placa de presión). El tope detiene la pelota en la casilla anterior. «Rebobinar» no es física: vuelve a un momento anterior de la simulación para cambiar una sola cosa.
 

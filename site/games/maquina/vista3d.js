@@ -53,7 +53,7 @@
 
     /* ---------- el tablero ---------- */
     const wall = mesh(new T.PlaneGeometry(16, 11), mat.wall, 0, 0, -.62, false); scene.add(wall);
-    for (let r = 0; r <= 7; r++) for (let c = 0; c <= 12; c++) { const p = mesh(G.peg, mat.peg, c - 6, 3.5 - r, -.6, false); p.rotation.x = Math.PI / 2; scene.add(p); }
+    { const pegs = new T.InstancedMesh(G.peg, mat.peg, 13 * 8), o = new T.Object3D(); o.rotation.x = Math.PI / 2; let i = 0; for (let r = 0; r <= 7; r++) for (let c = 0; c <= 12; c++) { o.position.set(c - 6, 3.5 - r, -.6); o.updateMatrix(); pegs.setMatrixAt(i++, o.matrix); } scene.add(pegs); }
     for (const [w, hh, x, y] of [[12.5, .2, 0, 3.66], [12.5, .2, 0, -3.66], [.2, 7.5, -6.16, 0], [.2, 7.5, 6.16, 0]]) { const b = mesh(G.post, mat.frame, x, y, -.3); b.scale.set(w, hh, .7); scene.add(b); }
 
     /* ---------- piezas fijas y piezas elegidas ---------- */
