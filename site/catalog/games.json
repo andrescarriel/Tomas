@@ -73,7 +73,7 @@
     "question": "¿Cómo protejo mis plantas de los insectos?",
     "concept": "Planificar: unas plantas producen recursos y otras cosas entretienen a los insectos; no todos los bichos hacen daño",
     "ages": "5-9",
-    "discoveries": 6,
+    "discoveries": 10,
     "status": "live",
     "mission": {
       "title": "Visitantes de una planta",
@@ -206,7 +206,7 @@
     "question": "¿Qué pieza falta para que la máquina funcione?",
     "concept": "Causa y efecto en cadena: cada pieza mueve a la siguiente; probar, observar dónde falla y cambiar una pieza",
     "ages": "5-9",
-    "discoveries": 9,
+    "discoveries": 13,
     "status": "live",
     "mission": {
       "title": "Una máquina loca en casa",

@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { serve } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const src = readFileSync(new URL('../site/games/bichos/game.js', import.meta.url), 'utf8');
-const S = new Function(src.slice(src.indexOf('const COLS'), src.indexOf('/*MIS*/')) + 'return { KINDS, LEVELS, newGame, plant, step, at, cx };')();
-const { KINDS, LEVELS, newGame, plant, step, at, cx } = S, fails = [], ok = (c, m) => { console.log((c ? '  ok  ' : '  FALLA ') + m); if (!c) fails.push(m); };
+const S = new Function(src.slice(src.indexOf('const COLS'), src.indexOf('/*MIS*/')) + 'return { KINDS, LEVELS, rules, newGame, plant, step, at, cx };')();
+const { KINDS, LEVELS, rules, newGame, plant, step, at, cx } = S, fails = [], ok = (c, m) => { console.log((c ? '  ok  ' : '  FALLA ') + m); if (!c) fails.push(m); };
 /* una jugada razonable: girasol atrás, defensa donde viene un bicho, después las plantas de la meta. Devuelve [planta, fila, columna] o null */
 function move(g) {
   const L = LEVELS[g.l], have = k => g.plants.filter(p => p.kind === k).length, free = (r, cols) => cols.find(c => !at(g, r, c));
@@ -26,6 +26,30 @@ for (let l = 0; l < 3; l++) for (let r = 0; r < 3; r++) {
   const good = run(g => { const m = move(g); if (m) plant(g, ...m); }), lazy = run(() => {});
   const sow = run(g => { const L = LEVELS[l], k = L.goal.find(k => !g.plants.some(p => p.kind === k)); if (k) for (let row = 0; row < L.rows; row++) { const c = [1, 0, 2, 3].find(c => !at(g, row, c)); if (c !== undefined && plant(g, k, row, c)) break; } });
   ok(good.state === 'won' && lazy.state === 'lost' && sow.state === 'lost', `nivel ${l} huerto ${r}: defendiendo se gana (${Math.round(good.t)} s); sin defender se pierde`);
+}
+/* etapas nuevas: con la idea de la etapa bien usada se gana; sin defender se pierde */
+function smart(g) {
+  const L = g.L, have = k => g.plants.filter(p => p.kind === k).length, free = (r, cols) => cols.find(c => !at(g, r, c));
+  const put = (k, r, cols) => { const c = free(r, cols); return c !== undefined && g.seeds >= KINDS[k].cost ? [k, r, c] : null; };
+  const any = (k, cols) => { for (let r = 0; r < L.rows; r++) { const m = put(k, r, cols); if (m) return m; } return null; };
+  if (!have('girasol')) return put('girasol', 0, [0, 1]);
+  for (const b of g.bugs) {
+    const ahead = [4, 3, 2].filter(c => cx(c) < b.x - 30);
+    if (b.type === 'caracol') { if (!g.plants.some(p => p.row === b.row && p.kind === 'piedras' && cx(p.col) < b.x)) return put('piedras', b.row, ahead); continue; }
+    if (g.plants.filter(p => p.row === b.row && ['espanta', 'trampa', 'menta'].includes(p.kind) && cx(p.col) < b.x + 40).length < (b.type === 'brinca' && !b.jumped ? 2 : 1)) return put(L.cards.includes('trampa') && g.seeds >= 3 ? 'trampa' : 'espanta', b.row, ahead);
+  }
+  if (have('girasol') < 2 && g.seeds >= 2) return any('girasol', [0, 1]);
+  for (const k of L.goal) if (!have(k)) {
+    if (!L.bees || k === 'girasol') return any(k, [1, 0, 2]);
+    for (const s of g.plants.filter(p => p.kind === 'girasol')) { const m = put(k, s.row, [s.col + 1, s.col - 1, s.col + 2, s.col - 2].filter(c => c >= 0 && c < 6)); if (m) return m; }
+    return null;
+  }
+  return null;
+}
+for (let s = 1; s <= 4; s++) for (let l = 0; l < 3; l++) for (let r = 0; r < 3; r++) {
+  const run = f => { const g = newGame(l, r, s); plant(g, 'girasol', 0, 0); let acc = 0; while (g.state === 'play' && g.t < 300) { step(g, .05); g.events.length = 0; acc += .05; if (acc > 1.5) { acc = 0; f(g); } } return g; };
+  const good = run(g => { const m = smart(g); if (m) plant(g, ...m); }), lazy = run(() => {}), sow = run(g => { const k = g.L.goal.find(k => !g.plants.some(p => p.kind === k)); if (k) for (let row = 0; row < g.L.rows; row++) { const c = [1, 0, 2, 3].find(c => !at(g, row, c)); if (c !== undefined && plant(g, k, row, c)) break; } });
+  ok(good.state === 'won' && lazy.state === 'lost' && sow.state !== 'won', `etapa ${s} nivel ${l} huerto ${r}: defendiendo se gana (${Math.round(good.t)} s); sin defender no`);
 }
 const shots = process.argv[2], srv = await serve(8164), b = await chromium.launch(), cards = [];
 const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); page.on('pageerror', e => fails.push('error JS: ' + e.message));

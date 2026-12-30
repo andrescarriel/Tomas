@@ -3,7 +3,10 @@
    Se gana al tener a la vez, ya crecidas, todas las plantas distintas que pide el huerto. Se pierde si un bicho llega al fondo.
    Un bicho come hasta llenarse y se va. La menta los frena, la atrapamoscas atrapa uno y descansa, la mariquita come pulgones,
    y el espantapájaros de paja los entretiene y además espanta al pájaro que roba semillas (su uso real).
-   Niveles: una fila (orugas) · dos filas (saltamontes) · tres filas (pulgones y pájaro). Hay pausa para pensar. Ver docs/scientific-sources.md */
+   Niveles: una fila (orugas) · dos filas (saltamontes) · tres filas (pulgones y pájaro). Hay pausa para pensar. Ver docs/scientific-sources.md
+   Camino de etapas (cada una una idea): el huerto de siempre · saltones (brincan la primera defensa: hacen falta dos) · lluvia (las plantas crecen
+   más, salen caracoles y las piedritas ásperas los devuelven) · noche (sin sol no se hacen semillas) · abejas (fresa y tomate solo dan fruto si una
+   flor cercana atrae abejas que los polinizan). Modelos simplificados. */
 (() => {
   /*SIM*/
   const COLS = 6, X0 = 120, CW = 130, START = 950, END = 112;
@@ -16,43 +19,65 @@
     espanta: { name: 'Espantapájaros', icon: '🧑‍🌾', cost: 2, hp: 18 },
     menta: { name: 'Menta', icon: '🌿', cost: 2, hp: 9 },
     trampa: { name: 'Atrapamoscas', icon: '🪤', cost: 3, hp: 7 },
-    mariquita: { name: 'Mariquita', icon: '🐞', cost: 2, hp: 30 }
+    mariquita: { name: 'Mariquita', icon: '🐞', cost: 2, hp: 30 },
+    piedras: { name: 'Piedritas', icon: '🪨', cost: 1, hp: 99 }
   };
-  const BUGS = { oruga: { icon: '🐛', speed: 24, food: 9 }, salta: { icon: '🦗', speed: 36, food: 7 }, pulgon: { icon: '🪲', speed: 19, food: 6 } };
+  const BUGS = { oruga: { icon: '🐛', speed: 24, food: 9 }, salta: { icon: '🦗', speed: 36, food: 7 }, pulgon: { icon: '🪲', speed: 19, food: 6 }, brinca: { icon: '🦘', speed: 30, food: 7 }, caracol: { icon: '🐌', speed: 15, food: 12 } };
+  const DAY = 24, NIGHT = 14, RAIN_EVERY = 26, RAIN = 8, FRUIT = ['fresa', 'tomate'];
+  /* lo que cambia en cada etapa (la 0 es el huerto de siempre y no cambia nada) */
+  function rules(l, stage) {
+    const L = LEVELS[l];
+    if (!stage) return L;
+    const two = l > 0, base = ['girasol', 'fresa', 'espanta'].concat(two ? ['zanahoria', 'menta', 'trampa'] : []), goal = two ? ['girasol', 'fresa', 'zanahoria'] : ['girasol', 'fresa'];
+    /* ajuste por etapa y nivel [semillas, primer bicho, pausa entre bichos], medido con un jugador automático: sin defender se pierde, defendiendo se gana */
+    const [ds, df, dg] = [[[3, 2, 0], [0, 4, 0], [0, 0, 2]], [[0, 0, -2], [-1, 0, 0], [-1, -3, -3]], [[3, 0, 0], [0, 4, 2], [0, 0, 2]], [[2, 4, -1], [2, 2, 2], [1, 2, 0]]][stage - 1][l];
+    const common = { rows: L.rows, seeds: L.seeds + ds, first: Math.max(2, L.first + df), gap: L.gap.map(g => g + dg), cards: base, goal };
+    if (stage === 1) return Object.assign(common, { bugs: two ? ['brinca', 'oruga'] : ['brinca'] });
+    if (stage === 2) return Object.assign(common, { bugs: ['caracol', 'oruga'], cards: base.concat('piedras'), rain: true });
+    if (stage === 3) return Object.assign(common, { bugs: two ? ['oruga', 'salta'] : ['oruga'], night: true });
+    return Object.assign(common, { bugs: ['oruga'], cards: base.filter(k => k !== 'zanahoria').concat('tomate'), goal: ['girasol', 'fresa', 'tomate'], bees: true });
+  }
+  const isNight = g => !!g.L.night && g.t % (DAY + NIGHT) >= DAY, isRain = g => !!g.L.rain && g.t > 4 && (g.t - 4) % RAIN_EVERY < RAIN;
+  /* una fruta está polinizada si en su fila hay un girasol crecido a dos casillas o menos */
+  const pollinated = (g, p) => g.plants.some(q => q.kind === 'girasol' && q.row === p.row && Math.abs(q.col - p.col) <= 2 && q.age >= KINDS.girasol.grow);
   const LEVELS = [
     { rows: 1, cards: ['girasol', 'fresa', 'espanta'], goal: ['girasol', 'fresa'], bugs: ['oruga'], seeds: 4, first: 3, gap: [10, 9, 8] },
     { rows: 2, cards: ['girasol', 'fresa', 'zanahoria', 'espanta', 'menta', 'trampa'], goal: ['girasol', 'fresa', 'zanahoria'], bugs: ['oruga', 'oruga', 'salta'], seeds: 5, first: 6, gap: [9, 8, 7] },
     { rows: 3, cards: ['girasol', 'fresa', 'zanahoria', 'tomate', 'espanta', 'menta', 'trampa', 'mariquita'], goal: ['girasol', 'fresa', 'zanahoria', 'tomate'], bugs: ['oruga', 'pulgon', 'salta', 'oruga'], seeds: 6, first: 7, gap: [8, 7, 6], bird: 22 }
   ];
   const cx = c => X0 + CW * (c + .5);
-  const newGame = (l, round) => ({ l, round, t: 0, seeds: LEVELS[l].seeds, plants: [], bugs: [], n: 0, next: LEVELS[l].first, bird: LEVELS[l].bird || 0, state: 'play', why: null, started: false, events: [], defended: {} });
+  const newGame = (l, round, stage) => ({ l, round, stage: stage || 0, L: rules(l, stage), t: 0, seeds: rules(l, stage).seeds, plants: [], bugs: [], n: 0, next: rules(l, stage).first, bird: rules(l, stage).bird || 0, state: 'play', why: null, started: false, events: [], defended: {} });
   const at = (g, row, col) => g.plants.find(p => p.row === row && p.col === col);
   function plant(g, kind, row, col) {
     const k = KINDS[kind];
     if (g.state !== 'play' || at(g, row, col) || g.seeds < k.cost) return false;
-    g.seeds -= k.cost; g.plants.push({ kind, row, col, hp: k.hp, age: 0, clock: 0, rest: 0 }); g.started = true; if (!k.crop) g.defended[row] = true; return true;
+    g.seeds -= k.cost; g.plants.push({ kind, row, col, hp: k.hp, age: 0, clock: 0, rest: 0 }); g.started = true; if (!k.crop && kind !== 'mariquita') g.defended[row] = true; return true;
   }
   function pull(g, row, col) { const p = at(g, row, col); if (!p) return false; g.plants = g.plants.filter(q => q !== p); g.seeds += Math.floor(KINDS[p.kind].cost / 2); return true; }
   /* avanza el huerto dt segundos */
   function step(g, dt) {
     if (g.state !== 'play' || !g.started) return g;
-    const L = LEVELS[g.l]; g.t += dt;
+    const L = g.L, wet = isRain(g); g.t += dt; if (isRain(g) && !wet) g.events.push(['lluvia']); if (L.night && isNight(g) !== !!g.wasNight) { g.wasNight = isNight(g); g.events.push([g.wasNight ? 'noche' : 'dia']); }
     for (const p of g.plants) {
-      p.age += dt; p.rest = Math.max(0, p.rest - dt);
+      p.age += dt * (KINDS[p.kind].crop && isRain(g) ? 1.6 : 1); p.rest = Math.max(0, p.rest - dt);
       const k = KINDS[p.kind];
-      if (k.crop && p.age >= k.grow) { p.clock += dt; if (p.clock >= k.seeds) { p.clock -= k.seeds; g.seeds++; g.events.push(['semilla', p.row, p.col]); } }
+      if (k.crop && p.age >= k.grow && !isNight(g)) { p.clock += dt; if (p.clock >= k.seeds) { p.clock -= k.seeds; g.seeds++; g.events.push(['semilla', p.row, p.col]); } }
     }
     g.next -= dt;
     if (g.next <= 0) {
       const type = L.bugs[g.n % L.bugs.length], row = (g.n * 2 + g.round) % L.rows;
-      g.bugs.push({ type, row, x: START, food: BUGS[type].food, eating: null }); g.n++; g.next = L.gap[g.round]; g.events.push(['llega', row]);
+      g.bugs.push({ type, row, x: START, food: BUGS[type].food, eating: null }); g.n++; g.next = L.gap[g.round] * (isNight(g) ? .7 : 1); g.events.push(['llega', row]);
     }
     if (L.bird) { g.bird -= dt; if (g.bird <= 0) { g.bird = L.bird; if (g.plants.some(p => p.kind === 'espanta')) g.events.push(['pajaro-huye']); else { g.seeds = Math.max(0, g.seeds - 2); g.events.push(['pajaro-roba']); } } }
     for (const b of g.bugs) {
       /* mariquita cercana: se come al pulgón */
       if (b.type === 'pulgon' && g.plants.some(p => p.kind === 'mariquita' && p.row === b.row && Math.abs(cx(p.col) - b.x) < CW * 1.2)) { b.food = 0; g.events.push(['mariquita', b.row]); continue; }
       /* lo que tiene delante (los pulgones son tan chicos que pasan por los huecos del espantapájaros) */
-      const p = g.plants.filter(q => q.row === b.row && q.hp > 0 && q.kind !== 'mariquita' && !(b.type === 'pulgon' && q.kind === 'espanta') && b.x - cx(q.col) < CW * .42 && b.x - cx(q.col) > -CW * .3).sort((a, c) => c.col - a.col)[0];
+      let p = g.plants.filter(q => q.row === b.row && q.hp > 0 && q.kind !== 'mariquita' && !(q.kind === 'piedras' && b.type !== 'caracol') && !(b.type === 'pulgon' && q.kind === 'espanta') && b.x - cx(q.col) < CW * .42 && b.x - cx(q.col) > -CW * .3).sort((a, c) => c.col - a.col)[0];
+      /* el saltón brinca lo primero que encuentra (una sola vez) */
+      if (p && b.type === 'brinca' && !b.jumped) { b.jumped = cx(p.col) - CW * .5; g.events.push(['brinco', p.row, p.col]); }
+      if (b.jumped && b.x > b.jumped) { b.x -= 190 * dt; b.eating = null; continue; }
+      if (p && p.kind === 'piedras') { b.food = 0; g.events.push(['piedras', p.row, p.col]); continue; }
       b.eating = p || null;
       if (p && p.kind === 'trampa' && !p.rest) { b.food = 0; p.rest = 14; g.events.push(['trampa', p.row, p.col]); continue; }
       if (p) { p.hp -= dt; b.food -= dt; if (b.food <= 0) g.events.push([KINDS[p.kind].crop ? 'lleno-planta' : 'lleno', b.row]); if (p.hp <= 0) g.events.push(['comida', p.row, p.col, p.kind]); }
@@ -62,42 +87,49 @@
     g.plants = g.plants.filter(p => p.hp > 0); g.bugs = g.bugs.filter(b => b.food > 0);
     if (lost) {
       g.state = 'lost';
-      g.why = lost.type === 'pulgon' ? 'pulgon' : !g.defended[lost.row] ? 'fila' : g.seeds < 2 && !g.plants.some(p => p.kind === 'girasol') ? 'semillas' : 'tarde';
+      g.why = lost.type === 'pulgon' || lost.type === 'brinca' || lost.type === 'caracol' ? lost.type : !g.defended[lost.row] ? 'fila' : g.seeds < 2 && !g.plants.some(p => p.kind === 'girasol') ? 'semillas' : 'tarde';
       return g;
     }
-    if (L.goal.every(kind => g.plants.some(p => p.kind === kind && p.age >= KINDS[kind].grow))) g.state = 'won';
+    if (L.goal.every(kind => g.plants.some(p => p.kind === kind && p.age >= KINDS[kind].grow && (!L.bees || !FRUIT.includes(kind) || pollinated(g, p))))) g.state = 'won';
     return g;
   }
   /*MIS*/
   WE.register('bichos', {
     mount(api) {
-      const A = api.art, INK = '#16264a', L = api.level, C = LEVELS[L], ROWY = [[330], [260, 430], [190, 330, 470]][L];
+      const A = api.art, INK = '#16264a', L = api.level, ROWY = [[330], [260, 430], [190, 330, 470]][L];
+      let C = LEVELS[L], path = null;
+      const STAGES = [['🌻', 'Huerto'], ['🦗', 'Saltones'], ['🌧️', 'Lluvia'], ['🌙', 'Noche'], ['🐝', 'Abejas']];
       const st = { round: Math.min(api.mark(), 2), g: null, sel: C.cards[0], paused: false, flash: [], birdT: 0, told: {} };
-      const publish = () => { const g = st.g; api.stage.dataset.b = JSON.stringify({ round: st.round, state: g.state, seeds: g.seeds, sel: st.sel, paused: st.paused, why: g.why, plants: g.plants.map(p => [p.kind, p.row, p.col]), bugs: g.bugs.map(b => [b.type, b.row, Math.round(b.x)]) }); };   // para las pruebas automáticas
+      const publish = () => { const g = st.g; api.stage.dataset.b = JSON.stringify({ stage: g.stage, night: isNight(g), rain: isRain(g), round: st.round, state: g.state, seeds: g.seeds, sel: st.sel, paused: st.paused, why: g.why, plants: g.plants.map(p => [p.kind, p.row, p.col]), bugs: g.bugs.map(b => [b.type, b.row, Math.round(b.x)]) }); };   // para las pruebas automáticas
       const cardOpen = () => { const c = document.getElementById('card'); return !!c && !c.hidden; };
       const TIPS = {
         semillas: 'Te quedaste sin girasoles. Siembra uno temprano: da las semillas para todo.',
         fila: 'Por esa fila no había nada que los entretuviera. Pon una defensa delante.',
         tarde: 'Se comieron tu defensa. Pon otra antes de que se acabe.',
-        pulgon: 'Los pulgones pasan por los huecos. A ellos se los come la mariquita.'
+        pulgon: 'Los pulgones pasan por los huecos. A ellos se los come la mariquita.',
+        brinca: 'El saltón brincó tu defensa. Pon dos, una detrás de otra.',
+        caracol: 'Llegó un caracol. Ponle piedritas en el camino: las piedritas lo devuelven.'
       };
       const bs = {};
-      C.cards.forEach(k => { bs[k] = api.button(KINDS[k].icon, KINDS[k].name + ' ' + KINDS[k].cost, () => { st.sel = k; api.sfx('tap'); sync(); }); api.controls.append(bs[k]); });
+      Object.keys(KINDS).forEach(k => { bs[k] = api.button(KINDS[k].icon, KINDS[k].name + ' ' + KINDS[k].cost, () => { st.sel = k; api.sfx('tap'); sync(); }); api.controls.append(bs[k]); });
       const bPull = api.button('✋', 'Quitar', () => { st.sel = 'quitar'; api.sfx('tap'); sync(); });
       const bPause = api.button('⏸️', 'Pausa', () => { st.paused = !st.paused; api.sfx('tap'); sync(); });
       const retry = api.button('🌱', 'Intentar otra vez', () => { api.sfx('tap'); load(st.round); }, 'go');
       const next = api.button('➡️', 'Otro huerto', () => { api.sfx('tap'); load(st.round + 1); }, 'go');
       const done = api.button('🏠', 'Terminar', () => api.home());
-      api.controls.append(bPull, bPause, retry, next, done);
+      const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
+      path = api.path(STAGES, () => load(path.at ? 0 : Math.min(api.mark(), 2))); if (api.mark() >= 1 && !path.isDone(0)) path.done();
+      api.controls.append(path.button, bPull, bPause, retry, next, onward, done);
       function sync() {
         const g = st.g, play = g.state === 'play';
-        C.cards.forEach(k => { bs[k].hidden = !play; bs[k].setAttribute('aria-pressed', String(st.sel === k)); bs[k].style.opacity = g.seeds >= KINDS[k].cost ? '' : '.5'; });
+        Object.keys(KINDS).forEach(k => { bs[k].hidden = !play || !C.cards.includes(k); bs[k].setAttribute('aria-pressed', String(st.sel === k)); bs[k].style.opacity = g.seeds >= KINDS[k].cost ? '' : '.5'; });
         bPull.hidden = bPause.hidden = !play; bPull.setAttribute('aria-pressed', String(st.sel === 'quitar')); bPause.setAttribute('aria-pressed', String(st.paused));
-        retry.hidden = g.state !== 'lost'; next.hidden = !(g.state === 'won' && st.round < 2); done.hidden = !(g.state === 'won' && st.round === 2);
+        retry.hidden = g.state !== 'lost'; onward.hidden = !(g.state === 'won' && path.more); next.hidden = !(g.state === 'won' && st.round < 2); done.hidden = !(g.state === 'won' && st.round === 2);
         publish();
       }
       function load(round) {
-        st.round = round; st.g = newGame(L, round); st.sel = C.cards[0]; st.paused = false; st.flash = []; st.told = {}; sync();
+        st.round = round; st.g = newGame(L, round, path.at); C = st.g.L; st.sel = C.cards[0]; st.paused = false; st.flash = []; st.told = {}; sync();
+        if (path.at) return api.intro(['', 'Llegan saltones: brincan lo primero que encuentran. Piensa cómo frenarlos.', 'Cuando llueve las plantas crecen más, pero salen caracoles. Las piedritas los devuelven.', 'Se hace de noche. Sin sol no salen semillas: junta antes de que oscurezca.', 'Aquí la fresa y el tomate dan fruto cuando las visitan las abejas. Ponles cerca un girasol, en la misma fila.'][path.at]);
         api.intro(L === 0 ? 'Toca una planta y luego una casilla. Pon girasol y fresa, y un espantapájaros delante.' : L === 1 ? 'Ahora son dos filas. Junta las tres plantas distintas que pide el huerto.' : 'Tres filas. Vienen pulgones y un pájaro que roba semillas.');
       }
       function tapCell(row, col) {
@@ -119,13 +151,20 @@
           else if (e === 'mariquita') { api.sfx('good'); api.discover('mariquita', '🐞', 'Bichos que ayudan', 'La mariquita come pulgones. No todos los insectos hacen daño.'); }
           else if (e === 'pajaro-huye') { st.birdT = 1.6; st.birdOk = true; api.sfx('whoosh'); api.discover('pajaro', '🐦', 'Para los pájaros', 'El espantapájaros sirve sobre todo para asustar pájaros que se llevan semillas.'); }
           else if (e === 'pajaro-roba') { st.birdT = 1.6; st.birdOk = false; api.sfx('oops'); api.say('Un pájaro se llevó semillas. ¿Qué los asusta?'); }
+          else if (e === 'brinco') { api.sfx('boing'); api.discover('brinco', '🦗', 'Dos defensas', 'Algunos insectos saltan. Poner una defensa detrás de otra protege mejor que una sola.'); }
+          else if (e === 'piedras') { api.sfx('good'); api.discover('caracol', '🐌', 'Caracoles y piedritas', 'Los caracoles salen cuando hay humedad. En este juego, las piedritas los hacen dar la vuelta.'); }
+          else if (e === 'lluvia') { api.sfx('whoosh'); if (!st.told.lluvia) { st.told.lluvia = true; api.say('¡Llueve! Las plantas crecen más rápido.'); } }
+          else if (e === 'noche') { api.say('Se hizo de noche. Las plantas no hacen semillas sin sol.'); api.discover('noche', '🌙', 'Las plantas necesitan sol', 'Las plantas fabrican su alimento con la luz. De noche descansan de ese trabajo.'); }
+          else if (e === 'dia') { api.sfx('coin'); api.say('¡Salió el sol! Otra vez hay semillas.'); }
           else if (e === 'comida') { api.sfx('crash'); st.flash.push({ x: cx(col), y: ROWY[row], t: .8, s: '💨' }); }
         }
       }
       function finish() {
         const g = st.g; st.ended = true; sync();
         if (g.state === 'lost') { api.sfx('oops'); api.say(TIPS[g.why]); return; }
-        api.sfx('star'); api.best(st.round + 1); api.say('¡Lo lograste! Tienes todas las plantas distintas creciendo juntas.');
+        api.sfx('star'); if (!g.stage) api.best(st.round + 1); path.done(); sync();
+        if (g.L.bees) return api.after(900, () => api.discover('polen', '🐝', 'Las abejas ayudan', 'La abeja lleva polen de flor en flor. Gracias a eso muchas plantas dan fruto.'));
+        api.say('¡Lo lograste! Tienes todas las plantas distintas creciendo juntas.');
         api.after(1400, () => api.discover('variedad', '🌈', 'Un huerto variado', 'En un huerto con plantas distintas hay comida y refugio para muchos seres.'));
       }
 
@@ -153,6 +192,13 @@
         line(ctx, 3); for (let i = 0; i < 14; i++) leaf(ctx, x + Math.cos(i * .449) * 25 * s, y + Math.sin(i * .449) * 25 * s, 14 * s, 7 * s, i * .449, i % 2 ? '#ffc61a' : '#ffdd2e');
         A.blob(ctx, x, y, 18 * s, 18 * s, '#7a5030'); ctx.fillStyle = '#4a2f1c'; for (let i = 0; i < 12; i++) { const r = Math.sqrt(i / 12) * 13 * s, a = i * 2.4; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.8 * s, 0, 7); ctx.fill(); }
       }
+      function snail(ctx, x, y, t) {
+        line(ctx, 3); A.blob(ctx, x + 2, y + 18, 34, 9, '#e8c39e'); A.blob(ctx, x - 26, y + 4, 13, 14, '#e8c39e');
+        for (const d of [-5, 7]) { ctx.beginPath(); ctx.moveTo(x - 28 + d, y - 6); ctx.lineTo(x - 36 + d, y - 24 + Math.sin(t * 4 + d) * 3); ctx.stroke(); A.blob(ctx, x - 36 + d, y - 25 + Math.sin(t * 4 + d) * 3, 4, 4, '#e8c39e'); }
+        A.blob(ctx, x + 10, y - 2, 25, 24, '#b5651d'); ctx.beginPath(); for (let a = 0; a < 11; a += .3) ctx.lineTo(x + 10 + Math.cos(a) * a * 1.9, y - 2 + Math.sin(a) * a * 1.9); ctx.stroke(); eyes(ctx, x - 30, y + 2, 3, 3);
+      }
+      const pebbles = (ctx) => { line(ctx, 3); for (const [x, y, r, col] of [[-22, -6, 17, '#aab4c5'], [14, -4, 19, '#8d99ae'], [-2, -18, 14, '#c5cddd'], [30, -16, 11, '#a3adc2'], [-32, -22, 10, '#9aa5bb']]) A.blob(ctx, x, y, r, r * .7, col); };
+      function bee(ctx, x, y, t) { line(ctx, 2); ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const d of [-6, 6]) { ctx.beginPath(); ctx.ellipse(x + d, y - 9 - Math.abs(Math.sin(t * 30)) * 3, 6, 9, d * .08, 0, 7); ctx.fill(); ctx.stroke(); } A.blob(ctx, x, y, 13, 10, '#ffc93c'); ctx.fillStyle = INK; ctx.fillRect(x - 2, y - 9, 3, 18); ctx.fillRect(x + 5, y - 8, 3, 16); ctx.beginPath(); ctx.arc(x - 9, y - 2, 2.2, 0, 7); ctx.fill(); }
       const CROP = { girasol: (c, x, y, s) => sunflower(c, x, y, s * .62), fresa: strawberry, zanahoria: carrot, tomate: tomato };
       function ladybug(ctx, x, y, s) {
         line(ctx, 3); for (const d of [-1, 1]) for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(x + k * 12 * s, y + 8 * s); ctx.lineTo(x + (k * 17 + d * 3) * s, y + 20 * s); ctx.stroke(); }
@@ -162,16 +208,17 @@
         line(ctx, 2); eyes(ctx, x - 24 * s, y, 3.5 * s, 4 * s);
       }
       function bug(ctx, type, x, y, t, eating) {
+        if (type === 'caracol') { A.shadow(ctx, x, y + 27, 44); return snail(ctx, x, y, t); }
         A.shadow(ctx, x, y + 27, type === 'pulgon' ? 30 : 46);
         if (type === 'oruga') {
           for (let i = 3; i >= 1; i--) { line(ctx, 3); const bx = x + i * 17 - 24, by = y + 4 - (eating ? 0 : Math.max(0, Math.sin(t * 7 - i * 1.2)) * 8); ctx.beginPath(); ctx.moveTo(bx - 5, by + 12); ctx.lineTo(bx - 7, y + 24); ctx.moveTo(bx + 5, by + 12); ctx.lineTo(bx + 7, y + 24); ctx.stroke(); A.blob(ctx, bx, by, 16, 16, i % 2 ? '#8ac926' : '#a7d93a'); }
           const hy = y - 4 + (eating ? Math.sin(t * 22) * 3 : 0); line(ctx, 3); for (const d of [-8, 6]) { ctx.beginPath(); ctx.moveTo(x - 24 + d, hy - 14); ctx.quadraticCurveTo(x - 30 + d, hy - 30, x - 34 + d, hy - 30); ctx.stroke(); }
           A.blob(ctx, x - 24, hy, 19, 19, '#9ed23c'); line(ctx, 2); eyes(ctx, x - 28, hy - 3, 5, 6); ctx.beginPath(); ctx.arc(x - 28, hy + 7, eating ? 4 : 5, .2, Math.PI - .2); ctx.stroke();
-        } else if (type === 'salta') {
-          line(ctx, 5, '#2f7d3a'); ctx.beginPath(); ctx.moveTo(x + 8, y + 6); ctx.lineTo(x + 30, y - 24); ctx.lineTo(x + 36, y + 24); ctx.moveTo(x - 6, y + 8); ctx.lineTo(x - 14, y + 24); ctx.moveTo(x - 20, y + 6); ctx.lineTo(x - 30, y + 24); ctx.stroke();
-          line(ctx, 3); A.blob(ctx, x + 4, y + 2, 30, 14, '#57b84a', 1, -.12); A.blob(ctx, x + 14, y - 6, 24, 7, '#8fd46a', 1, -.2);
+        } else if (type === 'salta' || type === 'brinca') {
+          const b2 = type === 'brinca'; line(ctx, 5, b2 ? '#8a4a12' : '#2f7d3a'); ctx.beginPath(); ctx.moveTo(x + 8, y + 6); ctx.lineTo(x + 30, y - 24); ctx.lineTo(x + 36, y + 24); ctx.moveTo(x - 6, y + 8); ctx.lineTo(x - 14, y + 24); ctx.moveTo(x - 20, y + 6); ctx.lineTo(x - 30, y + 24); ctx.stroke();
+          line(ctx, 3); A.blob(ctx, x + 4, y + 2, 30, 14, b2 ? '#e08a2e' : '#57b84a', 1, -.12); A.blob(ctx, x + 14, y - 6, 24, 7, b2 ? '#ffc061' : '#8fd46a', 1, -.2);
           for (const d of [0, 10]) { ctx.beginPath(); ctx.moveTo(x - 28 + d, y - 18); ctx.quadraticCurveTo(x - 30 + d, y - 40, x - 6 + d, y - 44); ctx.stroke(); }
-          A.blob(ctx, x - 27, y - 6, 16, 17, '#66c555'); line(ctx, 2); eyes(ctx, x - 31, y - 10, 5.5, 5);
+          A.blob(ctx, x - 27, y - 6, 16, 17, b2 ? '#f0a045' : '#66c555'); line(ctx, 2); eyes(ctx, x - 31, y - 10, 5.5, 5);
         } else {
           for (const [dx, dy, r, k] of [[14, 10, 11, 1], [20, -8, 9, 2], [-6, 6, 15, 0]]) { const by = y + dy + (eating ? Math.sin(t * 20 + k) * 2 : Math.sin(t * 8 + k * 2) * 2); line(ctx, 2.5); ctx.beginPath(); for (const d of [-1, 0, 1]) { ctx.moveTo(x + dx + d * r * .5, by + r * .6); ctx.lineTo(x + dx + d * r * .8, by + r * 1.3); } ctx.stroke(); A.blob(ctx, x + dx, by, r, r * .85, '#c6e86b'); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x + dx - r * .55, by - 2, 2.4, 0, 7); ctx.arc(x + dx - r * .05, by - 3, 2.4, 0, 7); ctx.fill(); }
         }
@@ -187,7 +234,8 @@
         A.shadow(ctx, x + 6, y + 42, 44 * s);
         ctx.save(); ctx.translate(x, y + 40); ctx.scale(s, s);
         const stem = () => { line(ctx, 8, '#1f6b3f'); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -46); ctx.stroke(); line(ctx, 4, '#4bbd68'); ctx.beginPath(); ctx.moveTo(-1.5, -2); ctx.lineTo(-1.5, -44); ctx.stroke(); line(ctx, 3); for (const d of [-1, 1]) { leaf(ctx, d * 20, -18, 22, 10, d * -.45); ctx.beginPath(); ctx.moveTo(d * 4, -10); ctx.lineTo(d * 36, -26); ctx.stroke(); } };
-        if (p.kind === 'espanta') {
+        if (p.kind === 'piedras') pebbles(ctx);
+        else if (p.kind === 'espanta') {
           line(ctx, 11, '#6d4526'); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -70); ctx.moveTo(-38, -52); ctx.lineTo(38, -52); ctx.stroke(); line(ctx, 4, '#b07a48'); ctx.beginPath(); ctx.moveTo(-2, -3); ctx.lineTo(-2, -66); ctx.stroke();
           line(ctx, 3, '#c99a3a'); for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(d * 36, -52); ctx.lineTo(d * (46 + i % 2 * 5), -60 + i * 6 + sway * 60); ctx.stroke(); }
           line(ctx, 3); ctx.fillStyle = A.lin(ctx, -22, -58, 22, -20, '#f0565f', '#a81f33'); A.rr(ctx, -22, -58, 44, 38, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd166'; ctx.fillRect(-14, -34, 12, 11); ctx.strokeRect(-14, -34, 12, 11);
@@ -254,6 +302,9 @@
           if (g.state === 'play' && st.sel !== 'quitar') ROWY.forEach((y, r) => { for (let c = 0; c < COLS; c++) if (!at(g, r, c)) { ctx.setLineDash([8, 9]); line(ctx, 3, 'rgba(255,255,255,.55)'); A.rr(ctx, X0 + c * CW + 12, y - (L === 2 ? 54 : 62), CW - 24, L === 2 ? 106 : 122, 10); ctx.stroke(); ctx.setLineDash([]); } });
           for (const p of g.plants) drawPlant(ctx, p, cx(p.col), ROWY[p.row], t + p.col);
           for (const b of g.bugs) { const bob = b.eating ? Math.sin(t * 22) * 3 : Math.abs(Math.sin(t * 6 + b.x * .05)) * (b.type === 'salta' ? -12 : -3); bug(ctx, b.type, b.x + (b.eating ? 26 : 0), ROWY[b.row] + 12 + bob, t + b.x * .01, b.eating); }
+          if (g.L.bees) for (const p of g.plants) if (FRUIT.includes(p.kind) && p.age >= KINDS[p.kind].grow) { if (pollinated(g, p)) bee(ctx, cx(p.col) + Math.cos(t * 2 + p.col) * 40, ROWY[p.row] - 40 + Math.sin(t * 3 + p.col) * 14, t); else txt(ctx, '🐝?', cx(p.col) + 30, ROWY[p.row] - 46, 30); }
+          if (isNight(g)) { ctx.fillStyle = 'rgba(18,24,70,.45)'; ctx.fillRect(0, 0, 1000, 600); A.blob(ctx, 900, 58, 30, 30, '#f4f1c9', 0); ctx.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { ctx.globalAlpha = .5 + .5 * Math.abs(Math.sin(t + i)); ctx.fillRect((i * 173) % 1000, (i * 61) % 120, 3, 3); } ctx.globalAlpha = 1; }
+          if (isRain(g)) { ctx.fillStyle = 'rgba(70,100,150,.18)'; ctx.fillRect(0, 0, 1000, 600); line(ctx, 3, 'rgba(225,240,255,.85)'); ctx.beginPath(); for (let i = 0; i < (A.q > 1 ? 110 : 45); i++) { const x = (i * 137 + t * 90) % 1040 - 20, y = (i * 89 + t * 620) % 620 - 20; ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 16); } ctx.stroke(); }
           for (const f of st.flash) { f.t -= rawDt; f.y -= 40 * rawDt; txt(ctx, f.s, f.x, f.y, 34); } st.flash = st.flash.filter(f => f.t > 0);
           if (st.birdT > 0) { st.birdT -= rawDt; const u = 1 - st.birdT / 1.6, x = st.birdOk ? 1000 - Math.sin(u * Math.PI) * 300 : 1000 - u * 1050; bird(ctx, x, 130 + Math.sin(u * Math.PI) * 50, t, st.birdOk && u > .5); }
           /* arriba: semillas y lo que pide el huerto */
@@ -265,7 +316,7 @@
           if (g.state !== 'play') { ctx.fillStyle = 'rgba(22,38,74,.92)'; A.rr(ctx, 260, 250, 480, 120, 28); ctx.fill(); txt(ctx, g.state === 'won' ? '¡Huerto a salvo!' : 'Llegaron los bichos', 500, 312, 44, '#ffd60a'); }
         }
       });
-      load(st.round);
+      load(path.at ? 0 : st.round);
       return { destroy() { scene.destroy(); } };
     }
   });

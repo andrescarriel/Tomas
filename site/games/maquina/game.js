@@ -6,12 +6,14 @@
    Las piezas se cambian tocando el hueco, o tocando la pieza y luego el hueco. Varios retos tienen más de una solución.
    Estadio: un camión va hacia el estadio; la barrera solo se abre si la pelota SE QUEDA sobre el botón. Si el camión frena, se pausa en la falla y se rebobina
    hasta justo antes de que la decisión importe, para mover una sola pieza y seguir desde ahí.
+   Camino de etapas (cada una una idea): armar · predecir dónde acaba la pelota · arreglar una máquina que falla · el imán, que atrae
+   la pelota quieta · inventar una máquina para otra persona.
    Niveles: 0 rampas · 1 resorte, ventilador, botón y puerta · 2 cadena con tijera, globo y caja · 3 máquinas locas: ascensor de globo, empujar la caja, tapar hoyos. */
 (() => {
   /*SIM*/
   /* Mapa de 12 × 7 casillas. . vacío · # piso · \ rampa que manda a la derecha · / rampa que manda a la izquierda · S resorte · o pelota · O aro
-     B botón · H botón pesado (solo si la pelota se queda encima) · T camión (avanza solo) · E estadio · D puerta o barrera (se abre con el botón) · G globo · | hilo · X tijera (corta el hilo con el botón) · C caja liviana (se puede empujar) · r l rampa liviana (el globo la sube) · > < ventilador · 1-9 hueco para elegir */
-  const W = 12, H = 7, SOLID = '#\\/SBHD<>';
+     B botón · H botón pesado (solo si la pelota se queda encima) · T camión (avanza solo) · E estadio · D puerta o barrera (se abre con el botón) · G globo · | hilo · X tijera (corta el hilo con el botón) · C caja liviana (se puede empujar) · r l rampa liviana (el globo la sube) · > < ventilador · @ imán (atrae la pelota quieta de su fila) · 1-9 hueco para elegir */
+  const W = 12, H = 7, SOLID = '#\\/SBHD<>@';
   function simulate(lv, picks) {
     const g = lv.map.map(row => row.split('')), ents = [], ev = [], frames = [];
     let pressed = false, won = false, hasBtn = false, cut = false;
@@ -47,6 +49,7 @@
             else {
               if (k === 'B' && !pressed) { moved = true; press(); }
               if (!e.d) for (const fd of [1, -1]) for (let i = 1; i <= 3; i++) { const x = c - fd * i; if (x < 0 || x >= W) break; if (g[r][x] === (fd > 0 ? '>' : '<')) { e.d = fd; ev.push('fan'); break; } if (solid(x, r)) break; }
+              if (!e.d) for (const fd of [1, -1]) for (let i = 1; i <= 4 && !e.d; i++) { const x = c + fd * i; if (x < 0 || x >= W) break; if (g[r][x] === '@') { if (i > 1) { e.d = fd; ev.push('iman'); } break; } if (solid(x, r)) break; }
               if (e.d && !solid(c + e.d, r)) e.c += e.d;
               else { const bx = e.d && entAt(c + e.d, r);   // una caja liviana se puede empujar si detrás hay sitio
                 if (bx && bx.t === 'box' && !bx.ramp && !solid(c + 2 * e.d, r)) { bx.c += e.d; e.c += e.d; ev.push('push'); } else e.d = 0; }
@@ -102,19 +105,121 @@
     /* estadio: un solo reto. Etapa 1: colocar el tope (huecos 1, 2 y 3). Más adelante: el orden de dos salidas y el túnel bajo. */
     { map: ['.........o..', '........./..', '....#####...', '............', '...\\.1..2.3.', '...####H###.', 'T.......D..E'], slots: { 1: '#', 2: '#', 3: '#' }, stadium: true }
   ]];
+  /* ---------- retos de las etapas (salen de las máquinas de arriba o son propios) ---------- */
+  const combos = lv => Object.keys(lv.slots).reduce((a, k) => a.flatMap(p => ['', ...lv.slots[k]].map(c => Object.assign({}, p, { [k]: c }))), [{}]);
+  const filled = (lv, picks) => ({ map: lv.map.map(row => row.split('').map(ch => lv.slots[ch] ? picks[ch] || '.' : ch).join('')), slots: {} });
+  /* predecir: una máquina ya armada que no entra en el aro; la pelota recorre lo más posible sin salirse */
+  function predictions(set) {
+    const out = [];
+    for (const lv of set) {
+      let best = null;
+      for (const p of combos(lv)) {
+        const R = simulate(lv, p), balls = R.frames.map(f => f.e[0]), end = balls[balls.length - 1];
+        if (R.won || end.gone) continue;
+        const seen = new Set(balls.map(b => b.c + ',' + b.r)).size;
+        if (seen >= 3 && (!best || seen > best.seen)) best = { seen, lv: filled(lv, p), end: [end.c, end.r] };
+      }
+      if (best) out.push(best);
+      if (out.length === 3) break;
+    }
+    return out;
+  }
+  /* arreglar: la máquina que funciona, con una sola pieza cambiada para que falle */
+  function broken(set) {
+    const out = [];
+    for (const lv of set.slice().reverse()) {
+      const sol = combos(lv).find(p => Object.values(p).every(Boolean) && simulate(lv, p).won);
+      if (!sol) continue;
+      for (const k of Object.keys(lv.slots)) {
+        const bad = [...lv.slots[k]].find(c => c !== sol[k] && !simulate(lv, Object.assign({}, sol, { [k]: c })).won);
+        if (bad) { out.push({ lv, picks: Object.assign({}, sol, { [k]: bad }), sol }); break; }
+      }
+      if (out.length === 3) break;
+    }
+    return out;
+  }
+  const MAGNET = [
+    { map: ['.o..........', '............', '.....1......', '.###........', '............', '............', '....O.......'], slots: { 1: '@#\\' } },
+    { map: ['........o...', '............', '....1.......', '......###...', '............', '............', '.....O......'], slots: { 1: '<>@' } },
+    { map: ['o...........', '....1.......', '###.........', '............', '............', '...###2#....', '........O...'], slots: { 1: '@#\\', 2: '#\\/' } }
+  ];
   /*MIS*/
   WE.register('maquina', {
     mount(api) {
       const SET = LEVELS[api.level], A = api.art, INK = '#16264a', CS = 80, X0 = 20, Y0 = 20, TICK = .2;
       const st = { idx: Math.min(api.mark(), SET.length - 1), lv: null, picks: {}, run: null, t: 0, fails: 0, ways: [], state: 'edit', flash: 0, told: 0, t0: 0, rewound: false, hand: '' };
       const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;
+      const STAGES = [['⚙️', 'Armar'], ['🔮', 'Predecir'], ['🔧', 'Arreglar'], ['🧲', 'Imán'], ['✏️', 'Inventar']];
+      let path = null; const ex = { i: 0, list: [], make: false, guess: null };
+      const at = () => path ? path.at : 0;
       const slots = () => { const o = []; st.lv.map.forEach((row, r) => row.split('').forEach((ch, c) => { if (st.lv.slots[ch]) o.push({ k: ch, c, r, o: st.lv.slots[ch] }); })); return o; };
-      const publish = () => { api.stage.dataset.m = JSON.stringify({ i: st.idx, p: st.picks, t0: st.t0, state: st.state, wins: st.ways.length, s: slots().map(s => [s.c, s.r, s.o.length]) }); };   // para las pruebas automáticas
+      const publish = () => { api.stage.dataset.m = JSON.stringify({ stage: at(), ex: ex.i, make: ex.make, i: st.idx, p: st.picks, t0: st.t0, state: st.state, wins: st.ways.length, s: slots().map(s => [s.c, s.r, s.o.length]) }); };   // para las pruebas automáticas
       const rest = () => { const f = simulate(st.lv, st.picks).frames; return f[Math.min(st.t0, f.length - 1)]; };   // t0 > 0 solo tras rebobinar
 
       /* variante: la misma máquina en espejo (misma dificultad, otro lado) */
       const SW = { '\\': '/', '/': '\\', '>': '<', '<': '>', r: 'l', l: 'r' }, flip = t => t.split('').map(c => SW[c] || c).join('');
       const mirror = lv => ({ map: lv.map.map(r => flip(r.split('').reverse().join(''))), slots: Object.fromEntries(Object.entries(lv.slots).map(([k, o]) => [k, flip(o)])) });
+      /* ---------- etapas ---------- */
+      const blank = () => ({ map: ['.o..........', '............', '............', '............', '............', '............', '............'], slots: {} });
+      function reset() { st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; st.t0 = 0; st.rewound = false; ex.guess = null; next.hidden = done.hidden = rew.hidden = prev.hidden = fwd.hidden = onward.hidden = true; palette(); publish(); }
+      function loadStage() {
+        const a = at();
+        st.picks = {}; ex.make = false;
+        if (a === 1) st.lv = ex.list[ex.i].lv;
+        else if (a === 2) { st.lv = ex.list[ex.i].lv; st.picks = Object.assign({}, ex.list[ex.i].picks); }
+        else if (a === 3) st.lv = MAGNET[ex.i];
+        else { st.lv = blank(); ex.make = true; }
+        go.hidden = a === 1; reset();
+        api.intro(a === 1 ? 'Mira la máquina. ¿Dónde va a terminar la pelota? Toca ese lugar.' : a === 2 ? 'Esta máquina tiene una pieza mal puesta. Encuéntrala y cámbiala.' : a === 3 ? 'El imán atrae la pelota que está quieta en su misma fila. Úsalo.' : 'Inventa una máquina: pon el aro y las piezas. Suéltala para ver si funciona.');
+      }
+      function goStage() {
+        ex.i = 0; const a = at();
+        if (a === 0) { go.hidden = false; onward.hidden = true; return load(); }
+        ex.list = a === 1 ? predictions(SET) : a === 2 ? broken(SET) : [0, 0, 0];
+        loadStage();
+      }
+      function solved(say, disc) {
+        st.state = 'won'; api.sfx('good'); publish(); api.say(say);
+        const lv0 = st.lv, after = () => api.after(1200, () => {
+          if (st.lv !== lv0) return;   // ya cambió de parada
+          if (at() === 4) return loadStage();
+          if (ex.i < ex.list.length - 1) { ex.i++; return loadStage(); }
+          path.done(); onward.hidden = !path.more; done.hidden = false; go.hidden = true; api.say('¡Lograste esta parada! Se abrió la que sigue.');
+        });
+        api.after(1600, () => { if (st.lv === lv0) disc(after); });
+      }
+      /* resultado de un reto de etapa; devuelve false si sigue el camino normal de «falló» */
+      function finishStage(R) {
+        const a = at(), end = R.frames[R.frames.length - 1].e[0];
+        if (a === 1) {
+          if (ex.guess && ex.guess[0] === end.c && ex.guess[1] === end.r) solved('¡Justo ahí! Seguiste el camino de la pelota.', ok => api.discover('predice', '🔮', 'Predecir antes de probar', 'Si sigues con la vista cada pieza, puedes saber qué pasará antes de soltar la pelota.', ok));
+          else { st.state = 'fail'; api.sfx('oops'); publish(); api.say('Terminó en otro lugar. Mira su camino y vuelve a elegir.'); const lv0 = st.lv; api.after(2600, () => { if (st.lv !== lv0) return; st.state = 'edit'; st.run = null; ex.guess = null; publish(); }); }
+          return true;
+        }
+        if (!R.won) return false;
+        if (a === 2) solved('¡La arreglaste cambiando lo que estaba mal!', ok => api.discover('arregla', '🔧', 'Buscar la falla', 'Para arreglar algo, mira dónde se detiene. Cerca de ahí suele estar la pieza equivocada.', ok));
+        else if (a === 3) solved('¡El imán la trajo hasta el aro!', ok => api.discover('iman', '🧲', 'El imán atrae', 'Un imán tira de algunas cosas de metal sin tocarlas. El ventilador empuja; el imán atrae.', ok));
+        else if (ex.make) {
+          const used = []; st.lv.map.forEach((row, r) => row.split('').forEach((ch, c) => { if (R3.includes(ch)) used.push([c, r, ch]); }));
+          if (!used.length || simulate({ map: st.lv.map.map(row => row.replace(/[\\/#]/g, '.')), slots: {} }, {}).won) { st.state = 'fail'; api.say('Así entra sola. Pon el aro en otro lugar para que hagan falta piezas.'); rew.hidden = false; publish(); return true; }
+          const map = st.lv.map.map(row => row.split('')), sl = {}; used.forEach(([c, r], i) => { map[r][c] = String(i + 1); sl[i + 1] = R3; });
+          st.lv = { map: map.map(row => row.join('')), slots: sl }; st.picks = {}; ex.make = false; api.sfx('go'); reset(); go.hidden = false; api.say('¡Funciona! Escondí tus piezas. Pásale el iPad a otra persona.');
+        } else solved('¡Resolvieron tu máquina! Inventa otra.', ok => api.discover('autor', '✏️', 'Invento máquinas', 'Armaste una máquina, la probaste y otra persona la resolvió.', ok));
+        return true;
+      }
+      /* inventar: tocar la pieza y luego una casilla; tocar una pieza puesta la quita; tocar arriba mueve la pelota */
+      function build(c, r) {
+        if (c < 0 || c >= W || r < 0 || r >= H) return;
+        const map = st.lv.map.map(row => row.split('')), ch = map[r][c];
+        if (r === 0) { if (ch === '.') { map[0] = map[0].map(v => v === 'o' ? '.' : v); map[0][c] = 'o'; } else return; }
+        else if (st.hand) {
+          if (st.hand === 'O') map.forEach(row => row.forEach((v, i) => { if (v === 'O') row[i] = '.'; }));
+          else if (ch === '.' && map.flat().filter(v => R3.includes(v)).length >= 6) { api.sfx('oops'); api.say('Ya hay seis piezas. Quita una para poner otra.'); return; }
+          map[r][c] = st.hand;
+        } else if (ch !== '.') map[r][c] = '.';
+        else { api.sfx('tap'); api.say('Primero toca una pieza. Luego toca una casilla.'); return; }
+        st.lv = { map: map.map(row => row.join('')), slots: {} }; api.sfx('drop'); publish();
+      }
       function load() {
         const S = !!SET[st.idx].stadium;
         st.lv = !S && api.bag('m' + st.idx, 2) ? mirror(SET[st.idx]) : SET[st.idx]; st.picks = {}; st.run = null; st.fails = 0; st.ways = []; st.state = 'edit'; next.hidden = true; done.hidden = true; go.hidden = false;
@@ -123,11 +228,11 @@
         api.tip('how', 'Mira la máquina. Toca los huecos para elegir las piezas. Luego suelta la pelota.') || api.intro('Elige las piezas y suelta la pelota.');
       }
       /* las piezas de la máquina como botones: tocar la pieza y luego el hueco (sin arrastrar). Tocar el hueco sin pieza en la mano sigue rotando opciones */
-      const NAMES = { '#': ['🟫', 'Piso'], '\\': ['◣', 'Rampa'], '/': ['◢', 'Rampa'], S: ['🌀', 'Resorte'], '>': ['💨', 'Aire ➡'], '<': ['💨', '⬅ Aire'] };
+      const NAMES = { '@': ['🧲', 'Imán'], O: ['🥅', 'Aro'], '#': ['🟫', 'Piso'], '\\': ['◣', 'Rampa'], '/': ['◢', 'Rampa'], S: ['🌀', 'Resorte'], '>': ['💨', 'Aire ➡'], '<': ['💨', '⬅ Aire'] };
       let chips = [];
       const hold = v => { st.hand = v; chips.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === v))); };
       function palette() {
-        const list = [...new Set(slots().flatMap(s => s.o.split('')))];
+        const list = ex.make ? ['#', '\\', '/', 'O'] : [...new Set(slots().flatMap(s => s.o.split('')))];
         chips = list.map(ch => { const [icon, name] = st.lv.stadium ? ['🧱', 'Tope'] : NAMES[ch]; const b = api.button(icon, name, () => { if (st.state !== 'edit') return; api.sfx('tap'); hold(st.hand === ch ? '' : ch); }); b.dataset.p = ch; return b; });
         box.replaceChildren(...chips); hold('');
       }
@@ -162,6 +267,7 @@
       }
       function finish() {
         const R = st.run, key = slots().map(s => st.picks[s.k] || '.').join('');
+        if (at() && finishStage(R)) return;
         if (!R.won && st.lv.stadium) {   // pausa en la falla: nada se mueve hasta que el niño rebobine
           st.fails++; st.state = 'fail'; rew.hidden = false; publish();
           api.say(R.why === 'afuera' ? 'La barrera sigue cerrada. La pelota se fue de largo. Rebobina y prueba el tope.' : R.why === 'antes' ? 'El camión frenó. La pelota se quedó antes del botón. Rebobina y mueve el tope.' : 'El camión frenó. La pelota pasó el botón y no se quedó encima. Rebobina y mueve el tope.');
@@ -173,9 +279,11 @@
           return;
         }
         const fresh = !st.ways.includes(key), second = fresh && st.ways.length === 1, fails = st.fails, used = R.used; if (fresh) st.ways.push(key);
-        st.state = 'won'; api.sfx('good'); api.best(st.idx + 1); publish();
+        st.state = 'won'; api.sfx('good'); api.best(st.idx + 1); if (path) path.done(); publish();
         api.say(st.lv.stadium ? '¡La barrera se abrió y el camión llegó al estadio!' : second ? '¡Otra forma de lograrlo!' : '¡Entró en el aro! La máquina funcionó.');
+        const lv0 = st.lv;
         api.after(2400, () => {
+          if (st.lv !== lv0) return;
           const end = () => {
             if (st.lv.stadium) { rew.hidden = false; done.hidden = false; api.say('¿Qué pasa si mueves el tope? Rebobina y prueba.'); return; }
             st.t0 = 0; st.state = 'edit'; st.run = null; go.hidden = false; publish();
@@ -203,7 +311,9 @@
       const done = api.button('🏠', 'Terminar', () => api.home());
       const box = api.el('div', { cls: 'chips' });
       const rew = api.button('⏪', 'Rebobinar', rewind, 'go');
-      api.controls.append(prev, fwd, box, go, rew, next, done);
+      const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+      if (api.level < 4) { path = api.path(STAGES, goStage); if (api.mark() >= 1 && !path.isDone(0)) path.done(); }   // el estadio es un reto aparte, sin camino
+      api.controls.append(...(path ? [path.button] : []), prev, fwd, box, go, rew, next, onward, done);
 
       /* ---------- dibujo ---------- */
       const line = (ctx, w, col) => { ctx.lineWidth = w || 4; ctx.strokeStyle = col || INK; ctx.lineJoin = ctx.lineCap = 'round'; };
@@ -213,6 +323,8 @@
         else if (ch === '\\' || ch === '/') { const l = ch === '\\'; ctx.fillStyle = '#4fb0e8'; ctx.beginPath(); ctx.moveTo(l ? x + 3 : x + CS - 3, y + 3); ctx.lineTo(x + CS - 3, y + CS - 3); ctx.lineTo(x + 3, y + CS - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.beginPath(); const ax = m + (l ? -8 : 8), ay = y + 56, s = l ? 1 : -1; ctx.moveTo(ax + s * 14, ay + 6); ctx.lineTo(ax - s * 6, ay + 6); ctx.lineTo(ax + s * 14, ay - 14); ctx.closePath(); ctx.fill(); }
         else if (ch === 'S') { const k = o && o.spring ? .45 : 1, top = y + CS - 14 - 46 * k; ctx.fillStyle = '#8d99ae'; A.rr(ctx, x + 6, y + CS - 16, CS - 12, 14, 5); ctx.fill(); ctx.stroke(); line(ctx, 5, '#5a6785'); ctx.beginPath(); for (let i = 0; i <= 8; i++) ctx.lineTo(m + (i % 2 ? 20 : -20) * (i && i < 8 ? 1 : 0), y + CS - 16 - (CS - 30 - (top - y)) * i / 8); ctx.stroke(); line(ctx); ctx.fillStyle = '#ffb703'; A.rr(ctx, x + 8, top - 4, CS - 16, 14, 6); ctx.fill(); ctx.stroke(); }
+        else if (ch === '@') { ctx.save(); ctx.translate(m, y + 42); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -4, 30, Math.PI, 0); ctx.lineTo(30, 28); ctx.lineTo(12, 28); ctx.lineTo(12, -4); ctx.arc(0, -4, 12, 0, Math.PI, true); ctx.lineTo(-12, 28); ctx.lineTo(-30, 28); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#dfe6f5'; for (const s of [-30, 12]) { ctx.fillRect(s, 16, 18, 12); ctx.strokeRect(s, 16, 18, 12); }
+          line(ctx, 3, '#b388eb'); for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const p = (t * .9 + i / 2) % 1; ctx.globalAlpha = p; ctx.beginPath(); ctx.arc(0, 0, 44 + (1 - p) * 40, s > 0 ? -.4 : Math.PI - .4, s > 0 ? .4 : Math.PI + .4); ctx.stroke(); } ctx.globalAlpha = 1; ctx.restore(); }
         else if (ch === 'B') { ctx.fillStyle = '#8d99ae'; A.rr(ctx, x + 2, y + 2, CS - 4, CS - 4, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = o && o.open ? '#2fbf71' : '#e63946'; A.rr(ctx, x + 16, y - (o && o.open ? 2 : 14), CS - 32, 18, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(m, y + 44, 9, 0, 7); ctx.fill(); ctx.stroke(); }
         else if (ch === 'H') { const down = o && o.down; ctx.fillStyle = '#c98f52'; A.rr(ctx, x + 2, y + 2, CS - 4, CS - 4, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = down ? '#2fbf71' : '#e63946'; A.rr(ctx, x + 10, y - (down ? 4 : 14), CS - 20, 18, 8); ctx.fill(); ctx.stroke(); }
         else if (ch === 'E') { ctx.fillStyle = '#d9c3f5'; A.rr(ctx, x - 8, y + 4, CS + 8, CS - 6, 22); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; A.rr(ctx, x + 16, y + 40, 40, CS - 42, 14); ctx.fill(); for (const fx of [x + 10, x + 60]) { ctx.beginPath(); ctx.moveTo(fx, y + 8); ctx.lineTo(fx, y - 26); ctx.stroke(); ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.moveTo(fx, y - 26); ctx.lineTo(fx + 20, y - 18); ctx.lineTo(fx, y - 10); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
@@ -231,6 +343,8 @@
           if (st.state === 'fail') { const c0 = Math.floor((x - X0) / CS), r0 = Math.floor((y - Y0) / CS); if (slots().some(s => s.c === c0 && s.r === r0)) rewind(); return; }   // tocar un hueco en pausa también rebobina
           if (st.state !== 'edit') return;
           const c = Math.floor((x - X0) / CS), r = Math.floor((y - Y0) / CS), s = slots().find(s => s.c === c && s.r === r);
+          if (at() === 1) { if (c >= 0 && c < W && r >= 0 && r < H) { ex.guess = [c, r]; start(); go.hidden = true; } return; }
+          if (ex.make) return build(c, r);
           if (s) return cycle(s);
           if (rest().e.some((e, i) => st.ents[i] === 'ball' && e.c === c && e.r === r)) start();
         },
@@ -238,7 +352,7 @@
           st.flash = Math.max(0, st.flash - dt);
           ctx.fillStyle = '#fdf6e3'; ctx.fillRect(0, 0, 1000, 600); ctx.fillStyle = '#eadfc4'; for (let r = 0; r <= 7; r++) for (let c = 0; c <= 12; c++) { ctx.beginPath(); ctx.arc(X0 + c * CS, Y0 + r * CS, 3, 0, 7); ctx.fill(); }
           const lv = st.lv, R = st.run; let f0, f1, k = 0;
-          if (R) { if (st.state === 'run') { st.t += dt; const fi = Math.floor(st.t / TICK); while (st.fi < Math.min(fi, R.frames.length - 1)) { st.fi++; for (const e of R.frames[st.fi].ev) api.sfx(e === 'spring' ? 'boing' : e === 'btn' ? 'pop' : e === 'cut' ? 'snip' : e === 'fan' ? 'whoosh' : e === 'push' ? 'drop' : e === 'out' ? 'oops' : e === 'win' ? 'good' : e === 'honk' ? 'honk' : 'tap'); } if (fi >= R.frames.length - 1) { st.t = (R.frames.length - 1) * TICK; finish(); } }
+          if (R) { if (st.state === 'run') { st.t += dt; const fi = Math.floor(st.t / TICK); while (st.fi < Math.min(fi, R.frames.length - 1)) { st.fi++; for (const e of R.frames[st.fi].ev) api.sfx(e === 'spring' ? 'boing' : e === 'btn' ? 'pop' : e === 'cut' ? 'snip' : e === 'fan' ? 'whoosh' : e === 'push' ? 'drop' : e === 'out' ? 'oops' : e === 'iman' ? 'whoosh' : e === 'win' ? 'good' : e === 'honk' ? 'honk' : 'tap'); } if (fi >= R.frames.length - 1) { st.t = (R.frames.length - 1) * TICK; finish(); } }
             if (st.state === 'rew') { st.t = Math.max(st.t0 * TICK, st.t - dt * 4); if (st.t <= st.t0 * TICK) { st.state = 'edit'; st.run = null; go.hidden = false; publish(); api.say(st.lv.stadium ? 'La pelota está por pasar. Toca el tope, ponlo en un hueco y suelta.' : 'Aquí todavía se puede cambiar. Cambia una pieza y suelta.'); } }
             const fi = Math.min(Math.floor(st.t / TICK), R.frames.length - 1); f0 = R.frames[fi]; f1 = R.frames[Math.min(fi + 1, R.frames.length - 1)]; k = Math.min(1, st.t / TICK - fi); }
           else f0 = f1 = rest();
@@ -271,10 +385,12 @@
             else if (a.ramp) { const lf = a.ramp === '\\'; line(ctx); ctx.fillStyle = '#f2d7a6'; ctx.beginPath(); ctx.moveTo(lf ? x - 37 : x + 37, y - 37); ctx.lineTo(x + 37, y + 37); ctx.lineTo(x - 37, y + 37); ctx.closePath(); ctx.fill(); ctx.stroke(); }
             else { line(ctx); ctx.fillStyle = '#f2d7a6'; A.rr(ctx, x - 34, y - 34, 68, 68, 6); ctx.fill(); ctx.stroke(); line(ctx, 3, '#b08a4f'); ctx.beginPath(); ctx.moveTo(x - 34, y - 12); ctx.lineTo(x + 34, y - 12); ctx.moveTo(x, y - 34); ctx.lineTo(x, y - 12); ctx.stroke(); }
           });
+          if (at() === 1 && ex.guess) { ctx.setLineDash([10, 8]); line(ctx, 6, '#e63946'); A.rr(ctx, X0 + ex.guess[0] * CS + 6, Y0 + ex.guess[1] * CS + 6, CS - 12, CS - 12, 14); ctx.stroke(); ctx.setLineDash([]); }
+          if (at() > 0 && at() < 4) for (let i = 0; i < ex.list.length; i++) { ctx.beginPath(); ctx.arc(960 - (ex.list.length - 1 - i) * 34, 24, 11, 0, 7); ctx.fillStyle = i < ex.i || (i === ex.i && st.state === 'won') ? '#2fbf71' : i === ex.i ? '#ffd60a' : '#fff'; ctx.fill(); line(ctx, 3); ctx.stroke(); }
           if (st.state === 'won') { const n = 14; for (let i = 0; i < n; i++) { const hx = 500 + Math.cos(i * 2.4 + t) * (120 + i * 22), hy = 300 + Math.sin(i * 1.7 + t * 1.3) * (60 + i * 14); ctx.fillStyle = ['#ffd60a', '#ff7f50', '#2fbf71', '#3aa0e8'][i % 4]; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill(); } }
         }
       });
-      load();
+      if (at()) goStage(); else load();
       return { destroy() { scene.destroy(); } };
     }
   });

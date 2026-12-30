@@ -2,6 +2,9 @@
 
 Última actualización: 2026-12-11
 
+## Tanda 1 de etapas (2026-12-30)
+`bichos` y `maquina` tienen Camino de 5 paradas; corregido el desbloqueo al reabrir (también `robot`). Sigue: tanda 2 (`valle` «La montaña», `futbol`), tanda 3 (resto de `docs/plan-etapas.md`). Sin probar en iPad real; audio sin escuchar.
+
 ## v43 y v44 publicadas (2026-12-29)
 v44 = `1798579547-b7c5` (mismo enlace). v43: `bichos` y `lupo` con luz, sombras y materiales (`art.vol/lin/shadow/grain/meter`). v44: camino de etapas (`api.path`), `torres` (quitar, dobles, repartir, inventar) y `robot` (adivina, repetir todo, hasta la pared, inventar).
 Batería completa en verde (incluye `tests/etapas.mjs`). Sin probar en iPad real, audio nuevo sin escuchar, enlace publicado sin abrir.

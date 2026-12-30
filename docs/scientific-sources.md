@@ -106,6 +106,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Hecho: las mariquitas comen pulgones; muchos insectos son aliados; el espantapájaros es contra aves.
 - Simplificado (de juego): paja que entretiene insectos, menta que los frena, crecimiento en segundos.
 - Fuente: citado de memoria, no consultado en línea.
+Etapas (2026-12-30), modelos de juego y no medidas: insectos que saltan una barrera (saltamontes); con lluvia las plantas crecen más rápido y salen caracoles (activos con humedad; que las piedritas los devuelvan es una regla del juego, no un método de control comprobado); de noche no hay fotosíntesis (las semillas representan el alimento fabricado); la fresa y el tomate mejoran su fruto con abejas y abejorros, y aquí se simplifica a «sin abeja no hay fruto».
+Imán en `maquina`: un imán atrae hierro y acero; el juego supone una pelota de metal y alcance de cuatro casillas en la misma fila.
 
 ## valle
 - Hechos: el agua corre cuesta abajo y llena las depresiones antes de seguir; germinar pide agua, aire y temperatura; la planta pide luz para crecer; los animales viven donde hay alimento, refugio y sitio de cría.

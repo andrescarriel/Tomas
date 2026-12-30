@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { serve } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const src = readFileSync(new URL('../site/games/maquina/game.js', import.meta.url), 'utf8');
-const { simulate, LEVELS } = new Function(src.slice(src.indexOf('const W = 12'), src.indexOf('WE.register')) + 'return { simulate, LEVELS };')();
+const { simulate, LEVELS, MAGNET, predictions, broken } = new Function(src.slice(src.indexOf('const W = 12'), src.indexOf('WE.register')) + 'return { simulate, LEVELS, MAGNET, predictions, broken };')();
 const all = lv => Object.keys(lv.slots).reduce((a, k) => a.flatMap(p => ['', ...lv.slots[k]].map(c => ({ ...p, [k]: c }))), [{}]);
 const srv = await serve(8159), b = await chromium.launch(), fails = [], times = [];
 const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); page.on('pageerror', e => fails.push('error JS: ' + e.message));
@@ -31,6 +31,42 @@ for (let l = 0; l < 4; l++) {
     await btn('Soltar').tap(); const end = await until('won'); if (end !== 'won') fails.push(tag + ': la solución tras rebobinar no ganó (' + end + ')');
     await page.waitForTimeout(2500); for (let n = 0; n < 4; n++) { await close(); await page.waitForTimeout(250); }
   }
+}
+/* ---------- camino de etapas: predecir, arreglar, imán e inventar ---------- */
+for (let l = 0; l < 4; l++) { if (predictions(LEVELS[l]).length < 3) fails.push('nivel ' + l + ': faltan máquinas para predecir'); if (broken(LEVELS[l]).length < 3) fails.push('nivel ' + l + ': faltan máquinas rotas'); }
+MAGNET.forEach((m, i) => { const w = all(m).filter(p => simulate(m, p).won); if (!w.length || w.some(p => !Object.values(p).includes('@'))) fails.push('imán ' + i + ': no se resuelve o se gana sin imán'); });
+const cell = async (c, r) => { const q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * (20 + c * 80 + 40) / 1000, q.y + q.height * (20 + r * 80 + 40) / 600); await page.waitForTimeout(120); };
+const chip = ch => page.locator(`#controls .chips [data-p="${ch.replace('\\', '\\\\')}"]`);
+const settle = async () => { await page.waitForTimeout(2200); for (let n = 0; n < 4; n++) { await close(); await page.waitForTimeout(250); } await page.waitForTimeout(1300); };
+const stop = async name => { await close(); await page.getByRole('button', { name: /^Camino de etapas/ }).tap(); await page.locator('.stop', { hasText: name }).tap(); await page.waitForTimeout(300); };
+await page.evaluate(() => { window.WE_SPEED = 1; });
+for (const l of [0, 2]) {
+  await page.evaluate(l => { localStorage.removeItem('we.path.maquina.' + l); localStorage.setItem('we.path.maquina.' + l, JSON.stringify({ at: 0, done: 1 })); }, l);
+  await page.goto('http://127.0.0.1:8159/#maquina'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(l).tap(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /^Camino de etapas/ }).tap(); if (!await page.locator('.stop', { hasText: 'Arreglar' }).getAttribute('aria-label').then(a => a.includes('cerrada'))) fails.push('Arreglar debía estar cerrada'); await page.getByRole('button', { name: 'Volver', exact: true }).tap();
+  await stop('Predecir');
+  for (let i = 0; i < 3; i++) {
+    const lv = predictions(LEVELS[l])[i].lv, f = simulate(lv, {}).frames, end = f[f.length - 1].e[0];
+    if (i === 0) { await cell((end.c + 3) % 12, end.r); if (await until('fail') !== 'fail') fails.push('predecir: una respuesta mala no falló'); await until('edit'); }
+    await cell(end.c, end.r); if (await until('won') !== 'won') fails.push(`nivel ${l} predecir ${i}: no ganó`); await settle();
+  }
+  await stop('Arreglar');
+  for (let i = 0; i < 3; i++) {
+    const x = broken(LEVELS[l])[i], k = Object.keys(x.sol).find(k => x.sol[k] !== x.picks[k]), m = await M(), j = m.s.findIndex(([c, r]) => x.lv.map[r][c] === k);
+    await chip(x.sol[k]).tap(); await hole(m, j); await btn('Soltar').tap(); if (await until('won') !== 'won') fails.push(`nivel ${l} arreglar ${i}: no ganó`); await settle();
+  }
+  await stop('Imán');
+  for (let i = 0; i < 3; i++) {
+    const lv = MAGNET[i], sol = all(lv).find(p => simulate(lv, p).won), m = await M();
+    for (let j = 0; j < m.s.length; j++) { const [c, r] = m.s[j], ch = sol[lv.map[r][c]]; await chip(ch).tap(); await hole(m, j); }
+    await btn('Soltar').tap(); if (await until('won') !== 'won') fails.push(`nivel ${l} imán ${i}: no ganó`); await settle();
+  }
+  await stop('Inventar');
+  /* pelota en la columna 1, aro abajo en la 3 y una rampa que la lleva hasta él */
+  await cell(1, 0); await chip('O').tap(); await cell(2, 6); await chip('\\').tap(); await cell(1, 2);
+  await btn('Soltar').tap(); await page.waitForTimeout(2500);
+  if ((await M()).make) fails.push('inventar: la máquina propia no pasó a «resolver» (' + (await M()).state + ')');
+  else { const m = await M(); await chip('\\').tap(); await hole(m, 0); await btn('Soltar').tap(); if (await until('won') !== 'won') fails.push('inventar: la otra persona no pudo ganar'); await settle(); if (!(await M()).make) fails.push('inventar: no volvió a empezar'); }
 }
 await b.close(); srv.close();
 if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); }

@@ -103,5 +103,9 @@ Pedido del adulto: «con los aprendizajes del atlas», mejorar juegos o hacer un
 ## 2026-12-29 · `valle` y `futbol` en 3D
 Pedido del adulto. Observar en iPad: fluidez y temperatura, si toca bien a los jugadores, si entiende la vista detrás de su arquero y los penales.
 
+## 2026-12-30 · Etapas de `bichos` y `maquina`
+Pedido del adulto: más etapas, tanda 1 del plan. Guardianes: Huerto · Saltones · Lluvia · Noche · Abejas. Máquina loca: Armar · Predecir · Arreglar · Imán · Inventar. El juego de siempre es la primera parada. Corregido de paso: reabrir un juego (Robot, ya publicado) podía abrir la parada siguiente sin lograr la actual.
+No hecho del plan: pájaro jefe (el pájaro ya existe en el nivel alto), palanca y polea. Observar: si entiende «predecir» tocando el lugar, y si usa dos defensas contra el saltón.
+
 ## 2026-12-29 · Aspecto de `bichos` y `lupo`; etapas de `torres` y `robot`
 Observar: si entiende el candado del camino, si «quitar» y «repartir» se entienden sin leer, si usa «repetir todo» y «hasta la pared».

@@ -210,7 +210,7 @@ WE.register('robot', {
       st.author = true; st.free = false; api.sfx('go'); sync(); api.say('Pásale el iPad a otra persona. Debe llevar el robot a tus estrellas.');
     }, 'go');
     const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
-    path = api.path(STAGES, goStage); if (api.has('orden')) path.done();
+    path = api.path(STAGES, goStage); if (api.has('orden') && !path.isDone(0)) path.done();
     api.controls.append(path.button, ...arrows, bwall, btimes, bdel, ready, go, onward);
 
     const scene = api.scene({

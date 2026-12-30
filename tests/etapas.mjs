@@ -83,4 +83,11 @@ await page.evaluate(() => localStorage.removeItem('we.path.robot.0')); await pag
 ok(await page.locator('.path .stop').count() === 5 && /cerrada/.test(await page.locator('.path .stop').nth(1).getAttribute('aria-label')), 'sin lograr la primera, la segunda está cerrada'); await shot('camino');
 await page.locator('.path .stop').nth(1).evaluate(e => e.click()); ok(await page.locator('.path').count() === 1, 'tocar una parada cerrada no hace nada');
 await page.setViewportSize({ width: 810, height: 1080 }); await page.waitForTimeout(400); await shot('camino-vertical');
+/* volver a abrir un juego en una parada sin lograr no abre la siguiente */
+for (const g of ['robot', 'maquina', 'bichos']) {
+  await page.evaluate(g => { localStorage.setItem('we.path.' + g + '.0', JSON.stringify({ at: 1, done: 1 })); localStorage.setItem('we.best.' + g + '.0', '1'); localStorage.setItem('we.disc.robot', '["orden"]'); }, g);
+  await open(g, 0); await page.waitForTimeout(500);
+  const d = await page.evaluate(g => JSON.parse(localStorage.getItem('we.path.' + g + '.0')).done, g);
+  ok(d === 1, g + ': reabrir en la parada 2 no desbloquea la 3 (done=' + d + ')');
+}
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas)');
