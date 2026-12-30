@@ -11,7 +11,7 @@ const tap = async (x, y) => { await close(); const q = await page.locator('#stag
 const btn = async n => { await close(); await page.locator('#controls').getByRole('button', { name: new RegExp('^(?!Camino).*' + n + '$') }).tap(); await page.waitForTimeout(200); };
 const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 const open = async (game, stage, level) => {
-  await page.goto(`http://127.0.0.1:${PORT}/#${game}`); await page.evaluate(([g, s, l]) => localStorage.setItem('we.path.' + g + '.' + l, JSON.stringify({ at: s, done: 9 })), [game, stage, level]);
+  await page.goto(`http://127.0.0.1:${PORT}/#${game}`); await page.evaluate(([g, s, l]) => localStorage.clear(), [game, stage, level]); await page.evaluate(([g, s, l]) => localStorage.setItem('we.path.' + g + '.' + l, JSON.stringify({ at: s, done: 9 })), [game, stage, level]);
   await page.reload(); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(level).tap(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(500);
 };
 const until = async (f, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { await close(); if (await f()) return true; await page.waitForTimeout(200); } return false; };
@@ -243,6 +243,20 @@ GAMES.fuerzas = async level => {
     }
     ok(won, `fuerzas parada ${stage + 1} nivel ${level + 1}: se puede ganar (intento ${tries})`);
     if (won && stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 8000), `fuerzas parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
+GAMES.hotel = async level => {
+  const { readFileSync } = await import('node:fs'); const src = readFileSync(new URL('../site/games/hotel/game.js', import.meta.url), 'utf8');
+  const H0 = new Function(src.slice(src.indexOf('/*SIM*/'), src.indexOf('/*MIS*/')) + 'return HOTEL;')();
+  const H = () => data('h'), hole = i => tap(125 + i * 150, 400);
+  await open('hotel', 1, level);
+  for (let r = 0; r < 3; r++) {
+    const night = H0.NIGHTS[9 + r], keys = Object.keys(night.start); ok(!H0.look(night, night.start).sleep, `hotel espejo noche ${r + 1}: no empieza resuelta`);
+    let sol; const p = {}, used = new Set(); const rec = j => { if (sol) return; if (j === keys.length) { if (H0.look(night, p).sleep) sol = { ...p }; return; } const k = keys[j]; for (let i = 0; i < 6; i++) if (!used.has(i) && (!night.fixed.includes(k) || i === night.start[k])) { used.add(i); p[k] = i; rec(j + 1); used.delete(i); delete p[k]; } }; rec(0);
+    ok(!!sol, `hotel espejo noche ${r + 1}: tiene solución`); if (!sol) return;
+    for (const k of keys) { const h = await H(); if (h.pos[k] !== sol[k]) { await hole(h.pos[k]); await hole(sol[k]); } }
+    ok(await until(async () => (await H()).sleep, 4000), `hotel espejo noche ${r + 1}: se duermen`); await page.waitForTimeout(1900); await shot(`hotel-${r}-${level}`); await close();
+    if (r < 2) await btn('Otra noche');
   }
 };
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);

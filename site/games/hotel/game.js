@@ -5,6 +5,8 @@
    Calor: solo se siente en el hueco de al lado de la lámpara grande (la zona naranja). La luz llega mucho más lejos que el calor.
    Huéspedes: dragón (luz), murciélago (oscuro), los dos quieren estar juntos (una cosa en medio como máximo); lagartija (luz, lejos del dragón);
    tortuga (calor); pingüino (luz pero sin calor). Cada noche tiene varios arreglos (tests/hotel.mjs lo comprueba).
+   Camino de etapas: el hotel · el espejo (la lámpara está atornillada: un espejo que recibe su luz la manda un poco más lejos, por los dos lados;
+   es una simplificación del rebote).
    Cuando todos están cómodos se duermen y el juego NO termina. La habitación se guarda siempre. Sin medidores, monedas ni horarios. */
 /*SIM*/
 const HOTEL = (() => {
@@ -19,11 +21,16 @@ const HOTEL = (() => {
     { start: { dragon: 0, penguin: 1, lamp: 2, bat: 3, screen: 4 } },
     { moon: [0], start: { bat: 0, lamp: 1, dragon: 2, screen: 3, liz: 4, screen2: 5 } },
     { moon: [0, 1], start: { penguin: 0, bat: 1, screen: 2, lamp: 4, turtle: 5 } },
-    { moon: [5], start: { bat: 0, turtle: 1, penguin: 2, lamp: 3, dragon: 4, screen: 5 } }
+    { moon: [5], start: { bat: 0, turtle: 1, penguin: 2, lamp: 3, dragon: 4, screen: 5 } },
+    /* etapa del espejo: 9, 10 y 11 */
+    { fixed: ['lamp'], start: { lamp: 0, liz: 1, dragon: 2, mirror: 5 } },
+    { fixed: ['lamp'], start: { lamp: 0, penguin: 1, liz: 2, screen: 3, mirror: 4, dragon: 5 } },
+    { fixed: ['lamp'], start: { lamp: 0, dragon: 1, bat: 2, liz: 3, mirror: 4, penguin: 5 } }
   ];
   const screensOf = pos => ['screen', 'screen2'].filter(k => k in pos).map(k => pos[k]);
   const reach = (pos, l, r, i) => Math.hypot(hx(i) - hx(l), PILLOW - BULB) < r && !screensOf(pos).some(s => (s - l) * (i - s) > 0);
-  const lit = (night, pos, i) => (night.moon || []).includes(i) || reach(pos, pos.lamp, RAD, i) || ('lamp2' in pos && reach(pos, pos.lamp2, RAD2, i));
+  const bounce = pos => 'mirror' in pos && reach(pos, pos.lamp, RAD, pos.mirror);
+  const lit = (night, pos, i) => (night.moon || []).includes(i) || reach(pos, pos.lamp, RAD, i) || ('lamp2' in pos && reach(pos, pos.lamp2, RAD2, i)) || (bounce(pos) && i !== pos.mirror && reach(pos, pos.mirror, RAD2, i));
   function look(night, pos) {
     const pets = PETS.filter(k => k in pos), both = 'dragon' in pos && 'bat' in pos, v = { lit: {}, ok: {}, warm: {}, near: !both || Math.abs(pos.dragon - pos.bat) <= GAP, quiet: true };
     if ('liz' in pos) v.quiet = Math.abs(pos.liz - pos.dragon) >= FAR;
@@ -31,7 +38,7 @@ const HOTEL = (() => {
       v.lit[k] = lit(night, pos, pos[k]); v.warm[k] = Math.abs(pos[k] - pos.lamp) === 1;
       v.ok[k] = k === 'dragon' ? v.lit[k] && v.near : k === 'bat' ? !v.lit[k] && v.near : k === 'liz' ? v.lit[k] && v.quiet : k === 'turtle' ? v.warm[k] : v.lit[k] && !v.warm[k];
     });
-    v.sleep = pets.every(k => v.ok[k]); return v;
+    v.mirror = bounce(pos); v.sleep = pets.every(k => v.ok[k]); return v;
   }
   return { N, BULB, PILLOW, RAD, RAD2, PETS, NIGHTS, hx, look };
 })();
@@ -39,7 +46,8 @@ const HOTEL = (() => {
 WE.register('hotel', {
   mount(api) {
     const A = api.art, INK = '#16264a', { N, BULB, PILLOW, RAD, RAD2, PETS, NIGHTS, hx } = HOTEL, FLOOR = 470, L = api.level;
-    const all = api.keep() || {}, room = Math.min(all['at' + L] || 0, 2), n = L * 3 + room, NIGHT = NIGHTS[n];
+    const STAGES = [['🏨', 'El hotel'], ['🪞', 'El espejo']], path = api.path(STAGES, () => api.setLevel(L)), at = path.at;
+    const all = api.keep() || {}, room = Math.min(all[at ? 'atm' : 'at' + L] || 0, 2), n = at ? 9 + room : L * 3 + room, NIGHT = NIGHTS[n], FIXED = NIGHT.fixed || [];
     const THINGS = Object.keys(NIGHT.start), GUESTS = PETS.filter(k => THINGS.includes(k)), LAMPS = ['lamp', 'lamp2'].filter(k => THINGS.includes(k)), SCREENS = ['screen', 'screen2'].filter(k => THINGS.includes(k)), MOON = NIGHT.moon || [];
     const HEAT = GUESTS.includes('turtle') || GUESTS.includes('penguin'), BOTH = GUESTS.includes('dragon') && GUESTS.includes('bat');
     const saved = api.fresh ? null : all[n];   // ↺ (api.fresh): esta noche vuelve a su desorden inicial
@@ -64,7 +72,9 @@ WE.register('hotel', {
         const byScreen = 'bat' in pos && Math.hypot(hx(pos.bat) - hx(pos.lamp), PILLOW - BULB) < RAD;   // ¿sin el biombo le llegaría la lámpara al murciélago?
         if (n === 0) st.ways[byScreen ? 1 : 0] = true;
         api.say(n < 2 ? '¡Se durmieron! Despiértalos moviendo algo, o pasa a otra noche.' : GUESTS.length === 3 ? '¡Se durmieron los tres! Despiértalos moviendo algo, si quieres.' : '¡Todo el cuarto duerme! Puedes mover algo o pasar a otra noche.');
+        if (room === 2 && (at || !path.isDone(0))) path.done(); onward.hidden = !(path.isDone(at) && room === 2 && path.more);
         api.after(1500, () => { if (!st.sleep) return;
+          if (at) { api.discover('espejo', '🪞', 'La luz rebota', 'Un espejo no hace luz: la que le llega la devuelve. Así la luz alcanza lugares más lejos.'); return; }
           api.discover('luz', '💡', 'La luz llega hasta ahí', 'La lámpara alumbra a su alrededor, pero solo hasta cierta distancia. Más lejos queda oscuro.');
           if (byScreen && SCREENS.length) api.discover('sombra', '🌗', 'Lo que tapa hace sombra', 'La luz no atraviesa el biombo. Detrás queda una sombra donde se puede dormir a oscuras.');
           if (st.ways[0] && st.ways[1]) api.discover('dos', '🔀', 'Dos arreglos distintos', 'Para que no llegue la luz puedes alejar la lámpara o tapar la luz. Las dos formas funcionan.');
@@ -77,12 +87,14 @@ WE.register('hotel', {
       } else if (woke.length) { api.sfx('oops'); api.say(woke.length > 1 ? 'Se despertaron. ¿Qué les falta ahora?' : WOKE[woke[0]]); }
       else if (slept.length) { api.sfx('good'); api.say(slept.length > 1 ? 'Se durmieron varios. ¿Quién falta?' : SLEPT[slept[0]]); }
     }
-    const next = api.button('🌙', 'Otra noche', () => { api.sfx('tap'); const up = room === 2 && L < 2 ? L + 1 : L; all['at' + up] = up === L ? (room + 1) % 3 : 0; api.keep(all); api.setLevel(up); }), done = api.button('🏠', 'Terminar', () => api.home());
-    done.hidden = true; api.controls.append(next, done);
+    const next = api.button('🌙', 'Otra noche', () => { api.sfx('tap'); if (at) { all.atm = (room + 1) % 3; api.keep(all); return api.setLevel(L); } const up = room === 2 && L < 2 ? L + 1 : L; all['at' + up] = up === L ? (room + 1) % 3 : 0; api.keep(all); api.setLevel(up); }), done = api.button('🏠', 'Terminar', () => api.home());
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
+    done.hidden = true; onward.hidden = true; api.controls.append(path.button, next, onward, done);
     function show() { done.hidden = false; }
-    const at = i => THINGS.find(k => pos[k] === i);
+    const who = i => THINGS.find(k => pos[k] === i);
     function tap(i) {
-      const k = at(i);
+      const k = who(i);
+      if (FIXED.includes(k)) { api.sfx('oops'); st.sel = null; api.say('La lámpara está atornillada. Mueve las otras cosas.'); api.stage.dataset.h = JSON.stringify({ ...JSON.parse(api.stage.dataset.h), sel: null }); return; }
       if (!st.sel) { if (k) { st.sel = k; api.sfx('tap'); } }
       else if (k === st.sel) { st.sel = null; api.sfx('tap'); }
       else { const from = pos[st.sel]; pos[st.sel] = i; if (k) pos[k] = from; st.sel = null; st.moved++; api.sfx('drop'); update(); return; }   // hueco libre: mueve; ocupado: cambian de lugar
@@ -127,7 +139,7 @@ WE.register('hotel', {
         ctx.fillStyle = '#3f4551'; ctx.fillRect(-600, -300, 2200, 1200); ctx.fillStyle = '#596070'; ctx.fillRect(40, 60, 920, FLOOR - 60); ctx.fillStyle = '#4a505c'; ctx.fillRect(40, FLOOR, 920, 80);
         /* círculo de luz de la lámpara (recortado a la habitación) y sombra del biombo: lo mismo que usa lit() */
         ctx.save(); ctx.beginPath(); ctx.rect(40, 60, 920, FLOOR + 80 - 60); ctx.clip();
-        for (const lk of LAMPS) {
+        for (const lk of v.mirror ? [...LAMPS, 'mirror'] : LAMPS) {
           const x0 = st.cur[lk], r = lk === 'lamp' ? RAD : RAD2;
           ctx.save();
           for (const sk of SCREENS) {   // recorta lo que queda detrás de cada biombo: el rayo que roza su borde alto
@@ -139,7 +151,8 @@ WE.register('hotel', {
           ctx.restore();
         }
         if (MOON.length) { const a = hx(MOON[0]) - 75, w = MOON.length * 150; ctx.fillStyle = '#c9d6ea'; ctx.fillRect(a, 60, w, FLOOR + 80 - 60); line(ctx, 3, 'rgba(22,38,74,.45)'); ctx.setLineDash([12, 10]); ctx.strokeRect(a, 60, w, FLOOR + 80 - 60); ctx.setLineDash([]); }
-        for (const lk of LAMPS) { line(ctx, 3, 'rgba(22,38,74,.45)'); ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.arc(st.cur[lk], BULB, lk === 'lamp' ? RAD : RAD2, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+        if (v.mirror) { line(ctx, 8, 'rgba(255,246,194,.7)'); ctx.beginPath(); ctx.moveTo(st.cur.lamp, BULB); ctx.lineTo(st.cur.mirror, BULB); ctx.stroke(); }
+        for (const lk of v.mirror ? [...LAMPS, 'mirror'] : LAMPS) { line(ctx, 3, 'rgba(22,38,74,.45)'); ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.arc(st.cur[lk], BULB, lk === 'lamp' ? RAD : RAD2, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
         /* zona de calor: el hueco de cada lado de la lámpara grande */
         if (HEAT) { const g = ctx.createRadialGradient(lx, 400, 20, lx, 400, 225); g.addColorStop(0, 'rgba(255,122,0,.6)'); g.addColorStop(.75, 'rgba(255,122,0,.42)'); g.addColorStop(1, 'rgba(255,122,0,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 225, 290, 450, FLOOR - 290);
           ctx.font = '30px system-ui, sans-serif'; ctx.textAlign = 'center'; for (const s of [-1, 1]) ctx.fillText('♨️', lx + s * 110, 320 + Math.sin(t * 3 + s) * 5); }
@@ -147,14 +160,15 @@ WE.register('hotel', {
         if (MOON.length) { const a = hx(MOON[0]) - 75, w = MOON.length * 150; ctx.fillStyle = '#0f1630'; A.rr(ctx, a + 20, 44, w - 40, 30, 8); ctx.fill(); ctx.font = '26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙', a + w / 2, 68); }
         line(ctx, 5); ctx.strokeRect(40, 60, 920, FLOOR + 80 - 60); ctx.beginPath(); ctx.moveTo(40, FLOOR); ctx.lineTo(960, FLOOR); ctx.stroke();
         /* huecos */
-        for (let i = 0; i < N; i++) { const free = !at(i), pulse = st.sel ? .5 + Math.sin(t * 6) * .3 : .25; ctx.setLineDash([9, 8]); line(ctx, 4, 'rgba(255,255,255,' + (free || st.sel ? pulse + .25 : .25) + ')'); A.rr(ctx, hx(i) - 66, FLOOR + 14, 132, 50, 14); ctx.stroke(); ctx.setLineDash([]); }
+        for (let i = 0; i < N; i++) { const free = !who(i), pulse = st.sel ? .5 + Math.sin(t * 6) * .3 : .25; ctx.setLineDash([9, 8]); line(ctx, 4, 'rgba(255,255,255,' + (free || st.sel ? pulse + .25 : .25) + ')'); A.rr(ctx, hx(i) - 66, FLOOR + 14, 132, 50, 14); ctx.stroke(); ctx.setLineDash([]); }
         /* «juntos»: un lazo entre las camas; roto si están lejos */
         if (BOTH) { const a = Math.min(st.cur.dragon, st.cur.bat), b = Math.max(st.cur.dragon, st.cur.bat); line(ctx, 5, v.near ? '#ff8fb1' : 'rgba(255,255,255,.5)'); if (!v.near) ctx.setLineDash([4, 14]); ctx.beginPath(); ctx.moveTo(a, 116); ctx.quadraticCurveTo((a + b) / 2, 80, b, 116); ctx.stroke(); ctx.setLineDash([]);
           ctx.font = '34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(v.near ? '💗' : '💔', (a + b) / 2, 108); }
         /* cosas */
         for (const k of THINGS) {
           const x = st.cur[k], sel = st.sel === k, up = sel ? -10 - Math.sin(t * 8) * 4 : 0; ctx.save(); ctx.translate(0, up);
-          if (k === 'lamp2') { line(ctx, 4); ctx.beginPath(); ctx.moveTo(x, FLOOR - 4); ctx.lineTo(x, BULB + 12); ctx.stroke(); line(ctx); ctx.fillStyle = '#7d8592'; A.rr(ctx, x - 18, FLOOR - 10, 36, 10, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff6c2'; ctx.beginPath(); ctx.arc(x, BULB, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8fb1'; ctx.beginPath(); ctx.moveTo(x - 20, BULB - 2); ctx.lineTo(x - 12, BULB - 24); ctx.lineTo(x + 12, BULB - 24); ctx.lineTo(x + 20, BULB - 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+          if (k === 'mirror') { line(ctx, 5); ctx.beginPath(); ctx.moveTo(x, FLOOR - 4); ctx.lineTo(x, BULB + 44); ctx.stroke(); line(ctx); ctx.fillStyle = '#7d8592'; A.rr(ctx, x - 26, FLOOR - 12, 52, 12, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = v.mirror ? '#e8f6ff' : '#9fb6c9'; ctx.beginPath(); ctx.ellipse(x, BULB - 4, 30, 50, 0, 0, 7); ctx.fill(); ctx.stroke(); line(ctx, 5, '#fff'); ctx.beginPath(); ctx.moveTo(x - 14, BULB - 6); ctx.lineTo(x + 4, BULB - 34); ctx.moveTo(x - 4, BULB + 16); ctx.lineTo(x + 14, BULB - 12); ctx.stroke(); }
+          else if (k === 'lamp2') { line(ctx, 4); ctx.beginPath(); ctx.moveTo(x, FLOOR - 4); ctx.lineTo(x, BULB + 12); ctx.stroke(); line(ctx); ctx.fillStyle = '#7d8592'; A.rr(ctx, x - 18, FLOOR - 10, 36, 10, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff6c2'; ctx.beginPath(); ctx.arc(x, BULB, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8fb1'; ctx.beginPath(); ctx.moveTo(x - 20, BULB - 2); ctx.lineTo(x - 12, BULB - 24); ctx.lineTo(x + 12, BULB - 24); ctx.lineTo(x + 20, BULB - 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
           else if (k === 'lamp') { line(ctx, 6); ctx.beginPath(); ctx.moveTo(x, FLOOR - 4); ctx.lineTo(x, BULB + 18); ctx.stroke(); line(ctx); ctx.fillStyle = '#7d8592'; A.rr(ctx, x - 28, FLOOR - 12, 56, 12, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff6c2'; ctx.beginPath(); ctx.arc(x, BULB, 22, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#9aa1ad'; ctx.beginPath(); ctx.moveTo(x - 34, BULB - 4); ctx.lineTo(x - 20, BULB - 40); ctx.lineTo(x + 20, BULB - 40); ctx.lineTo(x + 34, BULB - 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
           else if (SCREENS.includes(k)) { line(ctx); ctx.fillStyle = '#8b93a1'; for (let j = -1; j <= 1; j++) { A.rr(ctx, x - 14 + j * 22, 178 + Math.abs(j) * 8, 26, FLOOR - 178 - Math.abs(j) * 8, 6); ctx.fill(); ctx.stroke(); } }
           else { bed(ctx, x); const bad = k === 'bat' ? v.lit.bat : k === 'turtle' ? !v.warm[k] : k === 'penguin' ? !v.lit[k] || v.warm[k] : !v.lit[k], mood = v.ok[k] ? 'sleep' : bad ? 'bad' : 'far', other = k === 'dragon' ? 'bat' : 'dragon';
@@ -172,7 +186,8 @@ WE.register('hotel', {
     update(true);
     const HELLO = [null, 'Esta noche entra luz de luna por el techo. ¿Dónde duerme ahora cada uno?', 'Llegó la lagartija. Quiere luz, pero lejos del dragón, que ronca.',
       'Hay una lamparita nueva. Alumbra poquito. ¿Dónde la pones?', 'Llegó la tortuga. Tiene frío: quiere estar junto a la lámpara, donde se siente el calor.', 'Llegó el pingüino. Quiere luz, pero nada de calor.',
-      'Ahora hay dos biombos, y la luna entra por una esquina.', 'Noche de luna. La tortuga quiere calor y el pingüino quiere fresco.', 'El hotel está lleno. ¿Puedes hacer que todos duerman?'];
+      'Ahora hay dos biombos, y la luna entra por una esquina.', 'Noche de luna. La tortuga quiere calor y el pingüino quiere fresco.', 'El hotel está lleno. ¿Puedes hacer que todos duerman?',
+      'La lámpara está atornillada. Hay un espejo: ¿a dónde manda la luz?', 'Usa el espejo para que la luz llegue más lejos.', 'El hotel del espejo está lleno. ¿Puedes hacer que todos duerman?'];
     if (n === 0) api.tip('how', 'El dragón duerme con luz. El murciélago, a oscuras. Y quieren estar juntos. Toca una cosa y luego un hueco.') || api.say('Toca una cosa y luego un hueco.', true);
     else api.intro(HELLO[n]);
     return { destroy() { scene.destroy(); } };
