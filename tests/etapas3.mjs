@@ -8,7 +8,7 @@ const page = await (await b.newContext({ viewport: { width: 1024, height: 768 },
 const data = async k => JSON.parse(await page.locator('#stage').getAttribute('data-' + k));
 const close = async () => { const c = page.locator('#card:not([hidden]) #card-b'); let n = 0; while (await c.count() && n++ < 8) { await c.tap(); await page.waitForTimeout(150); } };
 const tap = async (x, y) => { await close(); const q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * x / 1000, q.y + q.height * y / 600); await page.waitForTimeout(150); };
-const btn = async n => { await close(); await page.locator('#controls').getByRole('button', { name: new RegExp(n + '$') }).tap(); await page.waitForTimeout(200); };
+const btn = async n => { await close(); await page.locator('#controls').getByRole('button', { name: new RegExp('^(?!Camino).*' + n + '$') }).tap(); await page.waitForTimeout(200); };
 const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 const open = async (game, stage, level) => {
   await page.goto(`http://127.0.0.1:${PORT}/#${game}`); await page.evaluate(([g, s, l]) => localStorage.setItem('we.path.' + g + '.' + l, JSON.stringify({ at: s, done: 9 })), [game, stage, level]);
@@ -115,6 +115,30 @@ GAMES.cuento = async level => {
     ok(await read.isVisible(), `cuento parada ${stage + 1} nivel ${level + 1}: cuento terminado`);
     await shot(`cuento-fin-${stage}-${level}`);
     ok(await onward.isVisible() === (stage < 2), `cuento parada ${stage + 1}: siguiente parada`);
+  }
+};
+GAMES.huerto = async level => {
+  const G = () => data('g'), LO = { girasol: [2, 3], tomate: [3, 4], lechuga: [2, 4] }, SUN = { girasol: true, tomate: true, lechuga: false };
+  for (const stage of [1, 2, 3]) {
+    await open('huerto', stage, level);
+    for (let r = 0; r < 2; r++) {
+      const potX = (g, i) => (g.pots[i].sun ? 715 : 235) + (i - (g.pots.length - 1) / 2) * 165;
+      let g = await G(), days = 0;
+      if (stage === 3) await btn('Flores');
+      while ((g = await G()).phase === 'edit' && days++ < 14) {
+        for (let i = 0; i < g.pots.length; i++) {
+          const p = g.pots[i], need = LO[p.kind][0] - (g.sky === 'lluvia' ? 2 : 0);
+          if (stage === 1 && !p.food) { await btn('Abono'); await tap(potX(g, i), 450); }
+          if (p.water < need) { if (stage === 1) await btn('Regar'); for (let k = p.water; k < need; k++) await tap(potX(g, i), 450); }
+        }
+        if (days === 3 && r === 0) await shot(`huerto-${stage}-${level}`);
+        await btn('Pasar el día'); await until(async () => (await G()).phase !== 'night');
+      }
+      g = await G(); if (g.phase !== 'won') console.log('estado', JSON.stringify(g));
+      ok(g.phase === 'won', `huerto parada ${stage + 1} nivel ${level + 1}: reto ${r + 1} cosechado en ${days} días`);
+      await page.waitForTimeout(1700); await close(); if (r === 0) await btn('Otra semilla');
+    }
+    if (stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `huerto parada ${stage + 1}: ofrece la siguiente`);
   }
 };
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
