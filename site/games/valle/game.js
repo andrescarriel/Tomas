@@ -40,6 +40,29 @@
     { id: 'abeja', name: 'Abeja', item: 'flores', spot: 'pradera', clue: 'Busco polen y néctar en el campo.' },
     { id: 'ave', name: 'Pajarito', item: 'nido', spot: 'arbol', clue: 'Busco un hueco alto donde cuidar mis huevos.' }
   ];
+  /* ——— zona 2, «La montaña»: el hielo es agua guardada ———
+     Cada bloque se derrite por día según dónde está (al sol 2, a la sombra 1), el tiempo (nublado −1, caluroso +1) y lo que se le pone encima:
+     tierra oscura absorbe más calor (+1); la paja lo aísla (−2). El pueblo necesita agua cada día: poca es sed, demasiada es crecida. */
+  const COVERS = ['', 'tierra', 'paja'], WEATHER = [['🌥️', 'Nublado', -1], ['☀️', 'Sol', 0], ['🥵', 'Mucho calor', 1]];
+  const melt = (b, size, cover, w) => Math.max(0, Math.min(size, (b.sun ? 2 : 1) + WEATHER[w][2] + (cover === 'tierra' ? 1 : cover === 'paja' ? -2 : 0)));
+  const ice = list => list.map(([size, sun]) => ({ size, sun }));
+  /* [nivel][misión]: bloques [hielo, al sol], días (índice de WEATHER), mínimo y máximo de agua por día */
+  const MOUNT = [
+    [{ blocks: ice([[3, 0], [3, 0], [3, 1]]), days: [1], lo: 6, hi: 9 }, { blocks: ice([[3, 1], [3, 1], [3, 0]]), days: [1, 1, 1], lo: 2, hi: 6 }, { blocks: ice([[4, 1], [3, 0], [4, 1]]), days: [0, 1, 2], lo: 3, hi: 4 }],
+    [{ blocks: ice([[3, 0], [3, 0], [3, 1], [3, 0]]), days: [1], lo: 8, hi: 10 }, { blocks: ice([[4, 1], [3, 1], [3, 0], [3, 1]]), days: [1, 1, 1], lo: 4, hi: 5 }, { blocks: ice([[4, 1], [4, 0], [4, 1], [3, 0]]), days: [0, 1, 2], lo: 4, hi: 5 }],
+    [{ blocks: ice([[3, 0], [3, 0], [3, 1], [3, 0], [3, 1]]), days: [0], lo: 7, hi: 8 }, { blocks: ice([[4, 1], [4, 1], [3, 0], [4, 1], [3, 0]]), days: [1, 1, 1, 1], lo: 4, hi: 5 }, { blocks: ice([[5, 1], [4, 0], [4, 1], [4, 0], [4, 1]]), days: [2, 0, 1, 2], lo: 5, hi: 5 }]
+  ];
+  /* ¿se puede pasar la misión desde aquí? devuelve las coberturas de cada día, o null (lo usan las pruebas) */
+  function solveMount(mi) {
+    const n = mi.blocks.length, combos = []; for (let k = 0; k < Math.pow(3, n); k++) combos.push(Array.from({ length: n }, (_, i) => COVERS[Math.floor(k / Math.pow(3, i)) % 3]));
+    const dead = new Set();
+    return (function rec(day, sizes) {
+      if (day >= mi.days.length) return [];
+      const key = day + ':' + sizes.join(); if (dead.has(key)) return null;
+      for (const c of combos) { const out = sizes.map((z, i) => melt(mi.blocks[i], z, c[i], mi.days[day])), sum = out.reduce((a, b) => a + b, 0); if (sum < mi.lo || sum > mi.hi) continue; const rest = rec(day + 1, sizes.map((z, i) => z - out[i])); if (rest) return [c].concat(rest); }
+      dead.add(key); return null;
+    })(0, mi.blocks.map(b => b.size));
+  }
   /*MIS*/
   const CX = 4, STEP = .22, CHZ = 2.3, cellX = i => CX + .5 + i, top = h => .14 + h * STEP;
   const POND = { x: 14.6, z: 1.6, rx: 3.3, rz: 2.3 }, SEEDX = i => 19 + i * 1.15, SEEDZ = 2.4, WAITX = i => 26.3 + i * 1.05, WAITZ = 2.1;
@@ -352,8 +375,141 @@
     });
     return api;
   }
+  /* ——— el mundo de la montaña ——— */
+  function buildMountain(stage, st, tap, step) {
+    const t3 = WE.tres.create(stage, { label: 'Una montaña con bloques de hielo, un arroyo y un pueblo. Toca un bloque para ponerle tierra oscura o paja', down: p => tap(p), fov: 38 });
+    const T = t3.T, scene = t3.scene, cam = t3.camera;
+    const std = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, roughness: .9 }, o));
+    const add = (geo, mat, x, y, z, parent, cast) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = cast !== false; m.receiveShadow = true; (parent || scene).add(m); return m; };
+    const rockT = t3.tex('rock', 4, 4), snowT = t3.tex('grain', 6, 1), turfT = t3.tex('grass', 14, 10), soilT = t3.tex('grain', 1, 1), box = new T.BoxGeometry(1, 1, 1);
+    scene.background = new T.Color('#9ed4ff'); scene.fog = new T.Fog('#bfe2ff', 24, 60);
+    scene.add(new T.HemisphereLight('#eaf6ff', '#7a6a52', 1.1));
+    const sun = new T.DirectionalLight('#fff1d0', 2.4); sun.position.set(7, 12, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -10, near: 1, far: 40 }); scene.add(sun);
+    const sunBall = add(new T.SphereGeometry(.9, 24, 16), new T.MeshBasicMaterial({ color: '#ffd84a', fog: false }), 9.5, 8.6, -8, null, false);
+    const ground = add(new T.PlaneGeometry(60, 40), std('#6aa84f', { map: turfT }), 0, 0, -4, null, false); ground.rotation.x = -Math.PI / 2;
+    for (const [x, z, r, h] of [[-9, -14, 6, 8], [10, -15, 7, 9], [0, -16, 9, 12]]) { const m = add(new T.ConeGeometry(r, h, 9), std('#c9d2e4', { map: rockT, flatShading: true }), x, h / 2, z, null, false); add(new T.ConeGeometry(r * .36, h * .36, 9), std('#f7fbff', { flatShading: true }), 0, h * .32 + .05, 0, m, false); }
+    /* la ladera: escalones de roca donde descansa el hielo */
+    const rockM = std('#c2ab8c', { map: rockT, flatShading: true }), waterM = new T.MeshStandardMaterial({ color: '#3fa9e0', roughness: .12, metalness: .2, transparent: true, opacity: .85 });
+    const ripple = t3.tex('ripple', 1, 3, true); waterM.normalMap = ripple;
+    add(box, rockM, 0, .8, -5.2).scale.set(13, 1.6, 2.6); add(box, rockM, 0, .4, -3.4).scale.set(12, .8, 1.4);
+    add(box, std('#f4f9ff', { map: snowT }), 0, 1.63, -5.2).scale.set(13.05, .07, 2.65);
+    /* la regla que hay que ver: qué hielo está al sol y cuál a la sombra */
+    const badge = (icon, back) => { const c = WE.tres.canvas(128, 128, x => { x.fillStyle = back; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = INK; x.stroke(); x.font = '70px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(icon, 64, 70); }); const map = t3.own(new T.CanvasTexture(c)); map.colorSpace = T.SRGBColorSpace; return new T.SpriteMaterial({ map, depthTest: false, transparent: true }); };
+    const sunny = badge('☀️', '#fff3b0'), shady = badge('☁️', '#9fb0d6');
+    const n = st.n, cells = [];
+    for (let i = 0; i < n; i++) {
+      const x = (i - (n - 1) / 2) * 2.3, g = new T.Group(); g.position.set(x, 1.6, -4.9); scene.add(g);
+      const block = add(box, new T.MeshStandardMaterial({ color: '#a9e2ff', roughness: .15, metalness: .1, transparent: true, opacity: .93, emissive: '#2b7fb0', emissiveIntensity: .35 }), 0, 0, 0, g);
+      const soil = add(box, std('#4a3122', { map: soilT }), 0, 0, 0, g), straw = add(box, std('#e3b84f', { map: turfT }), 0, 0, 0, g);
+      const cliff = add(new T.DodecahedronGeometry(.85), rockM, .55, 1.5, -.95, g); cliff.scale.set(1.2, 1.5, .8);
+      const mark = new T.Sprite(sunny); mark.scale.setScalar(.7); mark.position.set(0, -.38, 1.1); g.add(mark);
+      const shade = add(new T.CircleGeometry(1.05, 24), new T.MeshBasicMaterial({ color: '#1c2a55', transparent: true, opacity: .45, depthWrite: false }), 0, .08, 0, g, false); shade.rotation.x = -Math.PI / 2;
+      const proxy = add(box, new T.MeshBasicMaterial({ visible: false }), 0, .9, .2, g, false); proxy.scale.set(2, 2.6, 1.6); proxy.userData = { block: i };
+      const stream = add(new T.PlaneGeometry(1, 1), waterM, x, .82, -3.4, null, false); stream.rotation.x = -Math.PI / 2;
+      const fall = add(new T.PlaneGeometry(1, 1.7), waterM, x, .85, -3.88, null, false);
+      cells.push({ g, block, soil, straw, cliff, proxy, stream, fall, mark, shade, size: 0 });
+    }
+    /* río y pueblo */
+    const river = add(new T.PlaneGeometry(13, 1), waterM, 0, .03, -2.1, null, false); river.rotation.x = -Math.PI / 2;
+    const houses = [-4.6, -1.8, 1.4, 4.4].map((x, i) => { const g = new T.Group(); g.position.set(x, 0, .9 + (i % 2) * .5); scene.add(g); add(box, std(['#fff0d0', '#ffd9c2', '#e2f0ff', '#e8ffe0'][i]), 0, .45, 0, g).scale.set(1.1, .9, 1); add(new T.ConeGeometry(.95, .65, 4), std('#c2543c'), 0, 1.22, 0, g).rotation.y = Math.PI / 4; add(box, std('#6a4326'), 0, .27, .51, g).scale.set(.26, .5, .04); return g; });
+    for (let i = 0; i < 14; i++) { const x = -8 + i * 1.25, z = 2.3 + Math.sin(i * 3) * .6; add(new T.CylinderGeometry(.07, .09, .4, 6), std('#6a4326'), x, .2, z); add(new T.ConeGeometry(.34, .8, 7), std('#2f7d46', { flatShading: true }), x, .75, z); }
+    cam.position.set(0, 7.2, 9.6); cam.lookAt(0, 1.35, -3.4);
+    let flow = 0;
+    const api = {
+      stats: () => t3.stats(), hud: html => { t3.hud.innerHTML = html; },
+      hit: p => { const h = t3.pick(p, cells.map(c => c.proxy)); return h ? h.object.userData.block : -1; },
+      targets: () => ({ blocks: cells.map(c => t3.project(c.g.position.x, c.g.position.y + .5, c.g.position.z + .5)) }),
+      pour(v) { flow = v; },
+      destroy: () => t3.destroy()
+    };
+    t3.loop((t, dt) => {
+      step(dt); ripple.offset.y = -t * .35;
+      const w = st.weather; sunBall.scale.setScalar(w === 2 ? 1.35 : w === 0 ? .8 : 1); sun.intensity = [1.7, 2.4, 3.1][w]; scene.background.set(['#a9c3d8', '#9ed4ff', '#ffdcae'][w]); sunBall.material.color.set(['#e6e6d8', '#ffd84a', '#ff9d2e'][w]);
+      flow = Math.max(0, flow - dt * .28);
+      cells.forEach((c, i) => {
+        const want = st.sizes[i] * .34; c.size += (want - c.size) * Math.min(1, dt * 3);
+        const h = Math.max(.001, c.size); c.block.visible = st.sizes[i] > 0 || c.size > .03; c.block.scale.set(1.25, h, 1.1); c.block.position.y = h / 2;
+        c.soil.visible = st.covers[i] === 'tierra' && st.sizes[i] > 0; c.soil.scale.set(1.35, .14, 1.2); c.soil.position.y = h + .06;
+        c.straw.visible = st.covers[i] === 'paja' && st.sizes[i] > 0; c.straw.scale.set(1.45, .32, 1.3); c.straw.position.y = h + .14;
+        c.cliff.visible = c.shade.visible = !st.sun[i]; c.mark.material = st.sun[i] ? sunny : shady;
+        const out = st.poured[i] * flow; c.stream.visible = c.fall.visible = out > .02; c.stream.scale.set(.18 * out, 1.4, 1); c.fall.scale.x = .18 * out;
+      });
+      const total = st.poured.reduce((a, b) => a + b, 0) * flow; river.scale.y = .25 + total * .13; river.material.opacity = .85;
+      houses.forEach((h, i) => { h.position.y = flow > .5 && st.last === 'ok' ? Math.abs(Math.sin(t * 6 + i)) * .12 : 0; });
+    });
+    return api;
+  }
+
+  /* ——— jugar en la montaña ——— */
+  function playMountain(api, path) {
+    const L = api.level, saved = Object.assign({ m: 0 }, (api.keep() || {})['m' + L]);
+    const st = { m: Math.min(saved.m, 3), day: 0, sizes: [], covers: [], sun: [], poured: [], weather: 1, tool: null, busy: false, last: '', n: MOUNT[L][0].blocks.length, end: false };
+    let world = null, gone = false;
+    const save = () => { const all = api.keep() || {}; all['m' + L] = { m: st.m }; api.keep(all); };
+    const mi = () => MOUNT[L][Math.min(st.m, 2)];
+    const publish = () => { if (world) api.stage.dataset.v = JSON.stringify({ zone: 1, m: st.m, day: st.day, sizes: st.sizes, covers: st.covers, busy: st.busy, last: st.last, at: world.targets(), gl: world.stats() }); };
+    const bs = {};
+    const mk = (id, icon, label, on, cls) => { bs[id] = api.button(icon, label, on, cls); api.controls.append(bs[id]); return bs[id]; };
+    const pick = id => () => { st.tool = st.tool === id ? null : id; api.sfx('tap'); sync(); };
+    mk('tierra', '🟤', 'Tierra oscura', pick('tierra')); mk('paja', '🌾', 'Paja', pick('paja'));
+    mk('dia', '☀️', 'Pasar el día', () => passDay(), 'go');
+    mk('otra', '🌱', 'Empezar de nuevo', () => { st.m = 0; save(); api.setLevel(L); });
+    function sync() {
+      if (!world) return;
+      for (const k of ['tierra', 'paja']) { bs[k].hidden = st.end; bs[k].setAttribute('aria-pressed', String(st.tool === k)); }
+      bs.dia.hidden = st.end; bs.otra.hidden = !st.end;
+      const chip = 'display:inline-block;background:rgba(255,255,255,.93);border-radius:1.1em;padding:.35em .8em;margin:.8em 0 0 .8em;font:800 1.5em system-ui,sans-serif;color:' + INK;
+      const M = mi(), days = M.days.map((w, i) => '<span style="margin:0 .2em;opacity:' + (i === st.day ? 1 : .4) + '">' + (i < st.day ? '✅' : WEATHER[w][0]) + '</span>').join('');
+      const out = st.sizes.reduce((a, z, i) => a + melt(mi().blocks[i], z, st.covers[i], st.weather), 0);
+      /* con una gota por medida: en Explorador se ve cuánta saldrá; luego hay que calcularlo */
+      const water = '<span style="' + chip + '">🏘️ ' + '💧'.repeat(M.lo) + (M.hi > M.lo ? '<span style="opacity:.35">' + '💧'.repeat(M.hi - M.lo) + '</span>' : '') + (L === 0 ? ' · hoy 🧊 ' + out : '') + '</span>';
+      world.hud(st.end ? '' : '<span style="' + chip + '">' + days + '</span>' + water);
+      publish();
+    }
+    function load() {
+      const M = mi(); st.day = 0; st.sizes = M.blocks.map(b => b.size); st.sun = M.blocks.map(b => b.sun); st.covers = M.blocks.map(() => ''); st.poured = M.blocks.map(() => 0); st.weather = M.days[0]; st.tool = null; st.busy = false; st.last = ''; st.end = st.m >= 3; sync();
+    }
+    function brief() {
+      if (st.m >= 3) return api.say('¡El pueblo tiene agua todo el verano! La montaña la guarda como hielo.');
+      api.say(st.m === 0 ? 'El arroyo casi no trae agua. El hielo se derrite más rápido con tierra oscura. Luego pasa el día.' : st.m === 1 ? 'Ahora son varios días. Si derrites todo hoy, mañana no queda. La paja guarda el hielo.' : 'El tiempo cambia cada día. Mira el dibujo del sol antes de cubrir el hielo.');
+    }
+    function cover(i) {
+      if (st.busy || st.end || st.sizes[i] <= 0) return;
+      const now = st.covers[i];
+      st.covers[i] = st.tool ? (now === st.tool ? '' : st.tool) : COVERS[(COVERS.indexOf(now) + 1) % 3]; st.poured = st.covers.map(() => 0); api.sfx('drop'); sync();
+    }
+    function passDay() {
+      if (st.busy || st.end || !world) return;
+      const M = mi(), out = st.sizes.map((z, i) => melt(M.blocks[i], z, st.covers[i], st.weather)), sum = out.reduce((a, b) => a + b, 0);
+      st.busy = true; st.poured = out; st.sizes = st.sizes.map((z, i) => z - out[i]); st.last = sum < M.lo ? 'sed' : sum > M.hi ? 'crecida' : 'ok'; api.sfx('splash'); world.pour(1.4); sync();
+      api.after(1900, () => {
+        if (st.last !== 'ok') { api.sfx('oops'); api.say(st.last === 'sed' ? 'Llegó poca agua. Pon tierra oscura o quita paja y prueba de nuevo.' : 'Bajó demasiada agua y el río se salió. Guarda hielo con paja y prueba de nuevo.'); return api.after(2200, load); }
+        st.day++;
+        if (st.day < M.days.length) { st.weather = M.days[st.day]; st.busy = false; api.sfx('good'); api.say('¡Alcanzó! Ahora el día siguiente.'); return sync(); }
+        api.sfx('star'); st.m++; save(); const done = st.m;
+        const next = () => { load(); brief(); };
+        if (done === 1) api.discover('derrite', '☀️', 'El sol derrite', 'El hielo se vuelve agua con calor. Lo oscuro se calienta más con el sol, así que derrite más rápido.', next);
+        else if (done === 2) api.discover('guardar', '🌾', 'Abrigar el hielo', 'La paja no deja pasar el calor. Así el hielo dura más días.', next);
+        else api.discover('reserva', '🏔️', 'La montaña guarda agua', 'La nieve y el hielo son agua guardada. Se derriten de a poco y alimentan los ríos.', next);
+      });
+    }
+    function tap(p) { if (!world || (document.getElementById('card') && !document.getElementById('card').hidden)) return; const i = world.hit(p); if (i >= 0) cover(i); }
+    const note = api.el('p', { cls: 'loading', style: 'font:800 22px system-ui;color:#16264a;text-align:center;margin:auto;padding:24px' }, 'Preparando la montaña…'); api.stage.append(note);
+    for (const b of Object.values(bs)) b.hidden = true;
+    WE.need('vendor/three.min.js', 'shared/tres.js').then(() => {
+      if (gone || !api.alive()) return;
+      if (!WE.tres.supported()) { note.textContent = 'Este aparato no puede dibujar la montaña en 3D.'; return; }
+      note.remove(); load(); world = buildMountain(api.stage, st, tap, dt => { if ((st.pub = (st.pub || 0) + dt) > .15) { st.pub = 0; publish(); } }); sync(); brief();
+    }).catch(() => { note.textContent = 'No se pudo cargar la montaña. Vuelve al inicio e inténtalo otra vez.'; });
+    return { destroy() { gone = true; if (world) world.destroy(); note.remove(); } };
+  }
+
   WE.register('valle', {
     mount(api) {
+      const path = api.path([['🏞️', 'El valle'], ['🏔️', 'La montaña']], () => api.setLevel(api.level));
+      api.controls.append(path.button);
+      if (((api.keep() || {})['l' + api.level] || {}).m >= 4 && !path.isDone(0)) path.done();
+      if (path.at === 1) return playMountain(api, path);
       const L = api.level, D = DITCH[L], S = SEEDS[L], ITEMSL = L === 2 ? ['tronco', 'flores', 'nido', 'piedra'] : ['tronco', 'flores', 'nido'];
       const saved = api.keep() || {}, mine = saved['l' + L] || { m: 0 };
       const st = { m: mine.m, av: saved.av || 0, x: 5.6, z: -.6, tx: 5.6, tz: -.6, v: 0, act: null, tool: null, cells: D.cells.slice(), run: null, pondW: 0, green: 0, planted: {}, sprout: {}, homes: {}, asked: {}, phase: 'juego', fx: null };
@@ -406,7 +562,7 @@
         else { api.say('¡El valle despertó! Camina y míralo.'); }
         sync();
       }
-      function nextMission() { api.sfx('go'); st.m = Math.min(4, st.m + 1); st.phase = 'juego'; st.tool = null; save(); briefing(); }
+      function nextMission() { api.sfx('go'); st.m = Math.min(4, st.m + 1); st.phase = 'juego'; st.tool = null; save(); if (st.m === 4 && !path.isDone(0)) path.done(); briefing(); }
       function solved(done) { saved['l' + L] = { m: done + 1, cells: st.cells }; saved.av = st.av; api.keep(saved); }
 
       /* misión 1: el agua */

@@ -26,7 +26,7 @@ const shot = async n => { if (shots) { await page.evaluate(() => { window.WE_KEE
 const fast = () => page.evaluate(() => { window.WE_SPEED = 12; });
 const open = async () => { await page.waitForSelector('#stage canvas'); await page.waitForSelector('#stage[data-v]'); await fast(); await page.waitForTimeout(800); };
 await page.goto('http://127.0.0.1:8165/#valle'); await page.waitForSelector('#stage canvas'); await page.evaluate(() => localStorage.clear());
-for (const l of (process.env.NIVELES || '012').split('').map(Number)) {
+for (const l of (process.env.NIVELES === 'no' ? [] : (process.env.NIVELES || '012').split('').map(Number))) {
   await page.goto('http://127.0.0.1:8165/#valle'); await page.reload(); await open(); await page.locator('#levels button').nth(l).tap(); await page.waitForTimeout(500); await open();
   ok((await V()).m === 0, `nivel ${l + 1}: empieza dormido`); await shot(`va-${l}-0`);
   await btn('Vamos');
@@ -48,4 +48,25 @@ for (const l of (process.env.NIVELES || '012').split('').map(Number)) {
   await idle(); await shot(`va-${l}-fin`); console.log('  gl', JSON.stringify((await V()).gl));
 }
 console.log('descubrimientos:', [...cards].join(' | '));
+/* ——— zona 2, la montaña: cada misión se puede pasar y ninguna se gana sin tocar nada ——— */
+const M2 = new Function(src.slice(src.indexOf('const COVERS'), src.indexOf('/*MIS*/')) + 'return { MOUNT, solveMount, melt };')();
+M2.MOUNT.forEach((list, L) => list.forEach((mi, i) => {
+  let sizes = mi.blocks.map(x => x.size), lazy = true; for (const w of mi.days) { const out = sizes.map((z, k) => M2.melt(mi.blocks[k], z, '', w)), sum = out.reduce((a, x) => a + x, 0); if (sum < mi.lo || sum > mi.hi) lazy = false; sizes = sizes.map((z, k) => z - out[k]); }
+  ok(!!M2.solveMount(mi) && !lazy, `montaña nivel ${L + 1} misión ${i + 1}: tiene solución y sin hacer nada no se gana`);
+}));
+for (const L of [0, 2]) {
+  await page.evaluate(l => { localStorage.setItem('we.path.valle.' + l, JSON.stringify({ at: 1, done: 1 })); const k = JSON.parse(localStorage.getItem('we.keep.valle') || '{}'); delete k['m' + l]; localStorage.setItem('we.keep.valle', JSON.stringify(k)); }, L);
+  await page.goto('http://127.0.0.1:8165/#valle'); await page.reload(); await open(); await page.locator('#levels button').nth(L).tap(); await open();
+  for (let n = 0; n < 3; n++) {
+    await close(); const plan = M2.solveMount(M2.MOUNT[L][n]);
+    ok((await V()).zone === 1 && (await V()).m === n, `montaña nivel ${L + 1}: misión ${n + 1} abierta`);
+    if (n === 0) { await btn('Pasar el día'); await page.waitForTimeout(1500); ok((await V()).last !== 'ok' && (await V()).m === 0, 'pasar el día sin hacer nada no alcanza, y se puede repetir'); await page.waitForTimeout(1500); }
+    for (let d = 0; d < plan.length; d++) {
+      for (let i = 0; i < plan[d].length; i++) for (let t = 0; t < 3; t++) { await idle(); const v = await V(); if (v.covers[i] === plan[d][i]) break; const q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * v.at.blocks[i][0], q.y + q.height * v.at.blocks[i][1]); await page.waitForTimeout(350); }
+      await shot(`montana-${L}-${n}-${d}`); await btn('Pasar el día'); await page.waitForTimeout(600); await idle();
+    }
+    await page.waitForTimeout(1500); await close(); await idle();
+  }
+  ok((await V()).m === 3, `montaña nivel ${L + 1}: las tres misiones se logran`); await shot(`montana-${L}-fin`);
+}
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (valle)');

@@ -119,3 +119,6 @@ Restar, doble, reparto en dos partes iguales y paridad (torres); traza de un pro
 
 ## futbol: etapas (2026-12-30)
 Modelos de juego, no medidas: una pelota por arriba tarda más que una rasante; el cansancio reduce la velocidad del pase y del tiro; en la tabla, tres puntos por ganar y uno por empatar (regla habitual de las ligas).
+
+## valle: La montaña (2026-12-30)
+El hielo y la nieve de montaña alimentan ríos en la estación seca; las superficies oscuras absorben más radiación y aceleran el derretimiento; una capa aislante (paja, aserrín, mantas geotextiles) lo frena, como en los antiguos pozos de hielo. Modelo simplificado: unidades enteras por día, según sol o sombra, tiempo y cubierta. Una capa muy fina de polvo oscuro acelera el derretimiento, pero una capa gruesa de tierra o roca puede aislar: el juego supone una capa fina.

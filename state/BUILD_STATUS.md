@@ -2,7 +2,10 @@
 
 Última actualización: 2026-12-11
 
-## Tanda 1 de etapas (2026-12-30)
+## Tanda 2 de etapas (2026-12-30)
+`futbol`: Camino de 6 paradas. `valle`: zona 2 «La montaña» (3 misiones). Sin probar en iPad real; audio sin escuchar.
+
+## Tanda 1 de etapas (2026-12-30) · publicada `1798606997-baad` (v45)
 `bichos` y `maquina` tienen Camino de 5 paradas; corregido el desbloqueo al reabrir (también `robot`). Sigue: tanda 2 (`valle` «La montaña», `futbol`), tanda 3 (resto de `docs/plan-etapas.md`). Sin probar en iPad real; audio sin escuchar.
 
 ## v43 y v44 publicadas (2026-12-29)

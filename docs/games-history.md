@@ -103,6 +103,9 @@ Pedido del adulto: «con los aprendizajes del atlas», mejorar juegos o hacer un
 ## 2026-12-29 · `valle` y `futbol` en 3D
 Pedido del adulto. Observar en iPad: fluidez y temperatura, si toca bien a los jugadores, si entiende la vista detrás de su arquero y los penales.
 
+## 2026-12-30 · `valle`: zona 2 «La montaña»
+Camino: El valle · La montaña (se abre al terminar el valle en ese nivel). Tres misiones: tierra oscura para derretir, paja para que el hielo dure varios días, y leer el tiempo de cada día. Observar: si mira el dibujo de sol o nube bajo cada bloque antes de cubrirlo.
+
 ## 2026-12-30 · Etapas de `futbol`
 Camino: Partido · Barrera · Al hueco · Cambios · Táctica · Torneo (dos equipos propios más: Los Pumas y Las Olas). El partido de siempre y los penales no cambian. Observar: si entiende «por arriba», si toca delante del que corre y si nota que el rival juega distinto.
 

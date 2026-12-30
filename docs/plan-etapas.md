@@ -1,6 +1,6 @@
 # Más etapas en todo (plan, 2026-12-29)
 
-Pedido del adulto: «piensa cómo hacer más etapas en todo». Construido: Torres y Robot (v44); Guardianes del huerto y La máquina loca (tanda 1, 2026-12-30). Lo demás, pendiente.
+Pedido del adulto: «piensa cómo hacer más etapas en todo». Construido: Torres y Robot (v44); Guardianes del huerto y La máquina loca (tanda 1, 2026-12-30), Fútbol y la montaña de El valle (tanda 2, 2026-12-30). Lo demás, pendiente.
 
 ## La regla
 Una **etapa nueva trae una idea nueva**, no números más grandes. Forma de cada tanda (3 a 5 retos):
