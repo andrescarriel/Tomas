@@ -3,6 +3,7 @@
    2) «Preguntar un cuento»: Pocket pregunta, el niño decide; después Pocket vuelve a preguntar (sí/no) para que la misma frase se oiga varias veces.
    3) Relectura: el cuento que armó se vuelve a oír completo, con la frase escrita.
    Equivocarse en una pregunta no resta nada: Pocket simplemente repite cómo es. Pocket solo habla inglés; Chispa presenta en español una vez.
+   Camino de etapas: el cuento de siempre · amigos y lugares nuevos · ayer (pasado simple: was, went, saw, had).
    Niveles: Easy (is, has, wants) · Medium (goes to, sees, can, eats) · Hard (pasado: went, found, wanted… because / but). */
 WE.register('cuento', {
   mount(api) {
@@ -42,9 +43,28 @@ WE.register('cuento', {
           { fix: 'was very happy!', set: { feel: '😀' } }]
       ]
     ];
+    /* etapas: personajes nuevos y un cuento en presente y otro en pasado */
+    const WHO2 = [
+      { e: '🦖', a: 'A dinosaur!', s: 'The dinosaur', is: 'Is the dinosaur', does: 'Does the dinosaur', did: 'Did the dinosaur', was: 'Was the dinosaur' },
+      { e: '🐧', a: 'A penguin!', s: 'The penguin', is: 'Is the penguin', does: 'Does the penguin', did: 'Did the penguin', was: 'Was the penguin' },
+      { e: '👾', a: 'A monster!', s: 'The monster', is: 'Is the monster', does: 'Does the monster', did: 'Did the monster', was: 'Was the monster' }
+    ];
+    const EXTRA = [
+      [{ q: ['does', 'go to the castle, the forest or the snow?'], o: [{ e: '🏰', t: 'goes to the castle.', q: 'go to the castle?', set: { place: 3 } }, { e: '🌲', t: 'goes to the forest.', q: 'go to the forest?', set: { place: 4 } }, { e: '⛄', t: 'goes to the snow.', q: 'go to the snow?', set: { place: 5 } }] },
+        { q: ['is', 'purple, orange or pink?'], kind: 'color', o: [{ t: 'is purple.', q: 'purple?', set: { col: '#8338ec' } }, { t: 'is orange.', q: 'orange?', set: { col: '#ff7a00' } }, { t: 'is pink.', q: 'pink?', set: { col: '#ff5d8f' } }] },
+        { q: ['does', 'have a drum, a flag or a crown?'], o: [{ e: '🥁', t: 'has a drum.', q: 'have a drum?', set: { prop: '🥁' } }, { e: '🚩', t: 'has a flag.', q: 'have a flag?', set: { prop: '🚩' } }, { e: '👑', t: 'has a crown.', q: 'have a crown?', set: { prop: '👑' } }] },
+        { fix: 'is happy!', set: { feel: '😀' } }],
+      [{ q: ['was', 'big or small?'], kind: 'size', o: [{ t: 'was big.', q: 'big?', set: { size: 1.5 } }, { t: 'was small.', q: 'small?', set: { size: .6 } }] },
+        { q: ['did', 'go to the castle, the forest or the snow?'], o: [{ e: '🏰', t: 'went to the castle.', q: 'go to the castle?', set: { place: 3 } }, { e: '🌲', t: 'went to the forest.', q: 'go to the forest?', set: { place: 4 } }, { e: '⛄', t: 'went to the snow.', q: 'go to the snow?', set: { place: 5 } }] },
+        { q: ['did', 'see a horse, an owl or a whale?'], o: [{ e: '🐴', t: 'saw a horse.', q: 'see a horse?', set: { prop: '🐴' } }, { e: '🦉', t: 'saw an owl.', q: 'see an owl?', set: { prop: '🦉' } }, { e: '🐳', t: 'saw a whale.', q: 'see a whale?', set: { prop: '🐳' } }] },
+        { fix: 'was happy!', set: { feel: '😀' } }]
+    ];
     /*NE*/
-    const PLACES = [['#10143c', '#3b2f7a', '#b9bfd0', '🌙'], ['#8fd3ff', '#d9f2ff', '#f2d28a', '🏖️'], ['#8fd3ff', '#d9f2ff', '#7cc46a', '🌳']];
-    const count = api.mark(), frame = FRAMES[L][count % 2];
+    const PLACES = [['#10143c', '#3b2f7a', '#b9bfd0', '🌙'], ['#8fd3ff', '#d9f2ff', '#f2d28a', '🏖️'], ['#8fd3ff', '#d9f2ff', '#7cc46a', '🌳'],
+      ['#ffd6a5', '#fff1dc', '#9bbf6a', '🏰'], ['#a8e6cf', '#e3f7ee', '#4f9d5d', '🌲'], ['#b8d8f8', '#eaf4ff', '#f4f8ff', '⛄']];
+    const STAGES = [['📖', 'Pocket'], ['🦖', 'Amigos nuevos'], ['⏳', 'Ayer']];
+    const path = api.path(STAGES, () => api.setLevel(L)), at = path.at;
+    const count = api.mark(), frame = at ? EXTRA[at - 1] : FRAMES[L][count % 2], CAST = at ? WHO2 : WHO;
     const st = { who: null, sc: { size: 1, col: null, place: -1, prop: null, wish: null, feel: null, act: 0, got: 0 }, cards: null, pick: null, pages: [], page: -1, right: 0, asked: 0, phase: 'play', pop: 0 };
     const pocket = new Image(); pocket.src = 'data:image/svg+xml,' + encodeURIComponent(WE.pocketSVG);
     const wait = ms => new Promise(r => api.after(ms, r)), dur = t => 1100 + t.length * 85;
@@ -57,7 +77,7 @@ WE.register('cuento', {
     async function run() {
       if (!count && L === 0) await tell('¡Te presento a Pocket! Solo habla inglés. Mira los dibujos y toca el que tú quieras.');
       await tell(HI);
-      api.say(ASKWHO); const w = WHO[await choose(WHO.map(x => ({ e: x.e })))]; st.who = w; st.pop = .35; await tell(w.a); snap(w.a);
+      api.say(ASKWHO); const w = CAST[await choose(CAST.map(x => ({ e: x.e })))]; st.who = w; st.pop = .35; await tell(w.a); snap(w.a);
       for (const step of frame) {
         if (step.fix) { apply(step.set); const t = w.s + ' ' + step.fix; snap(t); await tell(t); continue; }
         if (step.recap != null) { const c = frame[step.recap].o[st.ans[step.recap]]; apply({ got: 1 }); apply(step.set); const t = w.s + ' ' + c.t2; snap(t); await tell(t); continue; }
@@ -72,7 +92,10 @@ WE.register('cuento', {
       }
       await tell(END); st.phase = 'done'; api.sfx('good'); const n = api.best(count + 1) + 1; api.friend();
       api.say('¡Armaste un cuento en inglés! Toca el libro para oírlo completo.'); read.hidden = false; again.hidden = false; done.hidden = false;
+      if (at || !path.isDone(0)) path.done(); onward.hidden = !path.more;
       st.after = () => {
+        if (at === 1) return api.discover('amigos', '🦖', 'Personajes nuevos', 'Con las mismas palabras, goes, is y has, se puede contar de quien sea y en cualquier lugar.');
+        if (at === 2) return api.discover('pasado', '🕰️', 'Lo que pasó ayer', 'Para contar lo que ya pasó, el inglés cambia algunas palabras: is se vuelve was, goes se vuelve went.');
         api.discover('primer', '📖', 'Tu primer cuento en inglés', 'Armaste un cuento entero en inglés con Pocket. Ahora cuéntaselo a alguien de tu casa.', () => {
           const a = () => st.right === st.asked ? api.discover('oido', '👂', 'Buen oído', 'Entendiste todas las preguntas de Pocket. Escuchar muchas veces es como se aprende un idioma.', b) : b();
           const b = () => n >= 3 ? api.discover('tres', '🎭', 'Cuentacuentos', 'Ya armaste tres cuentos distintos con las mismas palabras. Cambiar un detalle cambia todo el cuento.', c) : c();
@@ -112,7 +135,8 @@ WE.register('cuento', {
     }
 
     const read = api.button('📖', 'Leer', book, 'go'), again = api.button('🔁', 'Otro cuento', () => { api.sfx('tap'); api.setLevel(L < 2 && count + 1 >= 2 && (count + 1) % 2 === 0 ? L + 1 : L); }), done = api.button('🏠', 'Terminar', () => api.home());
-    read.hidden = again.hidden = done.hidden = true; api.controls.append(read, again, done);
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
+    read.hidden = again.hidden = done.hidden = onward.hidden = true; api.controls.append(path.button, read, again, onward, done);
     const cx = (i, n) => 500 + (i - (n - 1) / 2) * 250;
     const sceneObj = api.scene({
       label: 'Pocket, un amigo morado, arma un cuento contigo. Toca el dibujo que quieras para decidir qué pasa',

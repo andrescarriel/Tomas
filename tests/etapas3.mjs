@@ -100,5 +100,22 @@ GAMES.emociones = async level => {
     if (stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `emociones parada ${stage + 1}: ofrece la siguiente`);
   }
 };
+GAMES.cuento = async level => {
+  for (const stage of [1, 2]) {
+    await open('cuento', stage, level);
+    const onward = page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }), read = page.locator('#controls').getByRole('button', { name: /Leer$/ });
+    let shotted = false;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 120000 && !(await read.isVisible())) {
+      await close();
+      const n = Number(await page.locator('#stage').getAttribute('data-n') || 0);
+      if (n) { if (n === 3 && !shotted && await page.locator('#stage').getAttribute('data-n') === '3') { await shot(`cuento-${stage}-${level}`); shotted = true; } await tap(500 - (n - 1) / 2 * 250, 500); }
+      await page.waitForTimeout(150);
+    }
+    ok(await read.isVisible(), `cuento parada ${stage + 1} nivel ${level + 1}: cuento terminado`);
+    await shot(`cuento-fin-${stage}-${level}`);
+    ok(await onward.isVisible() === (stage < 2), `cuento parada ${stage + 1}: siguiente parada`);
+  }
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
