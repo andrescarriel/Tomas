@@ -83,5 +83,22 @@ GAMES.rana = async level => {
   }
 };
 GAMES.rana.levels = [0, 1, 2];
+GAMES.emociones = async level => {
+  const E = () => data('e'), names = ['Alegría', 'Tristeza', 'Enojo', 'Miedo', 'Sorpresa'];
+  for (const stage of [1, 2, 3]) {
+    await open('emociones', stage, level);
+    const n = stage === 1 ? 4 : 3;
+    for (let r = 0; r < n; r++) {
+      if (stage === 1) await btn(names[r]);
+      if (stage === 2) { await btn(names[0]); await btn(names[1]); }
+      if (stage === 3) { await page.locator('#controls button.btn').nth(2).tap(); await page.waitForTimeout(200); if (r === 0) ok((await E()).solved === 0, 'emociones: la acción que lastima no cuenta'); await page.locator('#controls button.btn').nth(1).tap(); }
+      await page.waitForTimeout(1900); await close();
+      if (r === 0) await shot(`emociones-${stage}-${level}`);
+      ok((await E()).solved === r + 1, `emociones parada ${stage + 1} nivel ${level + 1}: situación ${r + 1}`);
+      if (r < n - 1) await btn('Otra');
+    }
+    if (stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `emociones parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
