@@ -116,3 +116,6 @@ Imán en `maquina`: un imán atrae hierro y acero; el juego supone una pelota de
 
 ## Etapas de torres y robot (2026-12-29)
 Restar, doble, reparto en dos partes iguales y paridad (torres); traza de un programa, bucle sobre una secuencia y «repetir hasta» una condición (robot). Modelos exactos, sin simplificaciones físicas.
+
+## futbol: etapas (2026-12-30)
+Modelos de juego, no medidas: una pelota por arriba tarda más que una rasante; el cansancio reduce la velocidad del pase y del tiro; en la tabla, tres puntos por ganar y uno por empatar (regla habitual de las ligas).

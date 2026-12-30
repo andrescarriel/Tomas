@@ -145,7 +145,7 @@ window.WE.futbol3d = (stage, H) => {
     const to = moving ? Math.atan2(dx, dz) : look; p.face += Math.atan2(Math.sin(to - p.face), Math.cos(to - p.face)) * Math.min(1, dt * 10); p.g.rotation.y = p.face;
     p.g.visible = true;
   }
-  const men = [0, 1, 2].map(i => footballer(match, i)), defs = [0, 1, 2].map(i => footballer(match, i + 1)), gk = footballer(match, 3), myGk = footballer(match, 0), shooter = footballer(match, 2);
+  const men = [0, 1, 2].map(i => footballer(match, i)), defs = [0, 1, 2, 3].map(i => footballer(match, (i % 3) + 1)), gk = footballer(match, 3), myGk = footballer(match, 0), shooter = footballer(match, 2);
   for (const p of [...men, ...defs, gk, myGk, shooter]) p.g.scale.setScalar(1.05);
 
   /* ---------- pelota ---------- */
@@ -183,6 +183,8 @@ window.WE.futbol3d = (stage, H) => {
     }
     if (st.phase === 'defend' || st.phase === 'shot') { const h = onPlane(p, keepPlane); if (h) H.tap(100, PY(h.z)); return; }
     if (st.phase !== 'attack') return;
+    if (st.train === 'hueco') { const q = onPlane(p, ground); if (q) H.tap(PX(q.x), PY(q.z)); return; }
+    if (st.train === 'muro') { const g0 = onPlane(p, goalPlane); if (g0 && g0.y > 0 && g0.y < GH3 + .8 && Math.abs(g0.z) < GW3 / 2 + 1) H.tap(F.GOAL_X, PY(g0.z)); return; }
     /* primero el compañero que se ve bajo el dedo (se toca el cuerpo, no solo sus pies) */
     const c = t3.canvas, w = c.clientWidth, hgt = c.clientHeight, f = frac(p);
     let best = -1, bd = Math.max(46, w * .07);
@@ -212,21 +214,21 @@ window.WE.futbol3d = (stage, H) => {
       if (st.phase !== 'banner') pads3.forEach(p => { p.m.visible = true; const on = p.py === st.dive; p.m.material.color.set(on ? '#ffd60a' : '#ffffff'); p.m.material.opacity = on ? .42 : .14; p.e.material.color.set(on ? '#ffd60a' : '#ffffff'); });
       if (st.phase === 'defend') { const ax = X(372), dx = X(F.OWN_X) - ax, dz = Z(st.shotY), grow = Math.min(1, st.wind / (H.P().wind * .6)), len = Math.hypot(dx, dz) * .55 * grow; aim.visible = true; aim.position.set(ax, 0, 0); aim.rotation.y = -Math.atan2(dz, dx); aimBar.scale.x = Math.max(.01, len); aimBar.position.x = len / 2; aimTip.position.x = len; aimBar.material.opacity = .45 + grow * .55; }
     } else {
-      st.men.forEach((m, i) => { const p = men[i]; dress(p, mine, i === 2 ? mine.num : H.num(mine, i)); move(p, X(m.x), Z(m.y), mode === 'menu' ? .1 : Math.atan2(X(st.ball.x) - X(m.x), Z(st.ball.y) - Z(m.y)), dt); });
+      st.men.forEach((m, i) => { const p = men[i]; dress(p, mine, i === 2 && st.stage !== 3 ? mine.num : H.num(mine, i)); move(p, X(m.x), Z(m.y), mode === 'menu' ? .1 : Math.atan2(X(st.ball.x) - X(m.x), Z(st.ball.y) - Z(m.y)), dt); });
       st.defs.forEach((d, i) => { const p = defs[i]; dress(p, theirs, i === 0 ? theirs.num : H.num(theirs, i)); move(p, X(d.x), Z(d.y), -Math.PI / 2, dt); });
       if (mode !== 'menu' && st.train !== 'pase') { dress(gk, '#2fbf71', 1, true); move(gk, X(F.KEEP_X), Z(st.keeper), -Math.PI / 2, dt); gk.arms.forEach(a => { a.sh.rotation.z = a.side * 1.15; a.sh.rotation.x = 0; }); }
       const me = st.men[st.carrier];
       if (me && mode !== 'menu' && (st.phase === 'attack' || st.phase === 'banner')) { carrier.visible = true; carrier.position.set(X(me.x), .03, Z(me.y)); carrier.scale.setScalar(1 + Math.sin(t * 5) * .08); }
       if (st.phase === 'attack' && mode !== 'menu') {
-        let k = 0; st.men.forEach((m, i) => { if (i === st.carrier || st.train === 'tiro') return; const r = mates[k], l = passes[k]; k++; r.visible = true; r.position.set(X(m.x), .032, Z(m.y));
-          if (L === 0) { const ok = F.free(me, m, st.defs), dx = X(m.x) - X(me.x), dz = Z(m.y) - Z(me.y); l.visible = true; l.material.color.set(ok ? '#fff200' : '#e63946'); l.position.set(X(me.x) + dx / 2, .02, Z(me.y) + dz / 2); l.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); l.scale.x = Math.max(.1, Math.hypot(dx, dz) - 1.4); } });
-        if (st.train !== 'pase') goalGlow.forEach(m => { m.visible = true; });
+        let k = 0; st.men.forEach((m, i) => { if (i === st.carrier || st.train === 'tiro' || st.train === 'muro' || st.train === 'hueco') return; const r = mates[k], l = passes[k]; k++; r.visible = true; r.position.set(X(m.x), .032, Z(m.y));
+          if (L === 0 && !st.tactic) { const ok = F.free(me, m, st.defs), dx = X(m.x) - X(me.x), dz = Z(m.y) - Z(me.y); l.visible = true; l.material.color.set(ok ? '#fff200' : '#e63946'); l.position.set(X(me.x) + dx / 2, .02, Z(me.y) + dz / 2); l.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); l.scale.x = Math.max(.1, Math.hypot(dx, dz) - 1.4); } });
+        if (st.train !== 'pase' && st.train !== 'hueco') goalGlow.forEach(m => { m.visible = true; });
       }
     }
     /* la pelota rueda, y al volar hace una comba */
     ball.visible = mode !== 'menu';
     const bx = X(st.ball.x), bz = Z(st.ball.y); let by = .21;
-    if ((st.phase === 'flying' && st.fly) || st.phase === 'shot') { if (!flyFrom) flyFrom = { x: bx, z: bz, y: st.phase === 'shot' ? 1.1 : st.fly.kind === 'shot' ? 1.0 : .25 }; const total = st.fly ? Math.hypot(X(st.fly.tx) - flyFrom.x, Z(st.fly.ty) - flyFrom.z) : 7, u = Math.min(1, Math.hypot(bx - flyFrom.x, bz - flyFrom.z) / (total || 1)); by = .21 + Math.sin(u * Math.PI) * (flyFrom.y * .6) + (st.phase === 'shot' || (st.fly && st.fly.kind === 'shot') ? u * .55 : 0); } else flyFrom = null;
+    if ((st.phase === 'flying' && st.fly) || st.phase === 'shot') { if (!flyFrom) flyFrom = { x: bx, z: bz, y: st.phase === 'shot' ? 1.1 : st.fly.kind === 'pass' || st.fly.kind === 'space' ? .25 : 1.0 }; const total = st.fly ? Math.hypot(X(st.fly.tx) - flyFrom.x, Z(st.fly.ty) - flyFrom.z) : 7, u = Math.min(1, Math.hypot(bx - flyFrom.x, bz - flyFrom.z) / (total || 1)); by = .21 + Math.sin(u * Math.PI) * (flyFrom.y * .6) + (st.phase === 'shot' || (st.fly && st.fly.kind === 'shot') ? u * .55 : 0) + (st.fly && st.fly.lob ? Math.sin(u * Math.PI) * 2.1 : 0); } else flyFrom = null;
     ball.rotation.z -= (bx - last.x) / .21; ball.rotation.x += (bz - last.z) / .21; last = { x: bx, z: bz }; ball.position.set(bx, by, bz);
     /* cámara */
     if (defending) { wantP.set(X(F.OWN_X) - 5.6, 7, 0); wantL.set(X(F.OWN_X) + 3.2, .1, 0); fov = 44; }

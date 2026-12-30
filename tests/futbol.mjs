@@ -74,5 +74,36 @@ for (const l of [0, 1, 2]) {
   ok(await btn(q.result === 'Esta vez no' ? 'Revancha' : 'Otra tanda').isVisible(), 'al final se puede repetir');
   await btn('Volver').tap(); ok((await S()).mode === 'menu', '«Volver» regresa al menú');
 }
+/* ——— camino de etapas ——— */
+for (let L = 0; L < 3; L++) ok(F.KICKS.every(k => [false, true].some(lob => Array.from({ length: 41 }, (_, i) => 200 + i * 5).filter(y => F.freeKick(500, [80, 100, 118][L], k, L + 2, y, lob) === 'gol').length >= 2)), `nivel ${L + 1}: todo tiro libre tiene cómo ser gol`);
+ok(F.KICKS.some(k => !Array.from({ length: 41 }, (_, i) => 200 + i * 5).some(y => F.freeKick(500, 80, k, 2, y, false) === 'gol')), 'hay tiros que solo entran por arriba');
+const open = async (stage, l) => { await page.evaluate(([v, l]) => { localStorage.setItem('we.path.futbol.' + l, JSON.stringify({ at: v, done: 6 })); }, [stage, l]); await page.goto('http://127.0.0.1:8162/#futbol'); await page.reload(); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(l).tap(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(400); };
+/* juega una etapa hasta el final, haciéndolo bien */
+async function stagePlay(n) {
+  const t0 = Date.now(); let done = '';
+  while (Date.now() - t0 < 180000) {
+    await close(); const s = await S(); if (s.phase === 'end') return s;
+    if (shots && !seen.has('e' + n + s.phase)) { seen.add('e' + n + s.phase); if (s.phase === 'attack') await shot('etapa' + n); }
+    if (s.phase === 'attack') {
+      const me = { x: s.men[s.carrier][0], y: s.men[s.carrier][1] }, defs = s.defs.map(d => ({ x: d[0], y: d[1] }));
+      if (n === 1) { const k = F.KICKS[s.tries % 5], L = await page.evaluate(() => [...document.querySelectorAll('#levels button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+        for (const lob of [false, true]) { const ys = Array.from({ length: 67 }, (_, i) => 200 + i * 3).filter(y => F.freeKick(500, [80, 100, 118][L], k, L + 2, y, lob) === 'gol'); if (ys.length) { if (s.lob !== lob) await btn(s.lob ? 'Por arriba' : 'Directo').tap(); await tap(950, ys[Math.floor(ys.length / 2)]); break; } } }
+      else if (n === 2) { const h = F.HOLES[s.tries % 5]; let T = .5, p; for (let i = 0; i < 8; i++) { p = F.runner(h, 130, s.runT + T + .06); T = Math.hypot(p.x - s.ball[0], p.y - s.ball[1]) / 470; }
+        const k = s.tries + ':' + s.hits; if (done !== k && p.x > 90 && p.x < 910 && p.y > 70 && p.y < 530 && F.free(me, p, defs)) { done = k; await tap(p.x, p.y); } }
+      else {
+        if (n === 3 && Math.min(...s.energy) < .4 && s.subs > 0 && await btn('Cambio').isVisible()) await btn('Cambio').tap();
+        const mates = s.men.map((m, i) => ({ x: m[0], y: m[1], i })).filter(m => m.i !== s.carrier && F.free(me, m, defs) && m.x > me.x + 40).sort((p, q) => q.x - p.x);
+        if (me.x < 540 && mates.length) await tap(mates[0].x, mates[0].y); else if (Math.abs(s.keeper - 300) > 45) await tap(950, s.keeper > 300 ? 215 : 385); }
+    } else if (s.phase === 'defend') { const k = s.def + ':' + s.tries; if (done !== 'd' + k) { done = 'd' + k; await tap(100, s.shotY); } }
+    await page.waitForTimeout(60);
+  }
+  return S();
+}
+await open(1, 0); await btn('Jugar').tap(); s = await stagePlay(1); ok(s.hits >= 3, `barrera: ${s.hits} de 5`); await page.waitForTimeout(1800); await close(); await shot('etapa1-fin'); ok(await btn('Siguiente parada').isVisible(), 'barrera lograda: ofrece la parada siguiente');
+await open(2, 0); await btn('Jugar').tap(); s = await stagePlay(2); ok(s.hits >= 3, `pase al hueco: ${s.hits} de 5`); await page.waitForTimeout(1800); await close();
+for (const [n, name] of [[3, 'cambios'], [4, 'táctica']]) { await open(n, 0); await btn('Jugar').tap(); s = await stagePlay(n); await page.waitForTimeout(2600); await close(); ok(s.phase === 'end' && s.us > s.them, `${name}: jugando bien se gana (${s.us}-${s.them}) ${JSON.stringify(s.why)}`); await shot('etapa' + n + '-fin'); }
+await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('we.futbol') || 'null'); if (d) { d.tour = null; localStorage.setItem('we.futbol', JSON.stringify(d)); } });
+await open(5, 0); for (let day = 0; day < 3; day++) { await btn(day ? 'Siguiente fecha' : 'Jugar').tap(); s = await stagePlay(5); await page.waitForTimeout(2600); await close(); ok(s.phase === 'end', `torneo, fecha ${day + 1}: ${s.us}-${s.them}`); await shot('torneo' + day); }
+ok(await btn('Otro torneo').isVisible(), 'el torneo termina y se puede jugar otro');
 console.log('descubrimientos:', [...new Set(cards)].join(' | '));
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (fútbol)');
