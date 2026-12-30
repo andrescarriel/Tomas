@@ -353,5 +353,11 @@ GAMES.lupo = async level => {
     await key('ArrowRight', go); if (jump) await page.keyboard.press(' ', { delay: 260 }); await page.waitForTimeout(30); await close(); }
   await key('ArrowRight', false); ok(rode > 0, `lupo tablas nivel ${level + 1}: se sube a una tabla (llegó a x=${max}, ${phase})`);
 };
+GAMES.abeja = async level => {
+  await open('abeja', 1, level); const c = await page.locator('#stage canvas').boundingBox(), t0 = Date.now(); let phase = '', max = 0, n = 0;
+  while (Date.now() - t0 < 90000) { const b = await data('b'); if (!b) continue; phase = b.phase; max = Math.max(max, b.pts); if (b.phase === 'done') break;
+    if (b.phase === 'ready' || (b.phase === 'run' && b.y + b.vy * .12 > b.target + 30)) await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); if (++n === 120) await shot(`abeja-${level}`); await page.waitForTimeout(25); if (n % 10 === 0) await close(); }
+  ok(max >= 3, `abeja viento nivel ${level + 1}: pasa huecos con viento (polen ${max}, ${phase})`); await page.waitForTimeout(1500);
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO.split(',').includes(game)) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');

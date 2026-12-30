@@ -1,11 +1,14 @@
 /* La abeja Zum — juego de pura diversión: cada toquecito es un aleteo que la impulsa hacia arriba; sin toques, cae.
    Vuela sola hacia la derecha, pasa por los huecos entre las flores y las enredaderas, y junta bolitas de polen (puntos).
    Chocar con un tallo o con el suelo pierde el vuelo y se vuelve a empezar; sin vidas ni reloj. Cada vuelo termina en la colmena (pausa natural).
+   Camino de etapas: el vuelo · día de viento (entre flores sopla el viento hacia arriba o hacia abajo y hay que aletear menos o más).
    Lo único real que cuenta: las abejas van de flor en flor juntando polen y néctar y lo llevan a la colmena. El vuelo no imita el de una abeja de verdad. */
 WE.register('abeja', {
   mount(api) {
     const L = api.level, A = api.art, INK = '#16264a';   // 0 Jardín · 1 Pradera · 2 Bosque
     const TX = 260, SPEED = 170, GAP = [310, 255, 220][L], N = [8, 11, 14][L], STEP = 390, FIRST = 1000, LEN = FIRST + N * STEP + 500, FLOOR = 560;
+    const path = api.path([['🐝', 'El vuelo'], ['🍃', 'Día de viento']], () => api.setLevel(L)), WIND = path.at === 1;
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
     const st = { phase: 'ready', cam: 0, y: 300, vy: 0, flap: 0, pts: 0, gates: [], pol: [], fx: [], doneT: 0, falls: 0, spin: 0 };
 
     function build() {
@@ -17,6 +20,7 @@ WE.register('abeja', {
         st.pol.push({ x, y });
         for (let k = 1; k <= 2; k++) st.pol.push({ x: x - STEP * k / 3, y: y + (prev - y) * k / 3 });   // camino de polen entre un hueco y el siguiente
       }
+      st.gusts = WIND ? st.gates.slice(1).map((g, i) => ({ x: g.x - STEP / 2, d: i % 2 ? 1 : -1 })) : [];   // -1 sube, 1 baja
     }
     function puff(x, y, col, n, v) { for (let i = 0; i < n; i++) st.fx.push({ x, y, vx: (Math.random() - .5) * v, vy: (Math.random() - .5) * v, col, life: .4 + Math.random() * .5, r: 3 + Math.random() * 5 }); }
 
@@ -29,7 +33,9 @@ WE.register('abeja', {
       st.phase = 'done'; api.sfx('good'); again.hidden = false; done.hidden = false; st.falls = 0;
       const prev = api.best(st.pts); mark = Math.max(prev, st.pts);
       api.say((prev && st.pts > prev ? '¡Superaste tu marca! ' : '') + '¡Llegaste a la colmena! ¿Otro vuelo?');
+      if (WIND || !path.isDone(0)) path.done(); onward.hidden = !path.more;
       api.after(900, () => {
+        if (WIND) return api.discover('aire', '🍃', 'El aire también empuja', 'El viento es aire en movimiento y empuja lo que vuela. Las abejas vuelan menos cuando hay mucho viento.');
         if (L === 2) api.discover('bosque', '🌳', 'Vuelo de experta', 'Cruzaste el bosque por los huecos más angostos. ¡Qué buen ritmo con el dedo!');
         if (st.pts >= 10) api.discover('polen', '🌼', 'De flor en flor', 'Las abejas de verdad van de flor en flor juntando polen y néctar, y lo llevan a su colmena.');
         api.discover('colmena', '🍯', 'Toquecitos', 'Cada toque es un aleteo que empuja hacia arriba. Con toques seguidos subes; si esperas un poquito, bajas.');
@@ -51,7 +57,8 @@ WE.register('abeja', {
       const run = st.phase === 'run';
       if (run) st.cam += SPEED * dt; else { st.doneT += dt; st.cam += SPEED * Math.max(0, 1 - st.doneT / 1.5) * dt; }
       if (!run) { st.y += (300 - st.y) * Math.min(1, dt * 3); st.flap = .5 + .5 * Math.sin(performance.now() / 60); return; }
-      st.vy = Math.min(430, st.vy + 1100 * dt); st.y += st.vy * dt;
+      const gust = st.gusts.find(q => Math.abs(q.x - wx) < 80);
+      st.vy = Math.min(430, st.vy + (1100 + (gust ? gust.d * [420, 500, 560][L] : 0)) * dt); st.y += st.vy * dt;
       if (st.y < 34) { st.y = 34; st.vy = Math.max(0, st.vy); }
       if (st.y > FLOOR - 24 && st.cam > 200) { st.y = FLOOR - 24; return lose(wx); }
       if (st.y > FLOOR - 24) { st.y = FLOOR - 24; st.vy = -260; }   // al principio solo rebota: da tiempo de entender el toque
@@ -87,8 +94,8 @@ WE.register('abeja', {
 
     let mark = api.mark();
     const done = api.button('🏠', 'Terminar', () => api.home()); done.hidden = true;
-    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; build(); st.phase = 'run'; api.sfx('go'); }, 'go');
-    again.hidden = true; api.controls.append(again, done);
+    const again = api.button('🔁', 'Otro', () => { again.hidden = true; done.hidden = true; onward.hidden = true; build(); st.phase = 'run'; api.sfx('go'); }, 'go');
+    again.hidden = true; api.controls.append(path.button, again, onward, done);
 
     const scene = api.scene({
       label: 'Una abeja vuela hacia la derecha entre flores altas y enredaderas. Cada toque es un aleteo que la sube; sin toques, baja. Pasa por los huecos y junta polen',
@@ -97,6 +104,8 @@ WE.register('abeja', {
         step(Math.min(dt, .05));
         const c = st.cam, g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, ['#8fd3ff', '#9fdcff', '#5fae8a'][L]); g.addColorStop(1, ['#eafaff', '#fff6d6', '#d9f2c4'][L]); ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 600);
         for (let i = 0; i < 5; i++) A.cloud(ctx, ((i * 290 - c * (.15 + (i % 3) * .1)) % 1400 + 1400) % 1400 - 180, 70 + (i * 83) % 240, .7 + (i % 3) * .3, 'rgba(255,255,255,.8)');
+        for (const q of st.gusts) { const x = q.x - c; if (x < -100 || x > 1100) continue; ctx.fillStyle = q.d < 0 ? 'rgba(255,255,255,.3)' : 'rgba(58,120,200,.16)'; ctx.fillRect(x - 80, 0, 160, FLOOR); ctx.strokeStyle = 'rgba(22,38,74,.4)'; ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
+          for (let i = 0; i < 6; i++) { const y = (((i * 110 + q.d * t * 160) % 540) + 540) % 540 + 10, xx = x + (i % 2 ? 34 : -34); ctx.beginPath(); ctx.moveTo(xx - 14, y - q.d * 12); ctx.lineTo(xx, y + q.d * 6); ctx.lineTo(xx + 14, y - q.d * 12); ctx.stroke(); } }
         for (const q of st.gates) { const x = q.x - c; if (x > -80 && x < 1080) gate(ctx, x, q); }
         ctx.fillStyle = '#7ccf6a'; ctx.fillRect(0, FLOOR, 1000, 40); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, FLOOR); ctx.lineTo(1000, FLOOR); ctx.stroke();
         /* colmena de llegada */
@@ -112,7 +121,7 @@ WE.register('abeja', {
     });
 
     build();
-    api.intro(L === 2 ? 'El bosque tiene huecos angostos. Toquecitos cortos y con calma.' : 'Cada toque es un aleteo y Zum sube. Si no tocas, baja. Pasa por los huecos y junta el polen.');
+    api.intro(WIND ? 'Hoy hay viento. Las flechas dicen si el aire empuja hacia arriba o hacia abajo.' : L === 2 ? 'El bosque tiene huecos angostos. Toquecitos cortos y con calma.' : 'Cada toque es un aleteo y Zum sube. Si no tocas, baja. Pasa por los huecos y junta el polen.');
     return { destroy() { scene.destroy(); } };
   }
 });
