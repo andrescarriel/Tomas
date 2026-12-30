@@ -38,6 +38,9 @@ for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 20, 23, 26, 30
 // silabas: cada sílaba («pa.») y cada palabra («pato.») es una grabación suelta; salen de las listas del juego
 { const src = await readFile(new URL('site/games/silabas/game.js', root), 'utf8');
   for (const m of src.matchAll(/\['[^a-z']+'((?:, '[a-zñ]+')+)\]/g)) { const syl = [...m[1].matchAll(/'([a-zñ]+)'/g)].map(x => x[1]); if (syl.length > 1) { syl.forEach(x => add(x + '.', 'silabas')); add(syl.join('') + '.', 'silabas'); } else add(syl[0] + '.', 'silabas'); } }
+// silabas, etapas: cada palabra entre /*SONIDOS*/ y /*FIN*/ suena sola
+{ const src = await readFile(new URL('site/games/silabas/game.js', root), 'utf8');
+  for (const m of src.slice(src.indexOf('/*SONIDOS*/'), src.indexOf('/*FIN*/')).matchAll(/'([A-Za-zÁÉÍÓÚáéíóúñÑ ]+)'/g)) add(m[1] + '.', 'silabas'); }
 // trivia (paquete "trivia"): pregunta, opciones y porqué
 for (const qs of Object.values(JSON.parse(await readFile(new URL('site/catalog/quiz.json', root), 'utf8')))) for (const q of qs) [q.q, q.why, ...q.o.map(o => o[1])].forEach(t => add(norm(t), 'trivia'));
 ['Casi. Prueba otra respuesta.', '¡Todas a la primera otra vez!', '¡Todas a la primera! Ganaste dos chispas.', 'Esta vez ninguna salió a la primera. Juega otra vez y vuelve a probar.', 'Acertaste una a la primera. Juega otra vez y vuelve a probar.', 'Acertaste dos a la primera. Juega otra vez y vuelve a probar.', 'Primero juega un juego. Después te pregunto qué descubriste.'].forEach(t => add(t, 'trivia'));

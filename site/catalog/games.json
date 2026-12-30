@@ -347,7 +347,7 @@
     "question": "¿Cómo se arma una palabra?",
     "concept": "Las palabras se arman con sílabas que suenan; el orden de las sílabas cambia la palabra",
     "ages": "5-7",
-    "discoveries": 6,
+    "discoveries": 8,
     "status": "live",
     "mission": {
       "title": "Palmadas de sílabas",
@@ -380,7 +380,7 @@
     "question": "¿Cuánto es y cuánto vuelto doy?",
     "concept": "Contar, sumar precios y restar como «lo que falta»: cobrar juntando monedas hasta el precio y dar el vuelto",
     "ages": "5-8",
-    "discoveries": 6,
+    "discoveries": 9,
     "status": "live",
     "mission": {
       "title": "Tiendita en casa",

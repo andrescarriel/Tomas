@@ -1,0 +1,57 @@
+// Camino de etapas de la tanda 3: cada parada se puede ganar tocando. node tests/etapas3.mjs [carpeta-de-capturas]
+import { createRequire } from 'node:module';
+import { serve } from '../scripts/serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const shots = process.argv[2], PORT = 8168, srv = await serve(PORT), b = await chromium.launch(), fails = [];
+const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALLA ') + m); if (!c) fails.push(m); };
+const page = await (await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true })).newPage(); page.on('pageerror', e => fails.push('error JS: ' + e.message));
+const data = async k => JSON.parse(await page.locator('#stage').getAttribute('data-' + k));
+const close = async () => { const c = page.locator('#card:not([hidden]) #card-b'); let n = 0; while (await c.count() && n++ < 8) { await c.tap(); await page.waitForTimeout(150); } };
+const tap = async (x, y) => { await close(); const q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * x / 1000, q.y + q.height * y / 600); await page.waitForTimeout(150); };
+const btn = async n => { await close(); await page.locator('#controls').getByRole('button', { name: new RegExp(n + '$') }).tap(); await page.waitForTimeout(200); };
+const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
+const open = async (game, stage, level) => {
+  await page.goto(`http://127.0.0.1:${PORT}/#${game}`); await page.evaluate(([g, s, l]) => localStorage.setItem('we.path.' + g + '.' + l, JSON.stringify({ at: s, done: 9 })), [game, stage, level]);
+  await page.reload(); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(level).tap(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(500);
+};
+const until = async (f, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { await close(); if (await f()) return true; await page.waitForTimeout(200); } return false; };
+const GAMES = {};
+GAMES.silabas = async level => {
+  for (const stage of [1, 2, 3]) {
+    await open('silabas', stage, level);
+    for (let r = 0; r < 3; r++) {
+      await until(async () => (await data('w')).phase === 'build'); let w = await data('w');
+      if (stage === 2) { for (const t of w.tiles.filter(t => w.syl.includes(t.t))) await tap(t.x, 490); }
+      else {
+        const n = w.syl.length, slotX = j => 500 + (j - (n - 1) / 2) * 170;
+        for (let j = 0; j < n; j++) if (w.tiles.some(t => t.slot === j)) await tap(slotX(j), 317);
+        for (const s of w.syl) { w = await data('w'); const t = w.tiles.find(t => t.t === s && t.slot < 0); await tap(t.x, 490); }
+      }
+      if (r === 0) await shot(`silabas-${stage}-${level}`);
+      ok(await until(async () => (await data('w')).phase === 'won'), `sílabas parada ${stage + 1} nivel ${level + 1}: ronda ${r + 1} ganada (${w.word})`);
+      await page.waitForTimeout(1300); await close(); if (r < 2) await btn('Otra palabra');
+    }
+    if (stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `sílabas parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
+GAMES.tiendita = async level => {
+  const S = () => data('s'), sx = i => 340 + i * 150, price = [1, 2, 3, 4, 5], tx = (i, n) => 560 + (i - (n - 1) / 2) * 120;
+  const pay = async () => { for (let guard = 0; guard < 25; guard++) { const s = await S(); if (s.phase !== 'pay' && s.phase !== 'change') return; const v = s.coins.filter(c => c <= s.need).pop(); if (!v) return; await tap(tx(s.coins.indexOf(v), s.coins.length), 552); } };
+  for (const stage of [1, 2, 3, 4]) {
+    await open('tiendita', stage, level);
+    for (let r = 0; r < 3; r++) {
+      await until(async () => { const s = await S(); return s.n === r && ['two', 'serve', 'budget', 'stock'].includes(s.phase); }); let s = await S();
+      if (stage === 1) {
+        for (const k of [0, 1]) { await tap(250 + k * 500, 350); for (const i of s.ex.want[k]) await tap(sx(i), 110); }
+        for (const k of [0, 1]) { await until(async () => { const q = await S(); return q.phase === 'pay' && q.ex.paying === k; }); if (r === 0 && k === 0) await shot(`tiendita-${stage}-${level}`); await pay(); }
+      } else if (stage === 2) { for (const i of s.want) await tap(sx(i), 110); await until(async () => (await S()).phase === 'pay'); if (r === 0) await shot(`tiendita-${stage}-${level}`); await pay(); }
+      else if (stage === 3) { const n = level === 0 ? 3 : 5; let pick; for (let m = 1; m < 1 << n; m++) { const p = [...Array(n).keys()].filter(i => m >> i & 1); if (p.length >= s.ex.min && p.reduce((a, i) => a + price[i], 0) === s.ex.budget) { pick = p; break; } } if (r === 0) await shot(`tiendita-${stage}-${level}`); for (const i of pick) await tap(sx(i), 110); }
+      else { const m = s.ex.size - 1, w = Math.min(100, 940 / m); if (r === 0) await shot(`tiendita-${stage}-${level}`); await tap(500 - m * w / 2 + (s.ex.size - s.ex.have - .5) * w, 534); }
+      const got = await until(async () => (await S()).n > r); if (!got) console.log('estado', JSON.stringify(await S()));
+      ok(got, `tiendita parada ${stage + 1} nivel ${level + 1}: cliente ${r + 1} atendido`);
+    }
+    if (stage < 4) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `tiendita parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
+for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of [0, 2]) await run(level);
+await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
