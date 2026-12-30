@@ -12,6 +12,9 @@ Feedback: solo el que cuente el adulto. Sin seguimiento automático del niño.
 
 URL: enlace del portal en `state/BUILD_STATUS.md` + `#<id>`. Fuentes y límites: `docs/scientific-sources.md`.
 
+## Etapas (2026-12-30)
+Camino de etapas en los juegos que figuran en `docs/plan-etapas.md`; la primera parada es siempre el juego anterior. Sin feedback todavía sobre las etapas nuevas.
+
 ## Feedback de los padres
 _(vacío: añadir fecha · juego · qué pasó · qué se cambió)_
 

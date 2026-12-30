@@ -1,11 +1,13 @@
 # Estado de construcción
 
-Última actualización: 2026-12-11
+Última actualización: 2026-12-30
 
 ## Tanda 3 de etapas (2026-12-30) · en curso
 - Construidas, en batería antes de publicar: Sílabas (escondida, rimas, frase), Tiendita (dos clientes, pocas monedas, presupuesto, reponer), Rana (saltos iguales, hojas que se hunden, bajo cero), Emociones (escuela, dos a la vez, qué hago), Silly Story (amigos nuevos, ayer), Huerto (abono, estaciones, abejas), Diferencias (de memoria, mundos nuevos).
 - Prueba nueva: `tests/etapas3.mjs` (juega cada etapa tocando). `check.mjs` ahora detecta un game.js que no compila.
-- Pendientes del plan: puentes, rampas, charco, hotel, fuerzas, agua, gravedad, arena, globo y los juegos de puro juego.
+- Segunda parte (3b), construida después: Puentes, Rampas, Charco, Hotel (espejo), Carrera de las fuerzas, Agua (bajo tierra, ciudad), Gravedad (mareas, satélite), Arena (dunas, castillo), Globo (vientos) y un mundo nuevo en la abeja, Lupo, carreritas, nave y camión.
+- Voz: la cuota de ElevenLabs se agotó (401 quota_exceeded, queda 1 crédito de 40 000). 4 frases de la abeja sin grabar: las dice la voz del dispositivo. No cambiar frases ya grabadas hasta que haya cuota (se perdería su audio).
+- Sin construir del plan: zonas 3 y 4 del valle, «huésped que cambia de noche» (hotel), puentes en arco y viento.
 
 ## Tanda 2 de etapas (2026-12-30) · publicada `1798611127-77c8` (v46)
 `futbol`: Camino de 6 paradas. `valle`: zona 2 «La montaña» (3 misiones). Sin probar en iPad real; audio sin escuchar.

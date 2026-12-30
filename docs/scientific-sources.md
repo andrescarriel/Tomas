@@ -127,3 +127,10 @@ El hielo y la nieve de montaña alimentan ríos en la estación seca; las superf
 - El huerto: «abono» es un contador de alimento en la tierra (en realidad son varios nutrientes y se gastan de forma gradual). La evaporación por estación es una regla del juego. Las abejas ayudan a polinizar el tomate, que también puede polinizarse con viento o vibración; en el juego dependen de las flores y del sol.
 - Emociones: ninguna situación tiene una respuesta correcta; solo se señala que una acción (empujar, gritar, romper) puede lastimar.
 - Rana, bajo cero: recta numérica; el ejemplo de la temperatura es el único vínculo con el mundo real.
+- Charco, puentes y rampas: la lluvia ablanda el suelo de golpe (en realidad es gradual); un cable cuelga solo desde las torres de la orilla y aguanta un tramo corto; en la loma la energía se conserva salvo una fricción fija por suelo.
+- Fuerzas: el agua reduce el agarre de las ruedas lisas más que el de las de dibujo; en subida el peso resta aceleración. Números de juego.
+- Hotel, espejo: el rebote se dibuja como una segunda luz más corta alrededor del espejo (la luz real se refleja en una dirección según el ángulo).
+- Gravedad, mareas: el agua sube hacia la Luna y del lado opuesto; se omiten el Sol, los continentes y el retraso real. Satélite: órbitas circulares sin escala; solo la velocidad justa queda en órbita.
+- Arena: las plantas retienen una cantidad fija de arena; el castillo se sostiene por los puentes de agua entre granos (capilaridad), con alturas inventadas.
+- Agua: el nivel freático sube con la lluvia y baja al bombear; litros y días de la ciudad son unidades de juego.
+- Globo: tres capas de viento fijas y opuestas (en la realidad cambian cada día).
