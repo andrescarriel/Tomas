@@ -1,6 +1,6 @@
 # Más etapas en todo (plan, 2026-12-29)
 
-Pedido del adulto: «piensa cómo hacer más etapas en todo». Construido: Torres y Robot (v44); Guardianes del huerto y La máquina loca (tanda 1, 2026-12-30), Fútbol y la montaña de El valle (tanda 2, 2026-12-30). Tanda 3 (2026-12-30): Sílabas, Tiendita, Rana, Emociones, Silly Story, El huerto y Diferencias; después Puentes, Rampas, Charco, Hotel, Fuerzas, Agua, Gravedad, Arena, Globo y los de puro juego. Pendiente: zonas 3 y 4 del valle, huésped que cambia de noche, puentes en arco y viento.
+Pedido del adulto: «piensa cómo hacer más etapas en todo». Construido: Torres y Robot (v44); Guardianes del huerto y La máquina loca (tanda 1, 2026-12-30), Fútbol y la montaña de El valle (tanda 2, 2026-12-30). Tanda 3 (2026-12-30): Sílabas, Tiendita, Rana, Emociones, Silly Story, El huerto y Diferencias; después Puentes, Rampas, Charco, Hotel, Fuerzas, Agua, Gravedad, Arena, Globo y los de puro juego. También construidos (2026-12-30): zonas 3 y 4 del valle, el camaleón del hotel, puentes en arco y con viento.
 
 ## La regla
 Una **etapa nueva trae una idea nueva**, no números más grandes. Forma de cada tanda (3 a 5 retos):

@@ -289,6 +289,38 @@ GAMES.hotel = async level => {
     if (r < 2) await btn('Otra noche');
   }
 };
+GAMES.valle = async level => {
+  const V = () => data('v'), ready = async () => { await until(async () => !!(await V()), 30000); await page.waitForTimeout(600); };
+  const click = async n => { await btn(n); };
+  await open('valle', 2, level); await ready();
+  const REACH = { leon: [1, 3, 4], ala: [0, 1, 2] }, WIND = ['Viento suave', 'Viento medio', 'Viento fuerte'], ANIMAL = { 1: 'Ardilla 🌰', 3: 'Zorro 🌿', 4: 'Pájaro 🫐' }, KIND = { leon: 'Pelusa', ala: 'Semilla con ala' };
+  for (let m = 0; m < 3; m++) {
+    await until(async () => (await V()).m === m && !(await V()).busy, 20000);
+    for (const t of (await V()).targets) {
+      await until(async () => !(await V()).busy, 8000); await close();
+      if (m === 1) await click(ANIMAL[t]);
+      else { const kind = REACH.leon.includes(t) ? 'leon' : 'ala'; if (await page.locator('#controls').getByRole('button', { name: new RegExp(KIND[kind] + '$') }).isVisible()) await click(KIND[kind]); await click(WIND[REACH[kind].indexOf(t)]); }
+      if (t === (await V()).targets[0]) { await page.waitForTimeout(900); await shot(`bosque-${m}-${level}`); }
+      ok(await until(async () => (await V()).sprout.includes(t) || (await V()).m > m, 8000), `bosque misión ${m + 1} nivel ${level + 1}: brota en el claro ${t + 1}`);
+    }
+    ok(await until(async () => (await V()).m === m + 1, 8000), `bosque misión ${m + 1} nivel ${level + 1}: cumplida`); await page.waitForTimeout(2000); await close(); await page.waitForTimeout(500); await close();
+  }
+  await shot(`bosque-fin-${level}`);
+  await open('valle', 3, level); await ready();
+  for (let m = 0; m < 3; m++) {
+    await until(async () => (await V()).m === m && !(await V()).busy, 20000); await close();
+    const v = await V(), order = ['piedras', 'arena', 'juncos'].filter((f, i) => v.dirt.includes(['hojas', 'barro', 'verde'][i])); while (order.length < v.tanks.length) order.push('piedras');
+    if (m === 0 && level === 0) { await click('Dejar correr'); await page.waitForTimeout(3800); ok((await V()).m === 0, 'laguna: sin filtro no se limpia'); await until(async () => !(await V()).busy, 6000); }
+    if (order.includes('arena') && order[0] === 'piedras') order.sort((a, b) => ['piedras', 'arena', 'juncos'].indexOf(a) - ['piedras', 'arena', 'juncos'].indexOf(b));
+    const NAME = { piedras: 'Piedras', arena: 'Arena', juncos: 'Juncos' };
+    for (let i = 0; i < v.tanks.length; i++) { await click(NAME[order[i]]); const at = (await V()).at.tanks[i], q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * at[0], q.y + q.height * at[1]); await page.waitForTimeout(250); await click(NAME[order[i]]); }
+    ok(JSON.stringify((await V()).tanks) === JSON.stringify(order.slice(0, v.tanks.length)), `laguna misión ${m + 1}: estanques ${JSON.stringify((await V()).tanks)}`);
+    await click('Dejar correr'); await page.waitForTimeout(1500); await shot(`laguna-${m}-${level}`);
+    ok(await until(async () => (await V()).m === m + 1, 10000), `laguna misión ${m + 1} nivel ${level + 1}: agua limpia`); await page.waitForTimeout(2000); await close(); await page.waitForTimeout(500); await close();
+  }
+  await page.waitForTimeout(1500); await shot(`laguna-fin-${level}`);
+};
+GAMES.valle.levels = [0, 1, 2];
 GAMES.globo = async level => {
   await open('globo', 1, level);
   const c = await page.locator('#stage canvas').boundingBox(), x = c.x + c.width / 2, y = c.y + c.height / 2;

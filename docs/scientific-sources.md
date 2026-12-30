@@ -39,6 +39,10 @@ Clasificación: caída y salto = modelo simplificado; "apagar la gravedad" = **e
 - **Evitado:** "más material siempre es mejor" (Inventor limita pilares: importa *dónde*).
 - **Arco y viento (2026-12-30):** un arco de dovelas solo se sostiene completo (al construirlo de verdad se usa un armazón provisional, que aquí no se muestra); el viento puede hacer oscilar un puente colgante y la rigidez del tablero (celosías) lo evita. Regla discreta, sin cálculo de fuerzas.
 
+## valle · El bosque y La laguna (2026-12-30)
+- **Cierto:** hay semillas que viajan con el viento (pelusas, alas), pegadas al pelo de animales, o en frutos que se comen o entierran; filtrar de lo grueso a lo fino evita que el filtro fino se tape; algunas plantas de agua toman nutrientes que sobran.
+- **Simplificado:** distancias fijas por tipo de semilla, viento y animal; la piedra ataja hojas, la arena barro y los juncos «lo verde», sin tiempos ni cantidades. El juego dice que el agua clara **no** es para beber.
+
 ## Estado de verificación
 Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nivel escolar, redactados desde el conocimiento del modelo; **no se contrastaron con fuentes externas en la sesión de creación**. Antes de añadir afirmaciones menos básicas, usar la skill `game-science-validation` y anotar aquí la fuente consultada (NASA Climate Kids, USGS Water Science School, NOAA SciJinks, Exploratorium, libros de texto).
 

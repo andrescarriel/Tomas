@@ -486,7 +486,7 @@
         if (st.last !== 'ok') { api.sfx('oops'); api.say(st.last === 'sed' ? 'Llegó poca agua. Pon tierra oscura o quita paja y prueba de nuevo.' : 'Bajó demasiada agua y el río se salió. Guarda hielo con paja y prueba de nuevo.'); return api.after(2200, load); }
         st.day++;
         if (st.day < M.days.length) { st.weather = M.days[st.day]; st.busy = false; api.sfx('good'); api.say('¡Alcanzó! Ahora el día siguiente.'); return sync(); }
-        api.sfx('star'); st.m++; save(); const done = st.m;
+        api.sfx('star'); st.m++; save(); const done = st.m; if (st.m >= 3 && !path.isDone(1)) path.done();
         const next = () => { load(); brief(); };
         if (done === 1) api.discover('derrite', '☀️', 'El sol derrite', 'El hielo se vuelve agua con calor. Lo oscuro se calienta más con el sol, así que derrite más rápido.', next);
         else if (done === 2) api.discover('guardar', '🌾', 'Abrigar el hielo', 'La paja no deja pasar el calor. Así el hielo dura más días.', next);
@@ -504,12 +504,225 @@
     return { destroy() { gone = true; if (world) world.destroy(); note.remove(); } };
   }
 
+  /* ——— zonas 3 y 4: base 3D común (cielo, suelo, sol) ——— */
+  function smallWorld(stage, label, ground, tap) {
+    const t3 = WE.tres.create(stage, { label, down: p => tap && tap(p), fov: 36 }), T = t3.T, scene = t3.scene;
+    const std = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, roughness: .9 }, o));
+    const add = (geo, mat, x, y, z, parent, cast) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = cast !== false; m.receiveShadow = true; (parent || scene).add(m); return m; };
+    scene.background = new T.Color('#a6d8ff'); scene.fog = new T.Fog('#cfe8ff', 22, 50);
+    scene.add(new T.HemisphereLight('#eaf6ff', '#6f6348', 1.15));
+    const sun = new T.DirectionalLight('#fff0cc', 2.3); sun.position.set(6, 11, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 10, bottom: -8, near: 1, far: 36 }); scene.add(sun);
+    const g = add(new T.PlaneGeometry(60, 40), std(ground, { map: t3.tex('grass', 14, 10) }), 0, 0, -4, null, false); g.rotation.x = -Math.PI / 2;
+    t3.camera.position.set(0, 6.2, 10.4); t3.camera.lookAt(0, .7, -.6);
+    for (let i = 0; i < 16; i++) { const x = -11 + i * 1.5, z = -6.5 - (i % 3); add(new T.CylinderGeometry(.14, .18, 1, 6), std('#6a4326'), x, .5, z); add(new T.ConeGeometry(.8, 2, 8), std(i % 2 ? '#2f7d46' : '#3c9154', { flatShading: true }), x, 1.9, z); }
+    return { t3, T, scene, add, std };
+  }
+  /* ——— el bosque: cómo viajan las semillas ——— */
+  const SEEDKIND = { leon: ['🌼', 'Pelusa', [1, 3, 4]], ala: ['🍁', 'Semilla con ala', [0, 1, 2]] };
+  const WINDS = [['🍃', 'Viento suave'], ['💨', 'Viento medio'], ['🌪️', 'Viento fuerte']];
+  const CARRIERS = { ardilla: ['🐿️', 'Ardilla', '🌰', 1], zorro: ['🦊', 'Zorro', '🌿', 3], pajaro: ['🐦', 'Pájaro', '🫐', 4] };
+  /* por nivel: claros a sembrar con viento, con animales y con lo que se quiera */
+  const FOREST = [
+    [{ air: [1, 3] }, { paw: [1, 3] }, { any: [0, 4], two: true }],
+    [{ air: [3, 1, 4] }, { paw: [4, 1, 3] }, { any: [0, 2, 4], two: true }],
+    [{ air: [2, 0, 3, 4], two: true }, { paw: [3, 4, 1] }, { any: [0, 2, 3, 4], two: true }]
+  ];
+  const SPOTX = i => -3 + i * 1.7;
+  function buildForest(stage, st) {
+    const w = smallWorld(stage, 'Un bosque con un árbol grande, cinco claros de tierra y animales que llevan semillas', '#5f9c45'), { t3, T, scene, add, std } = w;
+    add(new T.CylinderGeometry(.34, .5, 2.4, 10), std('#7a4f2e'), -5.4, 1.2, -.4);
+    for (const [x, y, z, r] of [[-5.4, 3, -.4, 1.15], [-6.1, 2.5, -.2, .75], [-4.7, 2.6, -.6, .8]]) add(new T.IcosahedronGeometry(r, 1), std('#3f9150', { flatShading: true }), x, y, z);
+    const spots = [0, 1, 2, 3, 4].map(i => { const g = new T.Group(); g.position.set(SPOTX(i), 0, .2); scene.add(g);
+      const soil = add(new T.CylinderGeometry(.62, .68, .12, 24), std('#8a6446', { map: t3.tex('grain', 1, 1) }), 0, .06, 0, g);
+      const flag = new T.Group(); g.add(flag); add(new T.CylinderGeometry(.035, .035, 1, 6), std('#4a3122'), 0, .55, -.3, flag); add(new T.ConeGeometry(.2, .42, 3), std('#ffc015'), .2, .95, -.3, flag).rotation.z = -Math.PI / 2;
+      const plant = new T.Group(); g.add(plant); add(new T.CylinderGeometry(.06, .09, .7, 6), std('#4f8a3a'), 0, .45, 0, plant); for (const [x, y, r] of [[0, .95, .34], [-.24, .7, .2], [.24, .75, .22]]) add(new T.IcosahedronGeometry(r, 1), std('#57b348', { flatShading: true }), x, y, 0, plant); plant.scale.setScalar(.001);
+      return { soil, flag, plant, grow: 0 }; });
+    const critter = (color, ear) => { const g = new T.Group(); scene.add(g); add(new T.SphereGeometry(.32, 16, 12), std(color), 0, .34, 0, g).scale.set(1.25, 1, 1); add(new T.SphereGeometry(.22, 16, 12), std(color), .42, .62, 0, g); for (const z of [-.1, .1]) add(new T.ConeGeometry(.07, ear, 8), std(color), .42, .84, z, g); add(new T.SphereGeometry(.035, 8, 6), std('#16264a'), .6, .66, .09, g); const tail = add(new T.SphereGeometry(.2, 12, 10), std(color === '#e8762c' ? '#fff2e0' : color), -.48, .55, 0, g); tail.scale.set(.8, 1.5, .8); return g; };
+    const bodies = { ardilla: critter('#a5683a', .2), zorro: critter('#e8762c', .26), pajaro: critter('#3a86d9', .04) };
+    const home = { ardilla: [5.6, 1.6], zorro: [3.9, 2.3], pajaro: [5.9, -.4] };
+    const seed = new T.Group(); scene.add(seed); add(new T.SphereGeometry(.11, 10, 8), std('#6a4326'), 0, 0, 0, seed); const fluff = new T.Group(), wing = add(new T.CircleGeometry(.3, 12), std('#c9a14a', { side: T.DoubleSide }), .22, 0, 0, seed); seed.add(fluff); for (let i = 0; i < 9; i++) { const a = i * .7; add(new T.SphereGeometry(.035, 6, 5), std('#ffffff', { emissive: '#777' }), Math.cos(a) * .2, .2 + (i % 3) * .04, Math.sin(a) * .2, fluff, false); }
+    wing.scale.set(1, .45, 1); seed.visible = false;
+    const leaves = Array.from({ length: 10 }, (_, i) => add(new T.PlaneGeometry(.16, .1), std('#9cc94a', { side: T.DoubleSide }), 0, 0, 0, null, false));
+    t3.loop((time, dt) => {
+      const fx = st.fx; if (fx) fx.t += dt * (Number(window.WE_SPEED) || 1);
+      spots.forEach((o, i) => { o.flag.visible = st.targets.includes(i) && !st.sprout[i]; o.soil.material.color.set(st.targets.includes(i) && !st.sprout[i] ? '#a9764c' : '#7a6046'); o.grow += ((st.sprout[i] ? 1 : 0) - o.grow) * Math.min(1, dt * 2); o.plant.scale.setScalar(Math.max(.001, o.grow)); });
+      seed.visible = false;
+      for (const k in bodies) { const b = bodies[k], [hx, hz] = home[k]; let x = hx, z = hz, y = k === 'pajaro' ? 1.6 + Math.sin(time * 4) * .1 : 0, ry = Math.PI;
+        if (fx && fx.who === k) { const p = Math.min(1, fx.t / 2), q = p < .5 ? p * 2 : 1, tx = SPOTX(fx.to); x = hx + (tx - hx) * q; z = hz + (.2 - hz) * q; y = k === 'pajaro' ? 1.6 + Math.sin(q * Math.PI) * .6 : Math.abs(Math.sin(p * 18)) * .18 * (p < .5 ? 1 : 0); ry = tx < hx ? Math.PI : 0;
+          seed.visible = true; fluff.visible = wing.visible = false; seed.position.set(x, p < .5 ? y + .75 : Math.max(.15, (y + .75) * (1 - (p - .5) * 3)), z + .1); }
+        b.position.set(x, y, z); b.rotation.y = ry; }
+      if (fx && fx.wind !== undefined) { const p = Math.min(1, fx.t / 2.2), x0 = -5, x1 = fx.to < 0 ? -4.2 : SPOTX(fx.to); seed.visible = true; fluff.visible = fx.kind === 'leon'; wing.visible = fx.kind === 'ala';
+        seed.position.set(x0 + (x1 - x0) * p, (3 - 2.85 * p) + Math.sin(p * Math.PI) * (.5 + fx.wind * .35) + (p < 1 ? Math.sin(p * 20) * .08 : 0), .2); seed.rotation.y = p < 1 ? time * (fx.kind === 'ala' ? 14 : 2) : 0; }
+      const force = fx && fx.wind !== undefined && fx.t < 2.2 ? fx.wind + 1 : .25;
+      leaves.forEach((l, i) => { l.position.set(((time * force * 1.8 + i * 1.7) % 14) - 7, 1.2 + (i % 4) * .45 + Math.sin(time * 2 + i) * .2, -1 + (i % 3)); l.rotation.set(time * 2 + i, time * 3, i); l.visible = force > .5 || i < 3; });
+    });
+    return { stats: () => t3.stats(), hud: h => { t3.hud.innerHTML = h; }, targets: () => ({ spots: [0, 1, 2, 3, 4].map(i => t3.project(SPOTX(i), .3, .2)) }), destroy: () => t3.destroy() };
+  }
+  /* ——— la laguna: limpiar el agua por capas ——— */
+  const FILTERS = { piedras: ['🪨', 'Piedras'], arena: ['⏳', 'Arena'], juncos: ['🌿', 'Juncos'] };
+  const DIRT = { hojas: '🍂', barro: '🟫', verde: '🟢' };
+  const LAGOON = [
+    [{ dirt: ['hojas'], tanks: 1 }, { dirt: ['hojas', 'barro'], tanks: 2 }, { dirt: ['hojas', 'barro', 'verde'], tanks: 3 }],
+    [{ dirt: ['hojas', 'barro'], tanks: 2 }, { dirt: ['barro', 'verde'], tanks: 2 }, { dirt: ['hojas', 'barro', 'verde'], tanks: 3 }],
+    [{ dirt: ['hojas', 'barro'], tanks: 2 }, { dirt: ['hojas', 'verde'], tanks: 3 }, { dirt: ['hojas', 'barro', 'verde'], tanks: 3 }]
+  ];
+  /* el agua pasa por los estanques en orden: las piedras atajan hojas; la arena atrapa barro, pero se tapa si antes le llegan hojas; los juncos se comen lo verde si el agua ya no trae barro */
+  function clean(dirt, tanks) {
+    let left = dirt.slice(), why = '';
+    for (const f of tanks) {
+      if (f === 'piedras') left = left.filter(d => d !== 'hojas');
+      else if (f === 'arena') { if (left.includes('hojas')) why = 'tapada'; else left = left.filter(d => d !== 'barro'); }
+      else if (f === 'juncos') { if (left.includes('barro')) why = why || 'turbia'; else left = left.filter(d => d !== 'verde'); }
+    }
+    return { left, why: left.length ? why || 'falta' : '' };
+  }
+  function buildLagoon(stage, st, tap) {
+    const w = smallWorld(stage, 'Un arroyo sucio que pasa por estanques antes de llegar a la laguna. Toca un estanque para poner piedras, arena o juncos', '#6aa84f', p => tap(p)), { t3, T, scene, add, std } = w;
+    const water = (color, o) => std(color, Object.assign({ roughness: .1, metalness: .15, transparent: true, opacity: .82, normalMap: ripple }, o)), ripple = t3.tex('ripple', 2, 2, true);
+    const box = new T.BoxGeometry(1, 1, 1), n = 3, tanks = [];
+    const source = add(box, water('#8a6a3c'), -5.6, .45, -.2, null, false); source.scale.set(1.8, .5, 2);
+    for (let i = 0; i < n; i++) {
+      const g = new T.Group(); g.position.set(-3.2 + i * 2.2, 0, -.2); scene.add(g);
+      for (const [sx, sz, x, z] of [[1.8, .14, 0, -.9], [1.8, .14, 0, .9], [.14, 1.8, -.9, 0], [.14, 1.8, .9, 0]]) add(box, std('#c7a679', { map: t3.tex('grain', 1, 1) }), x, .4 - i * .03, z, g).scale.set(sx, .55, sz);
+      const liquid = add(box, water('#8a6a3c'), 0, .48 - i * .03, 0, g, false); liquid.scale.set(1.66, .05, 1.66);
+      const stones = new T.Group(); for (let k = 0; k < 22; k++) add(new T.DodecahedronGeometry(.17 + (k % 3) * .04), std(k % 2 ? '#9aa1ad' : '#b9b2a4', { flatShading: true }), Math.sin(k * 2.4) * .65, .5 + (k % 3) * .06, Math.cos(k * 1.7) * .65, stones); g.add(stones);
+      const sand = new T.Group(); add(box, std('#ecd9a0', { map: t3.tex('grain', 3, 3) }), 0, .52, 0, sand).scale.set(1.66, .12, 1.66); g.add(sand);
+      const reeds = new T.Group(); for (let k = 0; k < 16; k++) { const x = Math.sin(k * 2.2) * .62, z = Math.cos(k * 3.1) * .62; add(new T.CylinderGeometry(.03, .045, 1, 5), std('#4f8a3a'), x, .95, z, reeds); if (k % 2) add(new T.CylinderGeometry(.07, .07, .24, 8), std('#7a4f2e'), x, 1.45, z, reeds); } g.add(reeds);
+      const proxy = add(box, new T.MeshBasicMaterial({ visible: false }), 0, .8, 0, g, false); proxy.scale.set(2, 1.8, 2); proxy.userData = { tank: i };
+      tanks.push({ g, liquid, stones, sand, reeds, proxy });
+    }
+    const pond = add(new T.CircleGeometry(1.9, 40), water('#8a6a3c'), 4.6, .12, -.2, null, false); pond.rotation.x = -Math.PI / 2;
+    add(new T.TorusGeometry(1.95, .16, 8, 40), std('#c2ab8c', { flatShading: true }), 4.6, .1, -.2).rotation.x = Math.PI / 2;
+    const fish = ['#ff7a3d', '#ffc015', '#e63946'].map((c, i) => { const g = new T.Group(); add(new T.SphereGeometry(.2, 12, 10), std(c), 0, 0, 0, g).scale.set(1.5, .8, .6); add(new T.ConeGeometry(.14, .26, 8), std(c), -.4, 0, 0, g).rotation.z = -Math.PI / 2; scene.add(g); return g; });
+    const floats = Array.from({ length: 18 }, (_, i) => add(i % 2 ? new T.PlaneGeometry(.26, .16) : new T.SphereGeometry(.07, 8, 6), std(i % 2 ? '#c9822e' : '#5fbf3a', { side: T.DoubleSide }), 0, 0, 0, null, false));
+    const tint = d => new T.Color(d.includes('barro') ? '#8a6a3c' : d.includes('verde') ? '#6fae4a' : d.includes('hojas') ? '#8fbcb0' : '#4fc3f7');
+    let shown = tint(st.left);
+    t3.loop((time, dt) => {
+      ripple.offset.x = -time * .12; const fx = st.fx; if (fx) fx.t += dt * (Number(window.WE_SPEED) || 1);
+      tanks.forEach((o, i) => { o.g.visible = i < st.size; const f = st.tanks[i]; o.stones.visible = f === 'piedras'; o.sand.visible = f === 'arena'; o.reeds.visible = f === 'juncos';
+        const reached = fx && fx.t > i * .6, upTo = reached ? clean(st.dirt, st.tanks.slice(0, i + 1)).left : st.dirt; o.liquid.material.color.lerp(tint(upTo), Math.min(1, dt * 4)); o.liquid.position.y = (f === 'arena' ? .6 : .48) - i * .03; o.reeds.rotation.z = Math.sin(time * 1.4 + i) * .03; });
+      source.material.color.copy(tint(st.dirt));
+      const arrived = fx && fx.t > st.size * .6; shown.lerp(tint(arrived ? st.left : st.base), Math.min(1, dt * 3)); pond.material.color.copy(shown);
+      const dirty = arrived ? st.left : st.base;
+      floats.forEach((m, i) => { const kind = i % 2 ? 'hojas' : 'verde', inPond = i < 9; m.visible = (inPond ? dirty : st.dirt).includes(kind); const a = i * 2.4 + time * .25, r = .4 + (i % 4) * .35; m.position.set(inPond ? 4.6 + Math.cos(a) * r : -5.6 + Math.sin(i * 1.9) * .6, (inPond ? .2 : .75) + Math.sin(time * 2 + i) * .02, -.2 + Math.sin(inPond ? a : i * 2.6) * r * (inPond ? 1 : .7)); if (i % 2) m.rotation.set(-Math.PI / 2, 0, i); });
+      fish.forEach((g, i) => { g.visible = !dirty.length; const a = time * (.7 + i * .15) + i * 2.1; g.position.set(4.6 + Math.cos(a) * (.7 + i * .3), .3 + Math.max(0, Math.sin(time * 1.3 + i * 2)) * .25, -.2 + Math.sin(a) * (.7 + i * .3)); g.rotation.y = -a - Math.PI / 2; });
+    });
+    return { stats: () => t3.stats(), hud: h => { t3.hud.innerHTML = h; }, hit: p => { const h = t3.pick(p, tanks.filter(o => o.g.visible).map(o => o.proxy)); return h ? h.object.userData.tank : -1; }, targets: () => ({ tanks: tanks.slice(0, st.size).map(o => t3.project(o.g.position.x, .9, .4)) }), destroy: () => t3.destroy() };
+  }
+
+  /* lo que comparten las zonas 3 y 4: guardar, botones, aviso de carga y marcador */
+  function zone(api, key, make) {
+    const saved = Object.assign({ m: 0 }, (api.keep() || {})[key]), bs = {};
+    const save = m => { const all = api.keep() || {}; all[key] = { m }; api.keep(all); };
+    const mk = (id, icon, label, on, cls) => { bs[id] = api.button(icon, label, on, cls); bs[id].hidden = true; api.controls.append(bs[id]); return bs[id]; };
+    const note = api.el('p', { cls: 'loading', style: 'font:800 22px system-ui;color:#16264a;text-align:center;margin:auto;padding:24px' }, 'Preparando el lugar…'); api.stage.append(note);
+    const z = { m: Math.min(saved.m, 3), bs, mk, save, world: null, gone: false };
+    const chip = 'display:inline-block;background:rgba(255,255,255,.93);border-radius:1.1em;padding:.35em .8em;margin:.8em 0 0 .8em;font:800 1.5em system-ui,sans-serif;color:' + INK;
+    z.hud = (...parts) => z.world && z.world.hud(parts.map(p => '<span style="' + chip + '">' + p + '</span>').join(''));
+    WE.need('vendor/three.min.js', 'shared/tres.js').then(() => {
+      if (z.gone || !api.alive()) return;
+      if (!WE.tres.supported()) { note.textContent = 'Este aparato no puede dibujar este lugar en 3D.'; return; }
+      note.remove(); z.world = make();
+    }).catch(() => { note.textContent = 'No se pudo cargar. Vuelve al inicio e inténtalo otra vez.'; });
+    z.api = { destroy() { z.gone = true; if (z.world) z.world.destroy(); note.remove(); } };
+    return z;
+  }
+
+  function playForest(api, path) {
+    const L = api.level, st = { fx: null, targets: [], sprout: {}, kind: 'leon', two: false };
+    const z = zone(api, 'f' + L, () => { load(); const w = buildForest(api.stage, st); api.after(50, () => { sync(); brief(); }); return w; });
+    const publish = () => { if (z.world) api.stage.dataset.v = JSON.stringify({ zone: 2, m: z.m, targets: st.targets, sprout: Object.keys(st.sprout).map(Number), kind: st.kind, busy: !!st.fx, gl: z.world.stats() }); };
+    for (const k in SEEDKIND) z.mk(k, SEEDKIND[k][0], SEEDKIND[k][1], () => { st.kind = k; api.sfx('tap'); sync(); });
+    WINDS.forEach(([icon, label], i) => z.mk('v' + i, icon, label, () => blow(i), 'go'));
+    for (const k in CARRIERS) z.mk(k, CARRIERS[k][0], CARRIERS[k][1] + ' ' + CARRIERS[k][2], () => carry(k), 'go');
+    z.mk('otra', '🌱', 'Empezar de nuevo', () => { z.save(0); api.setLevel(L); });
+    function mi() { return FOREST[L][Math.min(z.m, 2)]; }
+    function load() { const M = mi(); st.targets = z.m >= 3 ? [] : (M.air || M.paw || M.any); st.sprout = {}; if (z.m >= 3) for (let i = 0; i < 5; i++) st.sprout[i] = true; st.two = !!M.two; st.kind = 'leon'; st.fx = null; }
+    function sync() {
+      const M = mi(), end = z.m >= 3, air = !end && !M.paw, paw = !end && !M.air;
+      for (const k in SEEDKIND) { z.bs[k].hidden = !(air && st.two); z.bs[k].setAttribute('aria-pressed', String(st.kind === k)); }
+      WINDS.forEach((_, i) => { z.bs['v' + i].hidden = !air; }); for (const k in CARRIERS) z.bs[k].hidden = !paw; z.bs.otra.hidden = !end;
+      if (!end) z.hud('🌱 ' + st.targets.filter(i => st.sprout[i]).length + ' de ' + st.targets.length);
+      else z.hud('🌳 ¡Bosque!');
+      publish();
+    }
+    function brief() {
+      if (z.m >= 3) return api.say('¡El bosque creció! Las semillas viajaron lejos del árbol.');
+      api.say(z.m === 0 ? 'Lleva semillas hasta las banderas. El viento las empuja. ¿Cuánto viento hace falta?' : z.m === 1 ? 'Ahora no hay viento. Los animales llevan semillas. Mira hasta dónde llega cada uno.' : 'Usa el viento o los animales. Cada claro tiene su manera.');
+    }
+    function after(i) {
+      st.fx = null;
+      const good = i >= 0 && st.targets.includes(i) && !st.sprout[i];
+      if (good) { st.sprout[i] = true; api.sfx('good'); } else { api.sfx('oops'); api.say(i < 0 ? 'La semilla cayó muy cerca del árbol. Prueba con más viento.' : st.sprout[i] ? 'Ahí ya brotó una planta. Busca otra bandera.' : 'Cayó en un claro sin bandera. Mira dónde cayó y cambia una cosa.'); }
+      sync();
+      if (st.targets.every(t => st.sprout[t])) {
+        z.m++; z.save(z.m); api.sfx('star');
+        const next = () => { load(); sync(); brief(); if (z.m >= 3) { api.best(1); if (!path.isDone(2)) path.done(); } };
+        api.after(1200, () => { if (z.m === 1) api.discover('viaja', '🌼', 'Semillas al viento', 'Algunas semillas tienen pelusas o alas. El viento las lleva lejos de su árbol.', next);
+          else if (z.m === 2) api.discover('polizon', '🦊', 'Viajar con animales', 'Hay semillas que se pegan al pelo, y frutos que los animales comen o entierran. Así viajan.', next);
+          else api.discover('lejos', '🌳', 'Lejos del árbol', 'Lejos de su árbol, una semilla tiene más luz y espacio para crecer.', next); });
+      }
+    }
+    const idle = () => z.world && !st.fx && z.m < 3 && !(document.getElementById('card') && !document.getElementById('card').hidden);
+    function launch(fx, to) { st.fx = fx; sync(); api.after(2300 / (Number(window.WE_SPEED) || 1), () => after(to)); }
+    function blow(i) { if (!idle()) return; const to = SEEDKIND[st.kind][2][i]; api.sfx('whoosh'); launch({ t: 0, wind: i, kind: st.kind, to }, to); }
+    function carry(k) { if (!idle()) return; const to = CARRIERS[k][3]; api.sfx('boing'); launch({ t: 0, who: k, to }, to); }
+    return z.api;
+  }
+
+  function playLagoon(api, path) {
+    const L = api.level, st = { fx: null, dirt: [], left: [], base: [], tanks: [], size: 1, tool: null };
+    const z = zone(api, 'g' + L, () => { load(); const w = buildLagoon(api.stage, st, tap); api.after(50, () => { sync(); brief(); }); return w; });
+    const publish = () => { if (z.world) api.stage.dataset.v = JSON.stringify({ zone: 3, m: z.m, dirt: st.dirt, tanks: st.tanks.slice(0, st.size), busy: !!st.fx, at: z.world.targets(), gl: z.world.stats() }); };
+    for (const k in FILTERS) z.mk(k, FILTERS[k][0], FILTERS[k][1], () => { st.tool = st.tool === k ? null : k; api.sfx('tap'); sync(); });
+    z.mk('correr', '💧', 'Dejar correr', () => run(), 'go');
+    z.mk('otra', '🌱', 'Empezar de nuevo', () => { z.save(0); api.setLevel(L); });
+    function mi() { return LAGOON[L][Math.min(z.m, 2)]; }
+    function load() { const M = mi(); st.size = M.tanks; st.tanks = ['', '', '']; st.dirt = z.m >= 3 ? [] : M.dirt.slice(); st.base = st.dirt.slice(); st.left = st.dirt.slice(); st.fx = null; st.tool = null; }
+    function sync() {
+      const end = z.m >= 3;
+      for (const k in FILTERS) { z.bs[k].hidden = end; z.bs[k].setAttribute('aria-pressed', String(st.tool === k)); }
+      z.bs.correr.hidden = end; z.bs.otra.hidden = !end;
+      z.hud(end ? '🐟 ¡Laguna viva!' : 'Trae ' + st.dirt.map(d => DIRT[d]).join(' '));
+      publish();
+    }
+    function brief() {
+      if (z.m >= 3) return api.say('¡La laguna está clara y volvieron los peces! Se ve limpia, pero esta agua no es para beber.');
+      api.say(z.m === 0 ? 'El agua llega sucia a la laguna. Elige qué poner en el estanque y deja correr el agua.' : z.m === 1 ? 'Ahora hay más cosas en el agua. ¿Qué va primero?' : 'El agua trae de todo. Ordena los tres estanques.');
+    }
+    function tap(p) {
+      if (!z.world || st.fx || z.m >= 3 || (document.getElementById('card') && !document.getElementById('card').hidden)) return;
+      const i = z.world.hit(p); if (i < 0) return;
+      const keys = Object.keys(FILTERS);
+      st.tanks[i] = st.tool ? (st.tanks[i] === st.tool ? '' : st.tool) : keys[(keys.indexOf(st.tanks[i]) + 1) % 3]; api.sfx('drop'); sync();
+    }
+    function run() {
+      if (st.fx || z.m >= 3 || !z.world) return;
+      const r = clean(st.dirt, st.tanks.slice(0, st.size)); st.left = r.left; st.fx = { t: 0 }; api.sfx('splash'); sync();
+      api.after((st.size * 600 + 1600) / (Number(window.WE_SPEED) || 1), () => {
+        if (r.left.length) {
+          api.sfx('oops'); api.say(r.why === 'tapada' ? 'La arena se tapó con hojas. ¿Qué puede atajarlas antes?' : r.why === 'turbia' ? 'Con barro los juncos no alcanzan. Quita el barro antes.' : r.left.includes('barro') ? 'Todavía queda barro. ¿Qué lo atrapa?' : r.left.includes('hojas') ? 'Todavía pasan hojas. ¿Qué las puede atajar?' : 'Todavía está verde. ¿Quién se come eso?');
+          return api.after(1500, () => { st.fx = null; st.left = st.dirt.slice(); sync(); });
+        }
+        api.sfx('star'); z.m++; z.save(z.m);
+        const next = () => { load(); sync(); brief(); if (z.m >= 3) { api.best(1); if (!path.isDone(3)) path.done(); } };
+        api.after(1200, () => { if (z.m === 1) api.discover('colar', '🪨', 'Colar el agua', 'Las piedras atajan lo grande y dejan pasar el agua.', next);
+          else if (z.m === 2) api.discover('capas', '⏳', 'De lo grueso a lo fino', 'Primero se quita lo grande y después lo chiquito. Si no, el filtro fino se tapa.', next);
+          else api.discover('juncos', '🌿', 'Plantas que limpian', 'Algunas plantas del agua toman lo que sobra para crecer. Así ayudan a limpiar la laguna.', next); });
+      });
+    }
+    return z.api;
+  }
+
   WE.register('valle', {
     mount(api) {
-      const path = api.path([['🏞️', 'El valle'], ['🏔️', 'La montaña']], () => api.setLevel(api.level));
+      const path = api.path([['🏞️', 'El valle'], ['🏔️', 'La montaña'], ['🌲', 'El bosque'], ['🐟', 'La laguna']], () => api.setLevel(api.level));
       api.controls.append(path.button);
       if (((api.keep() || {})['l' + api.level] || {}).m >= 4 && !path.isDone(0)) path.done();
+      if ((((api.keep() || {})['m' + api.level] || {}).m >= 3) && !path.isDone(1) && path.isDone(0)) { if (path.at === 1) path.done(); }
       if (path.at === 1) return playMountain(api, path);
+      if (path.at === 2) return playForest(api, path);
+      if (path.at === 3) return playLagoon(api, path);
       const L = api.level, D = DITCH[L], S = SEEDS[L], ITEMSL = L === 2 ? ['tronco', 'flores', 'nido', 'piedra'] : ['tronco', 'flores', 'nido'];
       const saved = api.keep() || {}, mine = saved['l' + L] || { m: 0 };
       const st = { m: mine.m, av: saved.av || 0, x: 5.6, z: -.6, tx: 5.6, tz: -.6, v: 0, act: null, tool: null, cells: D.cells.slice(), run: null, pondW: 0, green: 0, planted: {}, sprout: {}, homes: {}, asked: {}, phase: 'juego', fx: null };
