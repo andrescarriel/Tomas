@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { serve } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const src = readFileSync(new URL('../site/games/maquina/game.js', import.meta.url), 'utf8');
-const { simulate, LEVELS, MAGNET, predictions, broken } = new Function(src.slice(src.indexOf('const W = 12'), src.indexOf('WE.register')) + 'return { simulate, LEVELS, MAGNET, predictions, broken };')();
+const { simulate, motion, LEVELS, MAGNET, predictions, broken } = new Function(src.slice(src.indexOf('const W = 12'), src.indexOf('WE.register')) + 'return { simulate, motion, LEVELS, MAGNET, predictions, broken };')();
 const all = lv => Object.keys(lv.slots).reduce((a, k) => a.flatMap(p => ['', ...lv.slots[k]].map(c => ({ ...p, [k]: c }))), [{}]);
 const srv = await serve(8159), b = await chromium.launch(), fails = [], times = [];
 const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); page.on('pageerror', e => fails.push('error JS: ' + e.message));
@@ -14,6 +14,21 @@ const until = async (s, max = 140) => { for (let i = 0; i < max && (await M()).s
 const close = async () => { const c = page.locator('#card:not([hidden]) #card-b'); let n = 0; while (await c.count() && n++ < 10) { await c.tap(); await page.waitForTimeout(150); } };
 const hole = async (m, j) => { const [c, r] = m.s[j], q = await page.locator('#stage canvas').boundingBox(); await page.touchscreen.tap(q.x + q.width * (20 + c * 80 + 40) / 1000, q.y + q.height * (20 + r * 80 + 40) / 600); await page.waitForTimeout(100); };
 const NAME = { '#': 'Piso', '\\': 'Rampa', '/': 'Rampa', S: 'Resorte', '>': 'Aire ➡', '<': '⬅ Aire' };
+/* movimiento continuo: en cada casilla coincide con la regla, no da saltos y la caída acelera (todas las máquinas con todas sus elecciones) */
+{ let runs = 0, worst = 0, longest = 0;
+  for (const lv of [...LEVELS.flat(), ...MAGNET]) for (const p of all(lv)) {
+    const R = simulate(lv, p), m = motion(R), bad = []; runs++; longest = Math.max(longest, m.end);
+    R.frames.forEach((f, i) => { const now = m.at(m.T[i]); f.e.forEach((e, j) => { const q = now.ents[j]; if (e.gone || (R.frames[i + 1] && R.frames[i + 1].e[j].gone)) return; const tx = q.kind === 'truck' ? 1.01 : .02; if (Math.abs(q.x - e.c) > tx || q.y - e.r > .02 || e.r - q.y > .25) bad.push(`casilla ${i} ${q.kind}: ${q.x.toFixed(2)},${q.y.toFixed(2)} ≠ ${e.c},${e.r}`); }); });
+    let prev = m.at(0); for (let t = 1 / 60; t <= m.end + .5; t += 1 / 60) { const now = m.at(t); now.ents.forEach((q, j) => { if (q.alpha > .5) worst = Math.max(worst, Math.hypot(q.x - prev.ents[j].x, q.y - prev.ents[j].y)); }); prev = now; }
+    if (bad.length) { fails.push('movimiento: ' + bad[0]); break; }
+  }
+  if (worst > .3) fails.push('movimiento: un salto de ' + worst.toFixed(2) + ' casillas entre dos cuadros');
+  if (longest > 11) fails.push('movimiento: una máquina tarda ' + longest.toFixed(1) + ' s');
+  const fall = motion(simulate({ map: ['.o..........', '............', '............', '............', '............', '............', '############'], slots: {} }, {})), d = [1, 2, 3].map(i => fall.T[i] - fall.T[i - 1]);
+  if (!(d[0] > d[1] && d[1] >= d[2])) fails.push('movimiento: la caída no acelera ' + d.map(x => x.toFixed(2)));
+  console.log('movimiento:', runs, 'máquinas · salto máximo entre cuadros', worst.toFixed(3), 'casillas · la más larga', longest.toFixed(1), 's');
+}
+await page.addInitScript(() => { window.WE_NO3D = true; });   // reglas y toques en la vista plana (el 3D se prueba en maquina3d.mjs)
 await page.goto('http://127.0.0.1:8159/'); await page.evaluate(() => localStorage.setItem('we.variant', '0'));
 for (let l = 0; l < 4; l++) {
   await page.goto('http://127.0.0.1:8159/#maquina'); await page.waitForSelector('#stage canvas'); await page.locator('#levels button').nth(l).tap(); await page.waitForSelector('#stage canvas'); await page.waitForTimeout(300);

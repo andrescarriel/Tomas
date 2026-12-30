@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const srv = await serve(8124), base = 'http://127.0.0.1:8124/';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
-const page = await ctx.newPage(); const fails = [];
+const page = await ctx.newPage(); const fails = []; await page.addInitScript(() => { Object.defineProperty(window, "WE_NO3D", { get: () => location.hash === "#maquina" }); });   // la máquina en 3D se prueba en maquina3d.mjs
 let audioHits = 0; page.on('response', r => { if (/\/audio\/[a-z-]+\.mp3$/.test(r.url())) { if (r.ok()) audioHits++; else fails.push('audio no cargó: ' + r.url()); } });
 page.on('pageerror', e => fails.push('error JS: ' + e.message));
 const bubble = () => page.locator('#bubble-t').textContent();
