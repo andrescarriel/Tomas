@@ -303,5 +303,19 @@ GAMES.arena = async level => {
   await pick(1); for (let i = 0; i < 5; i++) { await btn('Balde'); await page.waitForTimeout(120); }
   ok(await until(async () => (await data('c')).over, 4000), 'castillo: húmeda llega a cinco'); await page.waitForTimeout(1200); await shot(`arena-c-${level}`); await close(); await shot(`arena-c2-${level}`);
 };
+GAMES.agua = async level => {
+  await open('agua', 1, level);
+  const depth = i => page.locator('#controls [role="group"] button').nth(i).tap();
+  await btn('Sacar agua'); ok((await data('p')).got === 0, 'pozo corto: sale seco');
+  await depth(2); for (let i = 0; i < 6; i++) { await btn('Sacar agua'); await page.waitForTimeout(120); await close(); }
+  ok((await data('p')).got < 8, 'pozo: sin lluvia se seca'); await shot(`agua-p0-${level}`);
+  for (let i = 0; i < 12 && !(await data('p')).over; i++) { await btn('Lluvia'); await page.waitForTimeout(2800); await close(); for (let k = 0; k < 4 && !(await data('p')).over; k++) { await btn('Sacar agua'); await page.waitForTimeout(150); await close(); } }
+  ok((await data('p')).over, 'pozo: ocho baldes'); await page.waitForTimeout(1000); await close(); await shot(`agua-p1-${level}`);
+  await open('agua', 2, level);
+  await btn('Pasar los días'); ok(await until(async () => !(await data('k')).run && (await data('k')).tank === 0, 10000), 'ciudad: con goteras no alcanza'); await shot(`agua-k0-${level}`); await close();
+  for (const x of [330, 520, 710]) { await tap(x, 320); await page.waitForTimeout(200); await close(); }
+  await page.locator('#controls [role="group"]').nth(0).locator('button').nth(1).tap(); await page.waitForTimeout(300); await close(); await page.locator('#controls [role="group"]').nth(1).locator('button').nth(1).tap();
+  await btn('Pasar los días'); ok(await until(async () => (await data('k')).over, 10000), 'ciudad: alcanza los cinco días'); await page.waitForTimeout(800); await close(); await shot(`agua-k1-${level}`);
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
