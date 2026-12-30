@@ -53,5 +53,35 @@ GAMES.tiendita = async level => {
     if (stage < 4) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `tiendita parada ${stage + 1}: ofrece la siguiente`);
   }
 };
-for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of [0, 2]) await run(level);
+GAMES.rana = async level => {
+  const S = () => data('r');
+  /* camino más corto con las reglas de cada etapa */
+  const solve = (d, stage) => {
+    const c = d.c, lo = c.min || 0;
+    if (stage === 1) return [d.steps.find(n => (c.fly - c.frog) % n === 0)];
+    const q = [{ pos: c.frog, sunk: [], flies: c.flies || [], path: [] }], seen = new Set();
+    while (q.length) { const x = q.shift(); for (const n of d.steps) {
+      const p = x.pos + n; if (p < lo || p > c.max || x.sunk.includes(p) || p === c.croc) continue;
+      const y = { pos: p, sunk: stage === 2 ? [...x.sunk, x.pos] : [], flies: x.flies.filter(f => f !== p), path: [...x.path, n] };
+      if (stage === 2 ? !y.flies.length : p === c.fly) return y.path;
+      if (stage === 3 && y.path.length >= c.jumps) continue;
+      const k = p + '|' + [...y.sunk].sort() + '|' + y.flies + '|' + (stage === 3 ? y.path.length : ''); if (!seen.has(k)) { seen.add(k); q.push(y); }
+    } }
+    return null;
+  };
+  for (const stage of [1, 2, 3]) {
+    await open('rana', stage, level);
+    for (let r = 0; r < 3; r++) {
+      await until(async () => { const d = await S(); return d.s === r && d.phase === 'play' && !d.anim; }); const d = await S(), path = solve(d, stage);
+      if (!path || path[0] === undefined) { ok(false, `rana parada ${stage + 1} nivel ${level + 1}: pantalla ${r + 1} sin solución`); return; }
+      if (r === 2) await shot(`rana-${stage}-${level}`);
+      for (const n of path) { await until(async () => !(await S()).anim); await page.locator(`#controls [data-jump="${n}"]`).tap(); await page.waitForTimeout(150); }
+      ok(await until(async () => (await S()).phase === 'won'), `rana parada ${stage + 1} nivel ${level + 1}: pantalla ${r + 1} (${path.join(',')})`);
+      await page.waitForTimeout(1500); await close(); if (r < 2) await btn('Siguiente');
+    }
+    if (stage < 3) ok(await until(() => page.locator('#controls').getByRole('button', { name: /Siguiente parada$/ }).isVisible(), 6000), `rana parada ${stage + 1}: ofrece la siguiente`);
+  }
+};
+GAMES.rana.levels = [0, 1, 2];
+for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');

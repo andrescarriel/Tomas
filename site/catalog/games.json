@@ -314,7 +314,7 @@
     "question": "¿Cuántas casillas tengo que saltar?",
     "concept": "El número de la casilla (dónde estoy) y la cantidad de casillas que avanzo (cuánto salto) son cosas distintas; la misma distancia se recorre de varias maneras",
     "ages": "5-7",
-    "discoveries": 4,
+    "discoveries": 7,
     "status": "live",
     "mission": {
       "title": "Saltos en el piso",
