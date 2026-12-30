@@ -1,11 +1,15 @@
 /* El laboratorio de la arena — ¿Cómo se forma la arena?
    4 etapas: 0 montaña→río (romper, viajar, desgastar) · 1 el viaje (corriente y tamaño) · 2 lupa (tres arenas) · 3 tu playa (creación libre).
+   Camino de etapas: la arena (las 4 de siempre, según el nivel) · dunas (el viento la mueve, las plantas la frenan) · castillo (un poco de agua pega los granos).
    Simulación acelerada y simplificada. Ver docs/scientific-sources.md */
 WE.register('arena', {
   mount(api) {
     const A = api.art, INK = '#16264a';
     const done = {}; // cada descubrimiento se intenta una sola vez por montaje (se comprueba en cada fotograma)
-    const disc = (id, ...rest) => { if (!done[id]) { done[id] = true; api.discover(id, ...rest); } };
+    const STAGES = [['🏖️', 'La arena'], ['💨', 'Dunas'], ['🏰', 'Castillo']], path = api.path(STAGES, () => api.setLevel(api.level));
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+    function pass() { if (path.at || !path.isDone(0)) path.done(); onward.hidden = !path.more; }
+    const disc = (id, ...rest) => { if (!done[id]) { done[id] = true; api.discover(id, ...rest); if (!path.at) pass(); } };
     const rnd = (a, b) => a + Math.random() * (b - a);
     const hash = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
     const toggle = api.toggle;
@@ -249,7 +253,95 @@ WE.register('arena', {
       });
     }
 
-    const scene = [montana, viaje, lupa, playa][api.level]();
+    /* ================= ETAPA · El viento hace dunas ================= */
+    function dunas() {
+      const G = 470, HX = 870, ROUND = [{ sand: 60, hold: 40, say: 'El viento lleva la duna hacia la casa. Toca el suelo para sembrar plantas y luego toca Viento.' }, { sand: 90, hold: 34, say: 'Ahora hay más arena y el viento es fuerte. ¿Cuántas plantas hacen falta?' }];
+      const st = { i: 0, plants: [], left: 0, home: 0, fly: [], run: false, over: false, acc: 0 };
+      const go = api.button('💨', 'Viento', () => { if (st.run || st.over) return; st.run = true; api.sfx('whoosh'); }, 'go');
+      const clear = api.button('↩️', 'Quitar', () => { if (st.run) return; st.plants.pop(); api.sfx('tap'); });
+      const again = api.button('🔁', 'Otra vez', () => { st.i = 0; st.over = false; again.hidden = true; onward.hidden = true; go.hidden = false; set(); }); again.hidden = true;
+      api.controls.append(clear, go, again);
+      function set() { st.plants = []; st.left = ROUND[st.i].sand; st.home = 0; st.fly = []; st.run = false; api.say(ROUND[st.i].say); }
+      set();
+      function end() {
+        st.run = false;
+        if (st.home > 8) { api.sfx('oops'); api.say('La arena tapó la puerta. Prueba con más plantas.'); api.after(2200, () => { if (!st.run && st.home > 8) { st.left = ROUND[st.i].sand; st.home = 0; st.plants.forEach(p => { p.n = 0; }); } }); return; }
+        api.sfx('star');
+        if (st.i === 0) { disc('plantas', '🌿', 'Las plantas frenan la arena', 'Las plantas frenan el viento y la arena se queda junto a ellas. Así se protegen playas y pueblos.'); st.i = 1; api.after(1800, set); }
+        else { st.over = true; go.hidden = true; again.hidden = false; pass(); api.say('¡La casa se salvó! Las plantas sujetan la arena.'); disc('dunas', '🏜️', 'El viento mueve montañas de arena', 'El viento levanta los granitos y los deja un poco más allá. Así las dunas caminan despacio.'); }
+      }
+      return api.scene({
+        label: 'Una duna, una casa y el viento. Toca el suelo para sembrar plantas que frenen la arena',
+        down(x, y) { if (st.run || st.over || y < 330 || x < 280 || x > 790) return; if (st.plants.length >= 3) { api.sfx('oops'); api.say('Solo hay tres plantas. Puedes quitar una.'); return; } st.plants.push({ x, n: 0 }); st.plants.sort((a, b) => a.x - b.x); api.sfx('drop'); },
+        draw(ctx, t, dt) {
+          const R = ROUND[st.i];
+          if (st.run) {
+            st.acc += dt * 16; while (st.acc >= 1 && st.left > 0) { st.acc--; st.left--; st.fly.push({ x: 90 + Math.random() * 130, y: 380 + Math.random() * 60, seen: 0 }); }
+            for (const g of st.fly) {
+              g.x += (220 + 90 * st.i) * dt; g.y += Math.sin(t * 9 + g.x / 30) * 1.4;
+              for (let k = g.seen; k < st.plants.length; k++) { const p = st.plants[k]; if (g.x < p.x - 10) break; g.seen = k + 1; if (p.n < R.hold) { p.n++; g.dead = true; break; } }
+              if (!g.dead && g.x >= HX - 50) { st.home++; g.dead = true; }
+            }
+            st.fly = st.fly.filter(g => !g.dead);
+            if (!st.left && !st.fly.length) end();
+          }
+          sky(ctx); A.hills(ctx, 1000, G, '#f1d9a0');
+          ctx.fillStyle = '#e8c982'; ctx.fillRect(-600, G, 2200, 700); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-600, G); ctx.lineTo(1600, G); ctx.stroke();
+          const mound = (x, w, h) => { if (h < 3) return; ctx.fillStyle = '#d9a94f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - w, G); ctx.quadraticCurveTo(x, G - h * 2, x + w, G); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+          mound(150, 140, st.left * 1.3);
+          ctx.fillStyle = '#ffdfba'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.fillRect(HX - 50, G - 110, 110, 110); ctx.strokeRect(HX - 50, G - 110, 110, 110); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(HX - 66, G - 110); ctx.lineTo(HX + 5, G - 170); ctx.lineTo(HX + 76, G - 110); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8a5a3a'; ctx.fillRect(HX - 30, G - 60, 34, 60); ctx.strokeRect(HX - 30, G - 60, 34, 60);
+          mound(HX - 24, 60, st.home * 2.2);
+          for (const p of st.plants) { mound(p.x + 26, 46, p.n); ctx.strokeStyle = '#2f8a3c'; ctx.lineWidth = 7; ctx.lineCap = 'round'; const lean = st.run ? 10 + 6 * Math.sin(t * 8 + p.x) : 0; for (const d of [-22, -9, 4, 17]) { ctx.beginPath(); ctx.moveTo(p.x + d * .5, G); ctx.quadraticCurveTo(p.x + d, G - 40, p.x + d * 1.6 + lean, G - 64 + Math.abs(d)); ctx.stroke(); } }
+          ctx.fillStyle = '#b07f2c'; for (const g of st.fly) { ctx.beginPath(); ctx.arc(g.x, g.y, 4, 0, 7); ctx.fill(); }
+          if (st.run) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 4; for (let i = 0; i < 5; i++) { const x = ((t * 420 + i * 230) % 1100) - 60, y = 190 + i * 40; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 40, y - 10, x + 80, y); ctx.stroke(); } }
+          if (!st.run && !st.over) { ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(22,38,74,.4)'; ctx.lineWidth = 4; ctx.strokeRect(280, G + 14, 510, 60); ctx.setLineDash([]); A.text(ctx, 'Toca aquí: 🌿 ' + (3 - st.plants.length), 535, G + 45, 26, INK); }
+          clock(ctx, st.run ? t : 0);
+          api.stage.dataset.d = JSON.stringify({ i: st.i, run: st.run, over: st.over, home: st.home, plants: st.plants.length });
+        }
+      });
+    }
+
+    /* ================= ETAPA · El castillo de arena ================= */
+    function castillo() {
+      const G = 500, KIND = [{ icon: '🏜️', label: 'Seca', max: 1 }, { icon: '💧', label: 'Húmeda', max: 6 }, { icon: '🌊', label: 'Empapada', max: 0 }];
+      const st = { w: 0, n: 0, fall: 0, over: false, tried: {} };
+      const water = api.choice('Arena', KIND, 0, i => { if (st.fall > 0) return water.set(st.w); st.w = i; st.n = 0; api.say(['Arena seca. Toca Balde y mira.', 'Arena con un poco de agua. Toca Balde y mira.', 'Arena con muchísima agua. Toca Balde y mira.'][i]); });
+      const add = api.button('🪣', 'Balde', () => {
+        if (st.fall > 0 || st.over) return; st.n++; api.sfx('drop');
+        if (st.n > KIND[st.w].max) { st.fall = 1.4; api.sfx('crash'); st.tried[st.w] = true;
+          api.say(st.w === 0 ? 'Se desmoronó: los granos secos resbalan y hacen un montón.' : 'Se escurrió: con tanta agua los granos flotan y se deslizan.');
+          if (st.w === 2) disc('charco', '🫠', 'Demasiada agua tampoco', 'Cuando el agua llena todos los huecos, separa los granos y la arena se escurre.');
+          return; }
+        if (st.n === 5) { st.over = true; add.hidden = true; again.hidden = false; api.sfx('star'); pass(); api.say('¡Qué torre tan alta! La arena húmeda se queda pegada.'); disc('castillo', '🏰', 'Un poco de agua pega la arena', 'El agua forma puentecitos entre los granos y los mantiene juntos. Por eso el castillo se hace con arena húmeda.'); }
+      }, 'go');
+      const again = api.button('🔁', 'Otra vez', () => { st.n = 0; st.over = false; add.hidden = false; again.hidden = true; onward.hidden = true; api.say('Construye otra torre.'); }); again.hidden = true;
+      api.controls.append(water.el, add, again);
+      api.say('Quiero una torre de cinco baldes. ¿Qué arena sirve?');
+      return api.scene({
+        label: 'Una torre de arena hecha con baldes, en la playa',
+        draw(ctx, t, dt) {
+          if (st.fall > 0) { st.fall -= dt; if (st.fall <= 0) st.n = 0; }
+          sky(ctx); ctx.fillStyle = '#2f8fdd'; ctx.fillRect(-600, 330, 2200, 80); waves(ctx, 0, 1000, 370, t);
+          ctx.fillStyle = '#ecd59c'; ctx.fillRect(-600, 400, 2200, 600);
+          const col = ['#ead39a', '#c99f55', '#a98449'][st.w], k = st.fall > 0 ? Math.min(1, (1.4 - st.fall) * 2.2) : 0;
+          ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.fillStyle = col;
+          if (k) { const flat = st.w === 2 ? 2.6 : 1; ctx.beginPath(); ctx.ellipse(500, G, 80 + 110 * k * flat, 14 + st.n * 30 * (1 - k) + (st.w === 2 ? 8 : 42) * k, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+          else for (let i = 0; i < st.n; i++) { const w = 170 - i * 18, y = G - (i + 1) * 62; ctx.beginPath(); ctx.moveTo(500 - w / 2 - 8, y + 62); ctx.lineTo(500 - w / 2 + 8, y); ctx.lineTo(500 + w / 2 - 8, y); ctx.lineTo(500 + w / 2 + 8, y + 62); ctx.closePath(); ctx.fill(); ctx.stroke(); if (i === 4) { ctx.beginPath(); ctx.moveTo(500, y); ctx.lineTo(500, y - 46); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(500, y - 46); ctx.lineTo(540, y - 34); ctx.lineTo(500, y - 22); ctx.closePath(); ctx.fill(); ctx.fillStyle = col; } }
+          /* lupa: qué pasa entre los granos */
+          ctx.save(); ctx.translate(820, 230); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 96, 0, 7); ctx.fill(); ctx.stroke(); ctx.clip();
+          if (st.w === 2) { ctx.fillStyle = '#9fd4ff'; ctx.fillRect(-100, -100, 200, 200); }
+          const gap = st.w === 2 ? 60 : 44;
+          for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const x = i * gap + (j % 2) * 16, y = j * gap * .86; if (st.w === 1) { ctx.strokeStyle = '#3aa0e8'; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 30, y); ctx.moveTo(x, y); ctx.lineTo(x + 12, y + 30); ctx.stroke(); } ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.fill(); ctx.stroke(); }
+          ctx.restore();
+          A.text(ctx, 'Baldes: ' + st.n + ' de 5', 180, 70, 34, INK);
+          api.stage.dataset.c = JSON.stringify({ w: st.w, n: st.n, over: st.over });
+        }
+      });
+    }
+
+    api.controls.append(path.button);
+    const scene = path.at ? [dunas, castillo][path.at - 1]() : [montana, viaje, lupa, playa][api.level]();
+    api.controls.append(onward);
     return { destroy() { scene.destroy(); } };
   }
 });

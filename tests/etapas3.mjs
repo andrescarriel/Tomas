@@ -287,5 +287,21 @@ GAMES.gravedad = async level => {
   await page.waitForTimeout(3000); await close(); await page.waitForTimeout(400); await close();
   await pick(1); ok(await until(async () => (await data('s')).over, 25000), 'satélite órbita alta'); await shot(`gravedad-s1-${level}`);
 };
+GAMES.arena = async level => {
+  await open('arena', 1, level);
+  await tap(400, 500); await btn('Viento'); ok(await until(async () => (await data('d')).home > 8 && !(await data('d')).run, 20000), 'dunas: con una planta la arena llega a la casa');
+  await page.waitForTimeout(2600); await close();
+  await tap(600, 500); await btn('Viento'); ok(await until(async () => (await data('d')).i === 1, 20000), 'dunas: con dos plantas se salva'); await shot(`arena-d0-${level}`);
+  await page.waitForTimeout(2200); await close(); await page.waitForTimeout(400); await close();
+  for (const x of [380, 520, 660]) await tap(x, 500);
+  await btn('Viento'); await page.waitForTimeout(2500); await shot(`arena-d1-${level}`);
+  ok(await until(async () => (await data('d')).over, 25000), 'dunas: etapa terminada');
+  await open('arena', 2, level);
+  const pick = async i => { await page.locator('#controls [role="group"] button').nth(i).tap(); };
+  for (let i = 0; i < 2; i++) await btn('Balde'); await page.waitForTimeout(2000); await close(); ok((await data('c')).n === 0, 'castillo: la arena seca se desmorona');
+  await pick(2); await btn('Balde'); await page.waitForTimeout(2000); await close(); await page.waitForTimeout(500); await close(); ok((await data('c')).n === 0, 'castillo: empapada se escurre');
+  await pick(1); for (let i = 0; i < 5; i++) { await btn('Balde'); await page.waitForTimeout(120); }
+  ok(await until(async () => (await data('c')).over, 4000), 'castillo: húmeda llega a cinco'); await page.waitForTimeout(1200); await shot(`arena-c-${level}`); await close(); await shot(`arena-c2-${level}`);
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');
