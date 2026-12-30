@@ -274,5 +274,18 @@ GAMES.globo = async level => {
   await hold(false); const g = await data('g'); ok(g.phase === 'done' && g.pts === 3, `globo vientos nivel ${level + 1}: llega a las tres banderas (${g.pts}, caídas ${g.falls})`);
   await page.waitForTimeout(1500); await shot(`globo-fin-${level}`);
 };
+GAMES.gravedad = async level => {
+  await open('gravedad', 1, level);
+  const c = await page.locator('#stage canvas').boundingBox(), P = (x, y) => [c.x + c.width * x / 1000, c.y + c.height * y / 600];
+  const moon = async a => { await tap(500 + 235 * Math.cos(a), 300 + 235 * Math.sin(a)); };
+  for (const [i, a] of [[0, 0], [1, Math.PI / 2], [2, Math.PI]]) { await moon(a); ok(await until(async () => (await data('m')).i === i + 1, 5000), `mareas reto ${i + 1}`); await shot(`gravedad-m${i}-${level}`); await close(); await page.waitForTimeout(400); await close(); }
+  ok((await data('m')).over, 'mareas: etapa terminada');
+  await open('gravedad', 2, level);
+  const pick = async i => { await page.locator('#controls [role="group"] button').nth(i).tap(); await btn('¡Soltar!'); };
+  await pick(0); ok(await until(async () => (await data('s')).state === 'land', 15000), 'satélite lento: cae');
+  await pick(2); ok(await until(async () => (await data('s')).i === 1, 15000), 'satélite órbita baja'); await shot(`gravedad-s0-${level}`);
+  await page.waitForTimeout(3000); await close(); await page.waitForTimeout(400); await close();
+  await pick(1); ok(await until(async () => (await data('s')).over, 25000), 'satélite órbita alta'); await shot(`gravedad-s1-${level}`);
+};
 for (const [game, run] of Object.entries(GAMES)) if (!process.env.JUEGO || process.env.JUEGO === game) for (const level of run.levels || [0, 2]) await run(level);
 await b.close(); srv.close(); if (fails.length) { console.error('FALLÓ\n- ' + fails.join('\n- ')); process.exit(1); } console.log('TODO OK (etapas 3)');

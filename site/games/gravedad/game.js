@@ -1,10 +1,14 @@
 /* El mundo de la gravedad — ¿Por qué caen las cosas?
    4 etapas: 0 caer (pesado, liviano, pluma; Tierra o Luna) · 1 saltar en otros mundos · 2 apagar la gravedad (imaginario) · 3 órbita (cañón de Newton).
+   Camino de etapas: la gravedad (las 4 de siempre, según el nivel) · mareas (la Luna jala el agua) · satélite (cada altura, su velocidad).
    Modelos simplificados y sin escala. Ver docs/scientific-sources.md */
 WE.register('gravedad', {
   mount(api) {
     const A = api.art, INK = '#16264a';
-    const done = {}; const disc = (id, ...rest) => { if (!done[id]) { done[id] = true; api.discover(id, ...rest); } };
+    const STAGES = [['🍎', 'La gravedad'], ['🌊', 'Mareas'], ['🛰️', 'Satélite']], path = api.path(STAGES, () => api.setLevel(api.level));
+    const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go'); onward.hidden = true;
+    function pass() { if (path.at || !path.isDone(0)) path.done(); onward.hidden = !path.more; }
+    const done = {}; const disc = (id, ...rest) => { if (!done[id]) { done[id] = true; api.discover(id, ...rest); if (!path.at) pass(); } };
     function stars(ctx, n) { ctx.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const x = (i * 197.3) % 1000, y = (i * 113.7) % 600; ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.7, 0, 7); ctx.fill(); } }
     function note(ctx, txt, x, y) { ctx.fillStyle = 'rgba(255,255,255,.9)'; const w = 30 + txt.length * 11; A.rr(ctx, x - w / 2, y - 18, w, 36, 14); ctx.fill(); A.text(ctx, txt, x, y + 1, 20); }
 
@@ -230,7 +234,104 @@ WE.register('gravedad', {
       });
     }
 
-    const scene = [caer, saltar, flotar, orbita][api.level]();
+    /* ================= ETAPA · Mareas ================= */
+    function mareas() {
+      const CX = 500, CY = 300, ER = 105, MR = 235;
+      const GOALS = [
+        { want: 1, say: 'El barco está en la arena. Arrastra la Luna para que el agua suba y flote.' },
+        { want: -1, say: '¡Flota! Ahora haz bajar el agua para descubrir el cofre.' },
+        { want: 1, left: true, say: 'Haz subir el agua otra vez, pero con la Luna del otro lado, lejos del barco.' }
+      ];
+      const st = { a: -Math.PI / 2, shown: -1, i: 0, held: false, ok: 0, over: false };
+      /* el agua junto al barco (a la derecha del planeta): 1 alta, -1 baja; sube hacia la Luna y también del lado contrario */
+      const level = () => Math.cos(2 * st.a);
+      const again = api.button('🔁', 'Otra vez', () => { st.i = 0; st.over = false; st.ok = 0; again.hidden = true; onward.hidden = true; api.say(GOALS[0].say); }, 'go'); again.hidden = true;
+      api.controls.append(again);
+      api.say(GOALS[0].say);
+      function solve() {
+        api.sfx('star'); const i = st.i++; st.ok = 0;
+        if (i === 0) disc('mareas', '🌊', 'La Luna mueve el mar', 'La Luna atrae el agua de la Tierra. Por eso el mar sube y baja: son las mareas.');
+        if (i === 2) disc('dosmareas', '🌗', 'Sube en los dos lados', 'El agua se levanta del lado de la Luna y también del lado contrario. Por eso casi todas las playas tienen dos mareas altas al día.');
+        if (st.i === GOALS.length) { st.over = true; st.held = false; again.hidden = false; pass(); api.say('¡Manejaste las mareas con la Luna!'); }
+        else api.say(GOALS[st.i].say);
+      }
+      const move = (x, y) => { if (st.held) st.a = Math.atan2(y - CY, x - CX); };
+      return api.scene({
+        label: 'La Tierra rodeada de mar y la Luna, que se puede arrastrar alrededor. El agua se levanta hacia la Luna',
+        down(x, y) { if (!st.over) { st.held = true; move(x, y); api.sfx('tap'); } }, move, up() { st.held = false; },
+        draw(ctx, t, dt) {
+          const g = GOALS[st.i] || GOALS[2], good = !st.over && level() * g.want > .9 && (!g.left || Math.cos(st.a) < 0);
+          st.ok = good && !st.held ? st.ok + dt : 0; if (st.ok > .5) solve();
+          let d = st.a - st.shown; d = Math.atan2(Math.sin(2 * d), Math.cos(2 * d)) / 2; st.shown += d * Math.min(1, dt * 5);
+          ctx.fillStyle = '#0b1026'; ctx.fillRect(-600, -300, 2200, 1200); stars(ctx, 90);
+          ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.setLineDash([6, 12]); ctx.beginPath(); ctx.arc(CX, CY, MR, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+          /* mar abultado */
+          ctx.fillStyle = '#3aa0e8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2, r = ER + 26 + 22 * Math.cos(2 * (a - st.shown)); ctx.lineTo(CX + r * Math.cos(a), CY + r * Math.sin(a)); } ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#69c24c'; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(CX, CY, ER, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#4f9a38'; for (const [dx, dy, r] of [[-40, -30, 30], [20, 45, 34], [-55, 40, 16]]) { ctx.beginPath(); ctx.arc(CX + dx, CY + dy, r, 0, 7); ctx.fill(); }
+          /* playa: un muelle que sale del planeta, con el cofre y el barco que sube y baja */
+          const sea = ER + 26 + 22 * Math.cos(-2 * st.shown), boat = Math.max(ER + 18, sea + 6);
+          ctx.fillStyle = '#ffd98e'; A.rr(ctx, CX + ER - 8, CY - 26, 22, 52, 8); ctx.fill(); ctx.stroke();
+          if (sea < ER + 14) { ctx.font = '34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💰', CX + ER + 24, CY + 44); }
+          ctx.save(); ctx.translate(CX + boat, CY - 4); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(22, -18); ctx.lineTo(22, 22); ctx.lineTo(0, 30); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(22, -16); ctx.lineTo(52, 0); ctx.lineTo(22, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+          const mx = CX + MR * Math.cos(st.a), my = CY + MR * Math.sin(st.a);
+          ctx.fillStyle = '#e8e8ef'; ctx.strokeStyle = st.held ? '#ffd60a' : '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(mx, my, 40, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#b9bcc4'; for (const [dx, dy, r] of [[-12, -10, 9], [14, 8, 7], [-6, 18, 5]]) { ctx.beginPath(); ctx.arc(mx + dx, my + dy, r, 0, 7); ctx.fill(); }
+          note(ctx, st.over ? '¡Listo!' : g.want > 0 ? 'Meta: agua alta' : 'Meta: agua baja', 150, 40);
+          if (g.left && !st.over) note(ctx, 'Luna de este lado ⬅', 150, 84);
+          note(ctx, 'Dibujo sin escala', 880, 40);
+          api.stage.dataset.m = JSON.stringify({ i: st.i, level: +level().toFixed(2), over: st.over });
+        }
+      });
+    }
+
+    /* ================= ETAPA · Poner un satélite ================= */
+    function satelite() {
+      const CX = 500, CY = 320, PR = 105, VC = 200, R0 = 142, GM = R0 * VC * VC;
+      const ORB = [{ r: 142, name: 'baja' }, { r: 225, name: 'alta' }];
+      const SP = [{ icon: '🐢', label: 'Lenta', v: 120 }, { icon: '🙂', label: 'Media', v: 159 }, { icon: '🚀', label: 'Rápida', v: 200 }, { icon: '☄️', label: 'Rapidísima', v: 320 }];
+      const st = { i: 0, s: 0, b: null, over: false };
+      const sp = api.choice('Velocidad', SP, 0, i => { st.s = i; });
+      const go = api.button('🛰️', '¡Soltar!', () => { if (st.over || (st.b && st.b.state === 'fly')) return; const r = ORB[st.i].r; st.b = { x: CX, y: CY - r, vx: SP[st.s].v, vy: 0, ang: 0, pa: -Math.PI / 2, state: 'fly', trail: [] }; api.sfx('go'); }, 'go');
+      const again = api.button('🔁', 'Otra vez', () => { st.i = 0; st.b = null; st.over = false; again.hidden = true; onward.hidden = true; go.hidden = false; api.say('Pon el satélite en la órbita baja. ¿Qué velocidad necesita?'); }); again.hidden = true;
+      api.controls.append(sp.el, go, again);
+      api.say('Pon el satélite en la órbita baja. ¿Qué velocidad necesita?');
+      return api.scene({
+        label: 'Un planeta con un anillo punteado donde debe quedar el satélite',
+        draw(ctx, t, dt) {
+          const b = st.b, o = ORB[Math.min(st.i, 1)];
+          if (b && (b.state === 'fly' || b.state === 'orbit')) {
+            for (let i = 0; i < 8; i++) {
+              const h = dt / 8 * 1.5, dx = b.x - CX, dy = b.y - CY, r = Math.hypot(dx, dy), a = -GM / (r * r * r);
+              b.vx += a * dx * h; b.vy += a * dy * h; b.x += b.vx * h; b.y += b.vy * h;
+              const an = Math.atan2(b.y - CY, b.x - CX); let d = an - b.pa; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; b.ang += d; b.pa = an;
+              if (b.state !== 'fly') continue;
+              if (Math.hypot(b.x - CX, b.y - CY) <= PR + 6) { b.state = 'land'; api.sfx('oops'); api.say('Muy lento: cayó al planeta. Prueba con más velocidad.'); break; }
+              if (Math.hypot(b.x - CX, b.y - CY) > o.r + 75) { b.state = 'gone'; api.sfx('oops'); api.say('Demasiado rápido: se alejó. Prueba con menos velocidad.'); break; }
+              if (Math.abs(b.ang) > 6.2) {
+                b.state = 'orbit'; api.sfx('star'); const i = st.i++;
+                if (i === 0) { api.say('¡Está en órbita! Ahora ponlo en la órbita alta. ¿Más rápido o más lento?'); disc('satelite', '🛰️', 'Caer sin llegar al suelo', 'Un satélite está cayendo todo el tiempo, pero avanza tan rápido que la Tierra se curva antes de que la toque.'); api.after(2500, () => { if (st.i === 1 && b.state === 'orbit') st.b = null; }); }
+                else { st.over = true; go.hidden = true; again.hidden = false; pass(); api.say('¡Arriba va más despacio! Cada altura tiene su velocidad.'); disc('altura', '📡', 'Cada altura, su velocidad', 'Lejos del planeta la gravedad jala menos. Por eso un satélite alto va más despacio y tarda más en dar la vuelta.'); }
+              }
+            }
+            b.trail.push([b.x, b.y]); if (b.trail.length > 300) b.trail.shift();
+          }
+          ctx.fillStyle = '#0b1026'; ctx.fillRect(-600, -300, 2200, 1200); stars(ctx, 110);
+          ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = 4; ctx.setLineDash([10, 12]); ctx.beginPath(); ctx.arc(CX, CY, o.r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#3aa0e8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(CX, CY, PR, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#69c24c'; for (const [dx, dy, r] of [[-38, -20, 36], [44, 38, 26], [28, -56, 16]]) { ctx.beginPath(); ctx.arc(CX + dx, CY + dy, r, 0, 7); ctx.fill(); }
+          if (b) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); b.trail.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); }
+          const x = b ? b.x : CX, y = b ? b.y : CY - o.r;
+          if (!b || b.state !== 'land') { ctx.fillStyle = '#4aa3ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; for (const s of [-1, 1]) { ctx.fillRect(x + s * 25 - 11, y - 7, 22, 14); ctx.strokeRect(x + s * 25 - 11, y - 7, 22, 14); } ctx.fillStyle = '#e8e8ef'; A.rr(ctx, x - 13, y - 12, 26, 24, 6); ctx.fill(); ctx.stroke(); }
+          note(ctx, st.over ? '¡Las dos órbitas!' : 'Órbita ' + o.name, 150, 40); note(ctx, 'Dibujo sin escala', 880, 40);
+          api.stage.dataset.s = JSON.stringify({ i: st.i, state: b ? b.state : 'ready', over: st.over });
+        }
+      });
+    }
+
+    api.controls.append(path.button);
+    const scene = [null, mareas, satelite][path.at] ? [null, mareas, satelite][path.at]() : [caer, saltar, flotar, orbita][api.level]();
+    api.controls.append(onward);
     return { destroy() { scene.destroy(); } };
   }
 });
