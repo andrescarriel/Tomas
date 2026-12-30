@@ -200,6 +200,26 @@ GAMES.puentes = async level => {
   }
 };
 GAMES.puentes.levels = [0, 1, 2];
+/* arco (piedras desde las orillas) y viento (cables y triángulos) */
+const puentesBase = GAMES.puentes;
+GAMES.puentes = async level => {
+  await puentesBase(level);
+  const P = () => data('p'), n = [5, 7, 9][level], sw = 560 / n, x = i => 220 + (i + .5) * sw, arcY = i => 352 + 150 * ((x(i) - 500) / 280) ** 2;
+  const cross = async (stage, name) => { await shot(`puentes-${stage}-${level}`); await btn("¡Cruzar!"); await page.getByRole("button", { name: /Sí$/ }).tap(); };
+  await open('puentes', 3, level);
+  await tap(x(2), arcY(2)); ok(!(await P()).arch[2], 'arco: una piedra suelta no se queda en el aire');
+  for (let i = 0; i < n; i++) await tap(x(i), 305);
+  for (let i = 0; i < n - 1; i++) await tap(x(i), arcY(i));
+  await cross(3); ok(await until(async () => (await P()).phase === 'build', 15000), 'arco incompleto: el camión cae'); await page.waitForTimeout(1200); await close(); await page.waitForTimeout(400); await close();
+  await tap(x(n - 1), arcY(n - 1)); await cross(3); ok(await until(async () => (await P()).phase === 'win', 15000), `arco completo nivel ${level + 1}: cruza`); await page.waitForTimeout(2000); await close(); await page.waitForTimeout(2800);
+  await open('puentes', 4, level);
+  for (let i = 0; i < n; i++) await tap(x(i), 305);
+  for (const i of [[1, 3], [1, 3, 5], [1, 4, 7]][level]) await tap(x(i), 200);
+  await cross(4); ok(await until(async () => (await P()).phase === 'build', 15000), 'viento sin triángulos: el camión cae'); await page.waitForTimeout(1200); await close(); await page.waitForTimeout(400); await close();
+  for (const i of [[1, 3], [1, 4, 5], [1, 4, 7]][level]) await tap(x(i), 420);
+  await cross(4); ok(await until(async () => (await P()).phase === 'win', 15000), `viento nivel ${level + 1}: cruza`); await page.waitForTimeout(2000); await close();
+};
+GAMES.puentes.levels = [0, 1, 2];
 GAMES.rampas = async level => {
   const R = () => data('r'), sname = ['Pista', 'Pasto', 'Arena'], k = [3, 2, 1];
   for (const stage of [1, 2]) {
