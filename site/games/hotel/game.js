@@ -6,12 +6,12 @@
    Huéspedes: dragón (luz), murciélago (oscuro), los dos quieren estar juntos (una cosa en medio como máximo); lagartija (luz, lejos del dragón);
    tortuga (calor); pingüino (luz pero sin calor). Cada noche tiene varios arreglos (tests/hotel.mjs lo comprueba).
    Camino de etapas: el hotel · el espejo (la lámpara está atornillada: un espejo que recibe su luz la manda un poco más lejos, por los dos lados;
-   es una simplificación del rebote).
+   es una simplificación del rebote) · el camaleón (quiere luz; cuando todos duermen, a medianoche se vuelve azul y quiere oscuridad).
    Cuando todos están cómodos se duermen y el juego NO termina. La habitación se guarda siempre. Sin medidores, monedas ni horarios. */
 /*SIM*/
 const HOTEL = (() => {
   const N = 6, BULB = 250, PILLOW = 430, RAD = 525, RAD2 = 250, GAP = 2, FAR = 3, hx = i => 125 + i * 150;
-  const PETS = ['dragon', 'bat', 'liz', 'turtle', 'penguin'];
+  const PETS = ['dragon', 'bat', 'liz', 'turtle', 'penguin', 'cham'];
   const NIGHTS = [
     { start: { dragon: 0, lamp: 1, bat: 2, screen: 4 } },
     { moon: [4, 5], start: { lamp: 0, screen: 2, dragon: 4, bat: 5 } },
@@ -25,18 +25,22 @@ const HOTEL = (() => {
     /* etapa del espejo: 9, 10 y 11 */
     { fixed: ['lamp'], start: { lamp: 0, liz: 1, dragon: 2, mirror: 5 } },
     { fixed: ['lamp'], start: { lamp: 0, penguin: 1, liz: 2, screen: 3, mirror: 4, dragon: 5 } },
-    { fixed: ['lamp'], start: { lamp: 0, dragon: 1, bat: 2, liz: 3, mirror: 4, penguin: 5 } }
+    { fixed: ['lamp'], start: { lamp: 0, dragon: 1, bat: 2, liz: 3, mirror: 4, penguin: 5 } },
+    /* etapa del camaleón: 12, 13 y 14 */
+    { start: { cham: 0, screen: 1, lamp: 2, bat: 4 } },
+    { start: { lamp: 0, screen: 1, cham: 2, dragon: 5 } },
+    { start: { cham: 0, lamp: 1, bat: 2, screen: 4, dragon: 5 } }
   ];
   const screensOf = pos => ['screen', 'screen2'].filter(k => k in pos).map(k => pos[k]);
   const reach = (pos, l, r, i) => Math.hypot(hx(i) - hx(l), PILLOW - BULB) < r && !screensOf(pos).some(s => (s - l) * (i - s) > 0);
   const bounce = pos => 'mirror' in pos && reach(pos, pos.lamp, RAD, pos.mirror);
   const lit = (night, pos, i) => (night.moon || []).includes(i) || reach(pos, pos.lamp, RAD, i) || ('lamp2' in pos && reach(pos, pos.lamp2, RAD2, i)) || (bounce(pos) && i !== pos.mirror && reach(pos, pos.mirror, RAD2, i));
-  function look(night, pos) {
+  function look(night, pos, flip) {   // flip: el camaleón ya cambió y quiere oscuridad
     const pets = PETS.filter(k => k in pos), both = 'dragon' in pos && 'bat' in pos, v = { lit: {}, ok: {}, warm: {}, near: !both || Math.abs(pos.dragon - pos.bat) <= GAP, quiet: true };
     if ('liz' in pos) v.quiet = Math.abs(pos.liz - pos.dragon) >= FAR;
     pets.forEach(k => {
       v.lit[k] = lit(night, pos, pos[k]); v.warm[k] = Math.abs(pos[k] - pos.lamp) === 1;
-      v.ok[k] = k === 'dragon' ? v.lit[k] && v.near : k === 'bat' ? !v.lit[k] && v.near : k === 'liz' ? v.lit[k] && v.quiet : k === 'turtle' ? v.warm[k] : v.lit[k] && !v.warm[k];
+      v.ok[k] = k === 'dragon' ? v.lit[k] && v.near : k === 'bat' ? !v.lit[k] && v.near : k === 'liz' ? v.lit[k] && v.quiet : k === 'turtle' ? v.warm[k] : k === 'cham' ? v.lit[k] !== !!flip : v.lit[k] && !v.warm[k];
     });
     v.mirror = bounce(pos); v.sleep = pets.every(k => v.ok[k]); return v;
   }
@@ -46,34 +50,42 @@ const HOTEL = (() => {
 WE.register('hotel', {
   mount(api) {
     const A = api.art, INK = '#16264a', { N, BULB, PILLOW, RAD, RAD2, PETS, NIGHTS, hx } = HOTEL, FLOOR = 470, L = api.level;
-    const STAGES = [['🏨', 'El hotel'], ['🪞', 'El espejo']], path = api.path(STAGES, () => api.setLevel(L)), at = path.at;
-    const all = api.keep() || {}, room = Math.min(all[at ? 'atm' : 'at' + L] || 0, 2), n = at ? 9 + room : L * 3 + room, NIGHT = NIGHTS[n], FIXED = NIGHT.fixed || [];
+    const STAGES = [['🏨', 'El hotel'], ['🪞', 'El espejo'], ['🦎', 'El camaleón']], path = api.path(STAGES, () => api.setLevel(L)), at = path.at;
+    const all = api.keep() || {}, KEY = at === 2 ? 'atc' : at ? 'atm' : 'at' + L, room = Math.min(all[KEY] || 0, 2), n = at ? 6 + at * 3 + room : L * 3 + room, NIGHT = NIGHTS[n], FIXED = NIGHT.fixed || [];
     const THINGS = Object.keys(NIGHT.start), GUESTS = PETS.filter(k => THINGS.includes(k)), LAMPS = ['lamp', 'lamp2'].filter(k => THINGS.includes(k)), SCREENS = ['screen', 'screen2'].filter(k => THINGS.includes(k)), MOON = NIGHT.moon || [];
     const HEAT = GUESTS.includes('turtle') || GUESTS.includes('penguin'), BOTH = GUESTS.includes('dragon') && GUESTS.includes('bat');
     const saved = api.fresh ? null : all[n];   // ↺ (api.fresh): esta noche vuelve a su desorden inicial
     const valid = saved && THINGS.every(k => Number.isInteger(saved[k]) && saved[k] >= 0 && saved[k] < N) && new Set(THINGS.map(k => saved[k])).size === THINGS.length;
     const pos = {}; THINGS.forEach(k => { pos[k] = (valid ? saved : NIGHT.start)[k]; });
-    const st = { ways: [false, false], sel: null, sleep: false, dim: 0, wake: {}, cur: {}, moved: 0, v: null };
+    const CHAM = GUESTS.includes('cham');
+    const st = { flip: false, ways: [false, false], sel: null, sleep: false, dim: 0, wake: {}, cur: {}, moved: 0, v: null };
     THINGS.forEach(k => { st.cur[k] = hx(pos[k]); }); GUESTS.forEach(k => { st.wake[k] = 0; });
-    const look = () => HOTEL.look(NIGHT, pos);
-    const WOKE = { dragon: 'El dragón se despertó. ¿Qué le falta?', bat: 'El murciélago se despertó. ¿Qué le molesta?', liz: 'La lagartija se despertó. ¿Qué le molesta?', turtle: 'La tortuga se despertó. Tiene frío.', penguin: 'El pingüino se despertó. ¿Qué le molesta?' };
-    const SLEPT = { dragon: 'El dragón se durmió. ¿Y los demás?', bat: 'El murciélago se durmió. ¿Y los demás?', liz: 'La lagartija se durmió. ¿Y los demás?', turtle: 'La tortuga se durmió, calentita. ¿Y los demás?', penguin: 'El pingüino se durmió, fresquito. ¿Y los demás?' };
+    const look = () => HOTEL.look(NIGHT, pos, st.flip);
+    const WOKE = { dragon: 'El dragón se despertó. ¿Qué le falta?', bat: 'El murciélago se despertó. ¿Qué le molesta?', liz: 'La lagartija se despertó. ¿Qué le molesta?', turtle: 'La tortuga se despertó. Tiene frío.', penguin: 'El pingüino se despertó. ¿Qué le molesta?', cham: 'El camaleón se despertó. Mira de qué color está.' };
+    const SLEPT = { dragon: 'El dragón se durmió. ¿Y los demás?', bat: 'El murciélago se durmió. ¿Y los demás?', liz: 'La lagartija se durmió. ¿Y los demás?', turtle: 'La tortuga se durmió, calentita. ¿Y los demás?', penguin: 'El pingüino se durmió, fresquito. ¿Y los demás?', cham: 'El camaleón se durmió. ¿Y los demás?' };
+    /* cuando todos duermen por primera vez, llega la medianoche y el camaleón cambia de gusto */
+    function midnight() {
+      api.say('Todos duermen. Espera: va a ser medianoche.');
+      api.after(2400, () => { if (st.flip) return; st.flip = true; st.wake.cham = 1; api.sfx('whoosh'); update(); api.say('Medianoche. El camaleón se puso azul: ahora quiere oscuridad.'); });
+    }
     function update(first) {
       const old = st.v, v = look(), was = st.sleep; st.sleep = v.sleep; st.v = v;
       all[n] = { ...pos }; api.keep(all);   // siempre, duerman o no
-      api.stage.dataset.h = JSON.stringify({ night: n, pos, lit: v.lit, near: v.near, quiet: v.quiet, ok: v.ok, sleep: v.sleep, sel: st.sel, moved: st.moved });
+      api.stage.dataset.h = JSON.stringify({ night: n, pos, lit: v.lit, near: v.near, quiet: v.quiet, ok: v.ok, sleep: v.sleep, sel: st.sel, moved: st.moved, flip: st.flip });
       next.classList.toggle('go', v.sleep);
-      if (first) { if (v.sleep) show(); return; }
+      if (first) { if (v.sleep) { if (CHAM) midnight(); else show(); } return; }
       /* cada huésped duerme cuando él está cómodo; el que deja de estarlo se despierta y lo dice */
       const woke = GUESTS.filter(k => old.ok[k] && !v.ok[k]), slept = GUESTS.filter(k => !old.ok[k] && v.ok[k]);
       woke.forEach(k => { st.wake[k] = 1; });
-      if (v.sleep && !was) {
+      if (v.sleep && !was && CHAM && !st.flip) { api.sfx('star'); midnight(); }
+      else if (v.sleep && !was) {
         api.sfx('star'); show();
         const byScreen = 'bat' in pos && Math.hypot(hx(pos.bat) - hx(pos.lamp), PILLOW - BULB) < RAD;   // ¿sin el biombo le llegaría la lámpara al murciélago?
         if (n === 0) st.ways[byScreen ? 1 : 0] = true;
         api.say(n < 2 ? '¡Se durmieron! Despiértalos moviendo algo, o pasa a otra noche.' : GUESTS.length === 3 ? '¡Se durmieron los tres! Despiértalos moviendo algo, si quieres.' : '¡Todo el cuarto duerme! Puedes mover algo o pasar a otra noche.');
         if (room === 2 && (at || !path.isDone(0))) path.done(); onward.hidden = !(path.isDone(at) && room === 2 && path.more);
         api.after(1500, () => { if (!st.sleep) return;
+          if (at === 2) { api.discover('cambia', '🦎', 'Cambió lo que hace falta', 'Cuando alguien necesita otra cosa, el arreglo de antes ya no sirve. Se mira de nuevo y se vuelve a probar.'); return; }
           if (at) { api.discover('espejo', '🪞', 'La luz rebota', 'Un espejo no hace luz: la que le llega la devuelve. Así la luz alcanza lugares más lejos.'); return; }
           api.discover('luz', '💡', 'La luz llega hasta ahí', 'La lámpara alumbra a su alrededor, pero solo hasta cierta distancia. Más lejos queda oscuro.');
           if (byScreen && SCREENS.length) api.discover('sombra', '🌗', 'Lo que tapa hace sombra', 'La luz no atraviesa el biombo. Detrás queda una sombra donde se puede dormir a oscuras.');
@@ -87,7 +99,7 @@ WE.register('hotel', {
       } else if (woke.length) { api.sfx('oops'); api.say(woke.length > 1 ? 'Se despertaron. ¿Qué les falta ahora?' : WOKE[woke[0]]); }
       else if (slept.length) { api.sfx('good'); api.say(slept.length > 1 ? 'Se durmieron varios. ¿Quién falta?' : SLEPT[slept[0]]); }
     }
-    const next = api.button('🌙', 'Otra noche', () => { api.sfx('tap'); if (at) { all.atm = (room + 1) % 3; api.keep(all); return api.setLevel(L); } const up = room === 2 && L < 2 ? L + 1 : L; all['at' + up] = up === L ? (room + 1) % 3 : 0; api.keep(all); api.setLevel(up); }), done = api.button('🏠', 'Terminar', () => api.home());
+    const next = api.button('🌙', 'Otra noche', () => { api.sfx('tap'); if (at) { all[KEY] = (room + 1) % 3; api.keep(all); return api.setLevel(L); } const up = room === 2 && L < 2 ? L + 1 : L; all['at' + up] = up === L ? (room + 1) % 3 : 0; api.keep(all); api.setLevel(up); }), done = api.button('🏠', 'Terminar', () => api.home());
     const onward = api.button('▶', 'Siguiente parada', () => { api.sfx('tap'); path.next(); }, 'go');
     done.hidden = true; onward.hidden = true; api.controls.append(path.button, next, onward, done);
     function show() { done.hidden = false; }
@@ -105,10 +117,11 @@ WE.register('hotel', {
     function bed(ctx, x) { line(ctx); ctx.fillStyle = '#9aa1ad'; A.rr(ctx, x - 62, FLOOR - 34, 124, 26, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8eaee'; A.rr(ctx, x - 26, PILLOW - 12, 52, 20, 9); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7d8592'; for (const s of [-1, 1]) { ctx.fillRect(x + s * 52 - 4, FLOOR - 8, 8, 8); } }
     /* criatura acostada: mood = 'sleep' | 'ok' | 'bad' (dragón a oscuras / murciélago con luz) | 'far' (extraña al otro) */
     function guest(ctx, k, x, t, mood, dir) {
-      const dragon = k === 'dragon', liz = k === 'liz', turtle = k === 'turtle', penguin = k === 'penguin', y = PILLOW - 34, shake = mood === 'bad' ? Math.sin(t * 40) * 2.5 : 0, hop = st.wake[k] > 0 ? -Math.abs(Math.sin(st.wake[k] * 12)) * 22 : 0;
+      const cham = k === 'cham', dragon = k === 'dragon', liz = k === 'liz', turtle = k === 'turtle', penguin = k === 'penguin', y = PILLOW - 34, shake = mood === 'bad' ? Math.sin(t * 40) * 2.5 : 0, hop = st.wake[k] > 0 ? -Math.abs(Math.sin(st.wake[k] * 12)) * 22 : 0;
       ctx.save(); ctx.translate(x + shake, y + hop + (mood === 'sleep' ? Math.sin(t * 1.6) * 2 : 0)); line(ctx);
-      ctx.fillStyle = dragon ? '#86b592' : liz ? '#c9a27c' : turtle ? '#9bbf6a' : penguin ? '#3d4a6b' : '#9086b8';
+      ctx.fillStyle = cham ? (st.flip ? '#5d8fd6' : '#d9c94a') : dragon ? '#86b592' : liz ? '#c9a27c' : turtle ? '#9bbf6a' : penguin ? '#3d4a6b' : '#9086b8';
       if (dragon) { for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 13 - 7, -26); ctx.lineTo(i * 13, -42); ctx.lineTo(i * 13 + 7, -26); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+      else if (cham) { const c0 = ctx.fillStyle; ctx.beginPath(); ctx.moveTo(-18, -28); ctx.quadraticCurveTo(0, -56, 22, -28); ctx.closePath(); ctx.fill(); ctx.stroke(); line(ctx, 7, c0); ctx.beginPath(); ctx.moveTo(-36, 12); ctx.bezierCurveTo(-74, 18, -76, -26, -54, -20); ctx.bezierCurveTo(-42, -16, -50, 0, -60, -6); ctx.stroke(); line(ctx); }
       else if (liz) { for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 26, -24, 11, 0, 7); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-36, 10); ctx.quadraticCurveTo(-70, 16, -62, -12); ctx.stroke(); }
       else if (turtle) { ctx.fillStyle = '#8a6a43'; ctx.beginPath(); ctx.arc(0, -6, 46, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#9bbf6a'; }
       else if (penguin) { ctx.fillStyle = '#ff9f1c'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 17, 31, 13, 6, 0, 0, 7); ctx.fill(); ctx.stroke(); } ctx.fillStyle = '#3d4a6b'; }
@@ -171,9 +184,10 @@ WE.register('hotel', {
           else if (k === 'lamp2') { line(ctx, 4); ctx.beginPath(); ctx.moveTo(x, FLOOR - 4); ctx.lineTo(x, BULB + 12); ctx.stroke(); line(ctx); ctx.fillStyle = '#7d8592'; A.rr(ctx, x - 18, FLOOR - 10, 36, 10, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff6c2'; ctx.beginPath(); ctx.arc(x, BULB, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8fb1'; ctx.beginPath(); ctx.moveTo(x - 20, BULB - 2); ctx.lineTo(x - 12, BULB - 24); ctx.lineTo(x + 12, BULB - 24); ctx.lineTo(x + 20, BULB - 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
           else if (k === 'lamp') { line(ctx, 6); ctx.beginPath(); ctx.moveTo(x, FLOOR - 4); ctx.lineTo(x, BULB + 18); ctx.stroke(); line(ctx); ctx.fillStyle = '#7d8592'; A.rr(ctx, x - 28, FLOOR - 12, 56, 12, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff6c2'; ctx.beginPath(); ctx.arc(x, BULB, 22, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#9aa1ad'; ctx.beginPath(); ctx.moveTo(x - 34, BULB - 4); ctx.lineTo(x - 20, BULB - 40); ctx.lineTo(x + 20, BULB - 40); ctx.lineTo(x + 34, BULB - 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
           else if (SCREENS.includes(k)) { line(ctx); ctx.fillStyle = '#8b93a1'; for (let j = -1; j <= 1; j++) { A.rr(ctx, x - 14 + j * 22, 178 + Math.abs(j) * 8, 26, FLOOR - 178 - Math.abs(j) * 8, 6); ctx.fill(); ctx.stroke(); } }
-          else { bed(ctx, x); const bad = k === 'bat' ? v.lit.bat : k === 'turtle' ? !v.warm[k] : k === 'penguin' ? !v.lit[k] || v.warm[k] : !v.lit[k], mood = v.ok[k] ? 'sleep' : bad ? 'bad' : 'far', other = k === 'dragon' ? 'bat' : 'dragon';
+          else { bed(ctx, x); const bad = k === 'cham' ? !v.ok.cham : k === 'bat' ? v.lit.bat : k === 'turtle' ? !v.warm[k] : k === 'penguin' ? !v.lit[k] || v.warm[k] : !v.lit[k], mood = v.ok[k] ? 'sleep' : bad ? 'bad' : 'far', other = k === 'dragon' ? 'bat' : 'dragon';
             guest(ctx, k, x, t, mood, other in pos ? Math.sign(pos[other] - pos[k]) : 0);
             if (mood === 'bad' && (k === 'turtle' || k === 'penguin' && v.warm[k])) { ctx.font = '32px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(k === 'turtle' ? '🥶' : '🥵', x, PILLOW - 96); }
+            if (k === 'cham' && !v.ok.cham) { ctx.font = '34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(st.flip ? '🌙' : '💡', x, PILLOW - 96); }
             if (k === 'liz' && !v.quiet) { ctx.font = '30px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🙉', x, PILLOW - 96); ctx.fillText('💤', st.cur.dragon + 44, PILLOW - 84 + Math.sin(t * 8) * 4); } }
           if (sel) { line(ctx, 5, '#ffd60a'); ctx.setLineDash([10, 8]); A.rr(ctx, x - 70, 150, 140, FLOOR - 140, 18); ctx.stroke(); ctx.setLineDash([]); }
           ctx.restore();
@@ -187,7 +201,8 @@ WE.register('hotel', {
     const HELLO = [null, 'Esta noche entra luz de luna por el techo. ¿Dónde duerme ahora cada uno?', 'Llegó la lagartija. Quiere luz, pero lejos del dragón, que ronca.',
       'Hay una lamparita nueva. Alumbra poquito. ¿Dónde la pones?', 'Llegó la tortuga. Tiene frío: quiere estar junto a la lámpara, donde se siente el calor.', 'Llegó el pingüino. Quiere luz, pero nada de calor.',
       'Ahora hay dos biombos, y la luna entra por una esquina.', 'Noche de luna. La tortuga quiere calor y el pingüino quiere fresco.', 'El hotel está lleno. ¿Puedes hacer que todos duerman?',
-      'La lámpara está atornillada. Hay un espejo: ¿a dónde manda la luz?', 'Usa el espejo para que la luz llegue más lejos.', 'El hotel del espejo está lleno. ¿Puedes hacer que todos duerman?'];
+      'La lámpara está atornillada. Hay un espejo: ¿a dónde manda la luz?', 'Usa el espejo para que la luz llegue más lejos.', 'El hotel del espejo está lleno. ¿Puedes hacer que todos duerman?',
+      'Llegó un camaleón. Ahora está amarillo: quiere luz.', 'El camaleón quiere luz. Más tarde puede cambiar.', 'El cuarto está lleno y el camaleón cambia a medianoche.'];
     if (n === 0) api.tip('how', 'El dragón duerme con luz. El murciélago, a oscuras. Y quieren estar juntos. Toca una cosa y luego un hueco.') || api.say('Toca una cosa y luego un hueco.', true);
     else api.intro(HELLO[n]);
     return { destroy() { scene.destroy(); } };

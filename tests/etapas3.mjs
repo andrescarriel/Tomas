@@ -278,6 +278,16 @@ GAMES.hotel = async level => {
     ok(await until(async () => (await H()).sleep, 4000), `hotel espejo noche ${r + 1}: se duermen`); await page.waitForTimeout(1900); await shot(`hotel-${r}-${level}`); await close();
     if (r < 2) await btn('Otra noche');
   }
+  await open('hotel', 2, level);
+  const solve = (night, flip, from) => { const keys = Object.keys(night.start), used = new Set(), p = {}; let best, cost = 99; const rec = j => { if (j === keys.length) { if (H0.look(night, p, flip).sleep) { const c = keys.filter(k => p[k] !== from[k]).length; if (c < cost) { cost = c; best = { ...p }; } } return; } for (let i = 0; i < 6; i++) if (!used.has(i)) { used.add(i); p[keys[j]] = i; rec(j + 1); used.delete(i); delete p[keys[j]]; } }; rec(0); return best; };
+  for (let r = 0; r < 3; r++) {
+    const night = H0.NIGHTS[12 + r], keys = Object.keys(night.start), put = async sol => { for (const k of keys) { const h = await H(); if (h.pos[k] !== sol[k]) { await hole(h.pos[k]); await hole(sol[k]); } } };
+    const a = solve(night, false, night.start); await put(a);
+    ok(await until(async () => (await H()).flip, 8000), `hotel camaleón noche ${r + 1}: a medianoche cambia`); ok(!(await H()).sleep, `hotel camaleón noche ${r + 1}: se despierta al cambiar`);
+    await shot(`hotel-c${r}-azul-${level}`); await put(solve(night, true, (await H()).pos));
+    ok(await until(async () => (await H()).sleep, 4000), `hotel camaleón noche ${r + 1}: vuelven a dormir`); await page.waitForTimeout(1900); await shot(`hotel-c${r}-${level}`); await close();
+    if (r < 2) await btn('Otra noche');
+  }
 };
 GAMES.globo = async level => {
   await open('globo', 1, level);

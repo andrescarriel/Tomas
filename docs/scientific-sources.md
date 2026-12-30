@@ -110,6 +110,8 @@ Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nive
 - Simplificado (de juego): paja que entretiene insectos, menta que los frena, crecimiento en segundos.
 - Fuente: citado de memoria, no consultado en línea.
 Etapas (2026-12-30), modelos de juego y no medidas: insectos que saltan una barrera (saltamontes); con lluvia las plantas crecen más rápido y salen caracoles (activos con humedad; que las piedritas los devuelvan es una regla del juego, no un método de control comprobado); de noche no hay fotosíntesis (las semillas representan el alimento fabricado); la fresa y el tomate mejoran su fruto con abejas y abejorros, y aquí se simplifica a «sin abeja no hay fruto».
+Camaleón del hotel: personaje de fantasía que cambia de color según lo que quiere; no representa cómo duerme un camaleón real. La luz sigue la misma regla del juego.
+
 Imán en `maquina`: un imán atrae hierro y acero; el juego supone una pelota de metal y alcance de cuatro casillas en la misma fila.
 
 ## valle
