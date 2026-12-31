@@ -27,3 +27,8 @@ Palabras del adulto: «La máquina hay que mejorarla, hacerla 3D y demás. Todas
 
 ## Al entregar
 Versión publicada, qué se probó, medidas, técnicas usadas y descartadas, duración de cada nivel del RPG y cómo se midió, y qué falta ver en un iPad real.
+
+## Pedido E · «Taller de reacciones» en La máquina loca (enviado 2026-12-30T23:04:22Z, desde otro chat con el permiso del adulto) · EN ESPERA DE FABLE
+«Pedido nuevo para La máquina loca, para hacer con Fable: las 12 etapas del "Taller de reacciones" y su biblioteca de elementos. El diseño completo está en este documento: https://claude.ai/artifact/7LJvzfD5KexoPzc7AVZt34 (si no puedes abrirlo, dilo aquí y no inventes las etapas). Si al leer esto estás en otro modelo, guarda el pedido en docs/pedidos.md y no construyas estas etapas hasta que se cambie a Fable.»
+Orden sugerido: terminar antes La ruta de los carritos. Diseño transcrito y sugerencias: `docs/taller-de-reacciones.md`. Se publica en el mismo Mundo Explorador; al cerrar cada tanda, dejar escrito qué se publicó, qué se probó y qué no.
+Recibido con la sesión en otro modelo: guardado, sin construir.
