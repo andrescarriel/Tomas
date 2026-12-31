@@ -2,7 +2,8 @@
 
 Última actualización: 2026-12-30
 
-## La ruta de los carritos (2026-12-31) · construida, pendiente de batería y publicar
+## La ruta de los carritos (2026-12-31) · publicada `1798691347-2257` (v51)
+- Batería en verde: check, ruta, smoke, controls, play.
 - `site/games/ruta/` (game.js reglas + vista3d.js mundo), `tests/ruta.mjs` (puerto 8170; `SOLO3D=1` y `PORT=` para iterar). 4 lugares × 3 niveles, 12 pedidos (14 en Explorador), taller con monedas. Diseño `docs/rpg-carritos.md`, medidas `docs/tecnicas-3d.md`.
 - Duración estimada por lugar (toques a paso de niño, no medida): Explorador 5–7 min, Inventor 6–9, Científico 9–14.
 - Sin probar: iPad real, fluidez real, voz (frases nuevas con voz del dispositivo). No se consultó el repositorio del Atlas.
