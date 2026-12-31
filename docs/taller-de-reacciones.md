@@ -2,7 +2,7 @@
 
 **No construir en otro modelo que Fable** (pedido en `docs/pedidos.md`). Comprobar el modelo con `get_session` antes de seguir.
 
-**Estado (2026-12-31, sesión en Fable):** las 12 etapas están construidas y pasan `tests/taller.mjs` (203 combinaciones: solo gana la solución del diseño y cada error falla por su razón). Sin probar en iPad real.
+**Estado (2026-12-31, sesión en Fable):** las 12 etapas están construidas y pasan `tests/taller.mjs` (131 combinaciones: solo gana la solución del diseño y cada error falla por su razón). Sin probar en iPad real.
 
 **Adaptaciones al diseño (reversibles):** etapa 4 en bloques (el doble de los metros); etapa 9 en burbujas de aire (12 burbujas = 60 ml; pistones de 1, 2 o 3 burbujas por escalón = 5, 10, 15 ml/cm; el escape suelta 3 = 15 ml); etapa 2 se elige el par de depósitos; etapa 3 la pinza tiene tres lugares (antes de dividirse, camino de arriba, camino de abajo); etapa 6 los espejos se ponen y giran tocando el soporte; etapa 8 bandeja lisa o rejilla, inclinada a un lado u otro.
 
