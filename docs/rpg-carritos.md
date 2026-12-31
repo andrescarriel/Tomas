@@ -12,7 +12,7 @@
 | 4 | Dividir = repartir igual | La montaña | repartir de a uno; al final, mezcla de las cuatro |
 
 - Explorador: hasta 10, objetos siempre visibles. Inventor: hasta 20, hay que predecir antes. Científico: hasta 50, restos en la división.
-- Cada nivel: 10 pedidos de 3 tipos distintos para llegar a 5 minutos sin esperas; el avance se guarda pedido a pedido. La duración real solo se sabrá mirando jugar al niño; aquí se estima contando acciones.
+- Cada lugar: 12 pedidos de 3 tipos distintos para llegar a 5 minutos sin esperas; el avance se guarda pedido a pedido. La duración real solo se sabrá mirando jugar al niño; aquí se estima contando acciones.
 - Tienda: solo monedas ganadas. Caja más grande (menos viajes), ruedas (terreno), pintura. Sin azar ni dinero real.
 - Error: se ve qué sobra o falta, se cuenta junto y se corrige sin reiniciar.
 - Carro: el del garaje (`WE.garage.get(WE.garage.sel())`: forma, color, calcomanías) en 3D, modelos inventados.

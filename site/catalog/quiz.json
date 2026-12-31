@@ -1295,5 +1295,37 @@
    "a": 0,
    "why": "Los animales viven donde hay comida y un lugar seguro."
   }
+ ],
+ "ruta": [
+  {
+   "q": "Tienes 3 cajas y juntas 2 más. ¿Cuántas hay?",
+   "o": [
+    "5",
+    "1",
+    "6"
+   ],
+   "a": 0,
+   "why": "Juntar es sumar: 3 + 2 = 5."
+  },
+  {
+   "q": "Hay 3 remolques con 2 cajas cada uno. ¿Cuántas cajas son?",
+   "o": [
+    "5",
+    "6",
+    "3"
+   ],
+   "a": 1,
+   "why": "Tres veces dos: 2 + 2 + 2 = 6."
+  },
+  {
+   "q": "Repartes 8 galletas entre 2 amigos, igual para los dos. ¿Cuántas le tocan a cada uno?",
+   "o": [
+    "6",
+    "2",
+    "4"
+   ],
+   "a": 2,
+   "why": "Repartir igual es dividir: 8 entre 2 son 4."
+  }
  ]
 }

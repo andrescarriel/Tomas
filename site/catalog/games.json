@@ -857,5 +857,25 @@
       "model": "Regla sencilla de vecindad: una tabla aguanta si tiene apoyo o está junto a una apoyada. No se calculan fuerzas reales.",
       "sources": "Principios básicos de estructuras. No contrastado con una fuente externa."
     }
+  },
+  {
+    "id": "ruta",
+    "title": "La ruta de los carritos",
+    "category": "logica",
+    "question": "¿Qué pasa cuando junto, quito, repito o reparto?",
+    "concept": "Las cuatro operaciones como acciones con cosas: sumar es juntar, restar es quitar, multiplicar es repetir grupos y dividir es repartir igual",
+    "ages": "5-10",
+    "discoveries": 5,
+    "status": "live",
+    "mission": {
+      "title": "Reparte la merienda",
+      "text": "Con un adulto, repartan galletas o frutas entre las personas de la casa, de una en una. ¿A todos les tocó igual? ¿Sobró alguna? Después cuenten cuántas había al principio."
+    },
+    "isNew": true,
+    "parents": {
+      "real": "Sumar, restar, multiplicar y dividir describen acciones con cantidades: reunir, separar, repetir grupos iguales y repartir por igual (o contar cuántos grupos salen).",
+      "model": "Los objetos son siempre enteros y las cantidades pequeñas (hasta 10, 20 o 40 según el nivel). Multiplicar se muestra como grupos iguales y dividir como reparto o agrupación; no se trabajan fracciones ni negativos.",
+      "sources": "Citado de memoria, no consultado en línea (enseñanza de operaciones con material concreto)."
+    }
   }
 ]

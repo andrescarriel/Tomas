@@ -43,6 +43,10 @@ Clasificación: caída y salto = modelo simplificado; "apagar la gravedad" = **e
 - **Cierto:** hay semillas que viajan con el viento (pelusas, alas), pegadas al pelo de animales, o en frutos que se comen o entierran; filtrar de lo grueso a lo fino evita que el filtro fino se tape; algunas plantas de agua toman nutrientes que sobran.
 - **Simplificado:** distancias fijas por tipo de semilla, viento y animal; la piedra ataja hojas, la arena barro y los juncos «lo verde», sin tiempos ni cantidades. El juego dice que el agua clara **no** es para beber.
 
+## ruta · La ruta de los carritos (2026-12-31)
+- **Cierto:** sumar reúne cantidades, restar separa, multiplicar repite grupos iguales, dividir reparte por igual o cuenta grupos; puede sobrar un resto.
+- **Simplificado:** solo enteros pequeños y objetos sueltos; sin fracciones ni negativos. La duración por lugar es una estimación por número de toques, no una medida con un niño.
+
 ## Estado de verificación
 Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nivel escolar, redactados desde el conocimiento del modelo; **no se contrastaron con fuentes externas en la sesión de creación**. Antes de añadir afirmaciones menos básicas, usar la skill `game-science-validation` y anotar aquí la fuente consultada (NASA Climate Kids, USGS Water Science School, NOAA SciJinks, Exploratorium, libros de texto).
 

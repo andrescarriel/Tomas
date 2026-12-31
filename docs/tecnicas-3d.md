@@ -31,3 +31,18 @@ Chromium sin tarjeta gráfica (render por software), 1024×768 a densidad 2, cal
 | Movimiento | lineal, una casilla cada 0,2 s | acelera, gira, rebota; salto máximo 0,19 casillas entre cuadros en 848 máquinas |
 
 El tiempo por cuadro de la 3D aquí lo domina el dibujo por software; falta medirlo en un iPad real.
+
+## La ruta de los carritos (2026-12-31)
+Mismo cuadro (pueblo, carro con llamas, un remolque, dos montones), con `window.WE_PLANO` (sin capas) y sin él. Medido en Chromium con dibujo por software, **no en iPad**.
+
+| | Sin capas | Con capas |
+|---|---|---|
+| Tiempo por cuadro | 62 ms | 215 ms |
+| Llamadas de dibujo | 244 | 436 |
+| Triángulos | 45 574 | 56 890 |
+| Texturas | 1 | 10 |
+
+**Usadas, y para qué:** cielo con nubes por ruido (da hora y lugar a cada parada); reflejos tomados de ese mismo cielo (la pintura del carro se lee brillante contra el suelo mate); carrocería con bisel y barniz; texturas por código en suelo, madera y roca; sombras suaves (asientan carro y cajas); niebla de distancia (separa el fondo de la zona de juego); polvo al arrancar y al caer una caja (marca el momento del cambio); tela del banderín y agua del puerto que ondulan; mapeo tonal.
+**Descartadas:** bloom (nada emite luz que importe), translucidez, volumétricos, esqueletos y reflejos dinámicos: no explican ninguna regla y cuestan en iPad.
+**Para aligerar:** la calidad baja sola (`tres.js`); el agua deja de ondular en calidad baja; sin WebGL hay vista de botones con las mismas reglas.
+**Pendiente:** las llamadas de dibujo son altas (cada caja es una malla); si en iPad va lento, usar instancias.
