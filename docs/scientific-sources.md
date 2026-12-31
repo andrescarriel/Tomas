@@ -47,6 +47,10 @@ Clasificación: caída y salto = modelo simplificado; "apagar la gravedad" = **e
 - **Cierto:** sumar reúne cantidades, restar separa, multiplicar repite grupos iguales, dividir reparte por igual o cuenta grupos; puede sobrar un resto.
 - **Simplificado:** solo enteros pequeños y objetos sueltos; sin fracciones ni negativos. La duración por lugar es una estimación por número de toques, no una medida con un niño.
 
+## maquina · Taller de reacciones (2026-12-31)
+- **Cierto además:** el agua busca su nivel y un cuerpo que flota sube con ella; un espejo plano desvía la luz; dos engranajes en contacto giran en sentidos opuestos y el más grande gira más despacio (vueltas × dientes se conserva); una correa mantiene el sentido; una rejilla deja pasar el agua y retiene lo que es más ancho que sus huecos; en una esclusa la compuerta se abre cuando los niveles se igualan.
+- **Simplificado además:** litros, pesos y aire en unidades enteras; el aire no se comprime de verdad (se cuenta en burbujas); la mecha arde a velocidad fija; la polea no tiene rozamiento.
+
 ## maquina · Taller de reacciones, tanda 1 (2026-12-31)
 - **Cierto:** un globo de helio sube al soltarlo; un rebote más fuerte llega más alto; un electroimán solo atrae mientras pasa corriente y atrae acero pero no madera; el orden de llegada depende del tiempo de recorrido.
 - **Simplificado:** tiempos enteros en una regla de segundos, alturas en bloques, trayectorias dibujadas (no calculadas con física), la tijera se cierra con un golpe en el mango.

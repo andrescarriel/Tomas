@@ -6,7 +6,11 @@
 - `site/games/ruta/` (game.js reglas + vista3d.js mundo), `tests/ruta.mjs` (puerto 8170; `SOLO3D=1` y `PORT=` para iterar). 4 lugares × 3 niveles, 12 pedidos (14 en Explorador), taller con monedas. Diseño `docs/rpg-carritos.md`, medidas `docs/tecnicas-3d.md`.
 - Duración estimada por lugar (toques a paso de niño, no medida): Explorador 5–7 min, Inventor 6–9, Científico 9–14.
 - Sin probar: iPad real, fluidez real, voz (frases nuevas con voz del dispositivo). No se consultó el repositorio del Atlas.
-- **En espera:** `docs/taller-de-reacciones.md` (12 etapas de La máquina loca), solo con Fable.
+- Taller de reacciones: ver sección propia abajo.
+
+## Taller de reacciones (2026-12-31) · construido, pendiente de batería y publicar
+- Nivel 6 de `maquina` («🧪 Taller»): 12 etapas en `site/games/maquina/taller.js`; diseño y adaptaciones en `docs/taller-de-reacciones.md`; prueba `tests/taller.mjs` (puerto 8171). Catálogo: maquina 18 descubrimientos.
+- Construido con la sesión en Fable (condición del pedido E).
 
 ## Últimas etapas (2026-12-30) · publicadas `1798631362-a51c` y `1798636234-0c0d` (v50)
 - Puentes (arco, viento), Hotel (El camaleón), Valle (El bosque, La laguna). Con esto queda construido `docs/plan-etapas.md`.
