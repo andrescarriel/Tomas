@@ -9,7 +9,8 @@
 - Sin probar: iPad real, fluidez real, voz (frases nuevas con voz del dispositivo). No se consultó el repositorio del Atlas.
 - Taller de reacciones: ver sección propia abajo.
 
-## Taller de reacciones (2026-12-31) · construido, pendiente de batería y publicar
+## Taller de reacciones (2026-12-31) · publicado `1798693859-41ac` (v52)
+- Batería en verde: check, taller, maquina, maquina3d, etapas, estadio, smoke, controls, play (Chromium). Sin probar: iPad real, enlace publicado, audio.
 - Nivel 6 de `maquina` («🧪 Taller»): 12 etapas en `site/games/maquina/taller.js`; diseño y adaptaciones en `docs/taller-de-reacciones.md`; prueba `tests/taller.mjs` (puerto 8171). Catálogo: maquina 18 descubrimientos.
 - Construido con la sesión en Fable (condición del pedido E).
 
