@@ -15,6 +15,8 @@ const WANT = {
   hilo: { sol: { rampa: 'der', mango: 'izq' }, why: p => p.rampa === 'izq' ? 'lado' : 'hojas' },
   rebote: { sol: { base: 4, lado: 'der' }, why: p => p.lado === 'izq' ? 'lado' : p.base === 2 ? 'muro' : 'vidrio' },
   aduana: { sol: { corte: 6 }, why: () => 'rampa' },
+  corcho: { sol: { tubos: '12' }, why: () => 'desborde' },
+  balde: { sol: { litros: 4 }, why: p => p.litros === 3 ? 'empate' : 'cable' },
   puerta: { sol: { bola: 'azul', vueltas: 3 }, why: p => p.bola === 'azul' && p.vueltas === 2 ? 'juntas' : 'antes' }
 };
 const combos = s => s.picks.reduce((a, g) => a.flatMap(p => g.opts.map(o => ({ ...p, [g.k]: o[2] }))), [{}]);

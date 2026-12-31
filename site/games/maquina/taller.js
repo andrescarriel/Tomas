@@ -5,7 +5,8 @@
      sim(p) es puro: dice si funciona, por qué no (why) y a qué segundo pasa cada cosa; draw solo lo dibuja en el segundo t.
    Las cantidades se ven y se cuentan: bloques de altura, vueltas, segundos en la regla de arriba.
    Biblioteca de elementos (se reutilizan entre etapas): regla de segundos, canica, rampa, tijera, hilo, globo, campana,
-   base de rebote, muro, vidrio, cesta, cinta, electroimán, rampa que se retira, cajas, pistas, espiral y puerta. */
+   base de rebote, muro, vidrio, cesta, cinta, electroimán, rampa que se retira, cajas, pistas, espiral, puerta,
+   depósitos y tanque de agua por litros, corcho, grifo, balde, polea y pesos por cuadros. */
 (() => {
   const WE = window.WE, INK = '#16264a';
   /* ---------- elementos: dibujo ---------- */
@@ -172,6 +173,63 @@
       const stopT = R && !R.ok ? R.at : 99; if (tt <= stopT + 5) { run(200, 4, p.vueltas, p.bola === 'roja', '#e63946', red); run(420, 2, p.vueltas, p.bola === 'azul', '#3aa0e8', blue); }
     }
   });
+
+  /* ===== 2 · El ascensor de corcho: flotar y medir. Cada cuadro azul es un litro ===== */
+  const LIT = 44, drop = (ctx, x, y) => { ctx.fillStyle = '#4fb0e8'; line(ctx, 3); ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.quadraticCurveTo(x + 11, y + 4, x, y + 10); ctx.quadraticCurveTo(x - 11, y + 4, x, y - 12); ctx.fill(); ctx.stroke(); };
+  STAGES.push({
+    id: 'corcho', icon: '🛟', name: 'El ascensor de corcho', n: 2, secs: 4,
+    say: 'Sube el corcho hasta la marca verde sin que el agua se salga. Hay que conectar dos depósitos, y cada uno se vacía entero. Cuenta los litros.',
+    picks: [{ k: 'tubos', label: 'Depósitos conectados', opts: [['💧', '1 y 2', '12', 'Conectar los depósitos de 1 y 2 litros'], ['💧', '1 y 3', '13', 'Conectar los depósitos de 1 y 3 litros'], ['💧', '2 y 3', '23', 'Conectar los depósitos de 2 y 3 litros']] }],
+    sim(p) { const n = +p.tubos[0] + +p.tubos[1]; return n > 3 ? { ok: false, why: 'desborde', at: 4 * .7 + .2, n, hint: 'Entraron más de 3 litros y el agua se salió. Suma los dos depósitos antes de arrancar.' } : { ok: true, at: n * .7 + .5, n }; },
+    draw(ctx, t, p, R) {
+      wall(ctx);
+      const tt = Math.max(0, t), on = p.tubos ? [+p.tubos[0], +p.tubos[1]] : [], lit = R ? Math.min(R.n, R.ok ? 3 : 4, tt / .7) : 0, Y0 = 452, top = Y0 - lit * LIT, spill = R && !R.ok && tt >= 3 * .7;
+      /* tanque: el borde está justo sobre el litro 3 */
+      ctx.fillStyle = '#bfe6ff'; ctx.fillRect(254, top, 492, 540 - top); line(ctx, 3, '#4fb0e8'); ctx.beginPath(); for (let x = 254; x <= 746; x += 41) ctx.lineTo(x, top + Math.sin(x * .3 + tt * 5) * (R && t < R.at ? 3 : 1)); ctx.stroke();
+      line(ctx, 7); ctx.beginPath(); ctx.moveTo(250, Y0 - 3 * LIT - 26); ctx.lineTo(250, 540); ctx.lineTo(750, 540); ctx.lineTo(750, Y0 - 3 * LIT - 26); ctx.stroke();
+      for (let i = 1; i <= 3; i++) { line(ctx, 4); ctx.beginPath(); ctx.moveTo(750, Y0 - i * LIT); ctx.lineTo(790, Y0 - i * LIT); ctx.stroke(); txt(ctx, String(i), 812, Y0 - i * LIT, 26); }
+      line(ctx, 7, '#2fbf71'); ctx.beginPath(); ctx.moveTo(190, Y0 - 3 * LIT); ctx.lineTo(250, Y0 - 3 * LIT); ctx.stroke(); ctx.fillStyle = '#2fbf71'; ctx.beginPath(); ctx.moveTo(190, Y0 - 3 * LIT); ctx.lineTo(160, Y0 - 3 * LIT - 16); ctx.lineTo(160, Y0 - 3 * LIT + 16); ctx.fill();
+      if (spill) { for (const sx of [236, 764]) for (let i = 0; i < 3; i++) drop(ctx, sx + (sx < 500 ? -1 : 1) * i * 9, Y0 - 3 * LIT + ((tt * 240 + i * 60) % 190)); }
+      line(ctx); rr(ctx, 440, top - 14, 120, 22, 9, '#ffd166'); rr(ctx, 484, top - 40, 32, 28, 7, '#ff7f50');
+      /* depósitos: 1, 2 y 3 litros. Se vacían en orden, un litro cada 0,7 s */
+      let before = 0;
+      [1, 2, 3].forEach((n, i) => {
+        const x = 330 + i * 170, used = on.includes(n), mine = used ? clamp(lit - before, 0, n) : 0; if (used) before += n;
+        line(ctx); rr(ctx, x - 40, 70, 80, 3 * 30 + 16, 8, '#fff');
+        for (let k = 0; k < n; k++) { const left = clamp(n - mine - k, 0, 1); if (left > 0) { ctx.fillStyle = '#7cc4f2'; line(ctx, 3); WE.art.rr(ctx, x - 30, 70 + 3 * 30 + 8 - (k + 1) * 30 + (1 - left) * 28, 60, 28 * left, 5); ctx.fill(); ctx.stroke(); } }
+        if (used) { line(ctx, 12, '#8d99ae'); ctx.beginPath(); ctx.moveTo(x, 178); ctx.lineTo(x, 236); ctx.stroke(); line(ctx, 3); if (R && mine > 0 && mine < n) drop(ctx, x, 250 + ((tt * 300) % (top - 262))); }
+        else if (!p.tubos) slot(ctx, x, 212, 44, 44);
+      });
+    }
+  });
+  /* ===== 11 · El balde manda: equilibrar y frenar. Cada cuadro pesa 1 ===== */
+  STAGES.push({
+    id: 'balde', icon: '🪣', name: 'El balde manda', n: 11, secs: 6,
+    say: 'Sube el ascensor antes de que llegue el freno. El ascensor pesa 4. El balde pesa 1 y cada segundo le cae un litro, que pesa 1 más. Ojo: el cable aguanta hasta 5.',
+    picks: [{ k: 'litros', label: 'Cerrar el agua después de', opts: [['🚰', '3', 3, 'Cerrar el agua después de 3 litros'], ['🚰', '4', 4, 'Cerrar el agua después de 4 litros'], ['🚰', '5', 5, 'Cerrar el agua después de 5 litros']] }],
+    sim(p) { const L = p.litros; return L === 3 ? { ok: false, why: 'empate', at: 5.5, hint: 'El balde pesa 4 y el ascensor también 4. Empatados, nada se mueve, y llegó el freno.' } : L === 5 ? { ok: false, why: 'cable', at: 5.25, hint: 'Con el quinto litro el balde pesó 6 y el cable aguanta 5. ¡Se soltó!' } : { ok: true, at: 5.3 }; },
+    draw(ctx, t, p, R) {
+      const tt = Math.max(0, t), L = p.litros || 0, kg = 1 + (R ? Math.min(L, Math.floor(tt + .001)) : 0), rise = R && L >= 4 ? clamp(tt - 4, 0, 1) : 0, e = rise * rise * (3 - 2 * rise), snap = R && R.why === 'cable' && tt >= 5, d = snap ? tt - 5 : 0;
+      wall(ctx); clock(ctx, t, 6, [[5.5, '🛑'], ...(L ? [[L, '🚰', 1]] : [])]);
+      const by = lerp(250, 430, e) + (snap ? Math.min(60, d * d * 900) : 0), ey = lerp(450, 270, e) + (snap ? Math.min(180, d * d * 1400) : 0);
+      line(ctx, 8, '#2fbf71'); ctx.beginPath(); ctx.moveTo(790, 334); ctx.lineTo(960, 334); ctx.stroke(); txt(ctx, '🏁', 930, 306, 34);
+      line(ctx, 5, '#7d6a4a'); ctx.beginPath(); ctx.moveTo(300, by - 40); ctx.lineTo(300, 150); if (!snap) { ctx.lineTo(700, 150); ctx.lineTo(700, ey - 64); } else { ctx.lineTo(430, 150); } ctx.stroke();
+      for (const x of [300, 700]) { line(ctx); ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(x, 150, 26, 0, 7); ctx.fill(); ctx.stroke(); ctx.save(); ctx.translate(x, 150); ctx.rotate((x < 500 ? 1 : 1) * e * 5); ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(0, 0); ctx.lineTo(Math.cos(i * 2.094) * 24, Math.sin(i * 2.094) * 24); } ctx.stroke(); ctx.restore(); }
+      /* grifo y gota */
+      line(ctx); rr(ctx, 150, 196, 70, 30, 8, '#8fb7c9'); rr(ctx, 210, 204, 58, 14, 6, '#8fb7c9'); rr(ctx, 254, 204, 14, 30, 5, '#8fb7c9');
+      if (R && tt < L && rise === 0) drop(ctx, 261, 246 + ((tt % 1) * (by - 250 + 20)));
+      if (!L) slot(ctx, 185, 160, 60, 44);
+      /* balde: su cuadro gris + un cuadro azul por litro */
+      line(ctx); ctx.beginPath(); ctx.moveTo(300, by - 40); ctx.lineTo(244, by); ctx.moveTo(300, by - 40); ctx.lineTo(356, by); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(238, by); ctx.lineTo(362, by); ctx.lineTo(350, by + 104); ctx.lineTo(250, by + 104); ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < kg; i++) { line(ctx, 3); rr(ctx, 256 + (i % 3) * 30, by + 72 - Math.floor(i / 3) * 30, 28, 28, 6, i ? '#7cc4f2' : '#b8c4d6'); }
+      txt(ctx, String(kg), 300, by + 130, 34, kg > 5 ? '#e63946' : INK);
+      /* ascensor: 4 cuadros */
+      line(ctx); rr(ctx, 640, ey - 64, 120, 128, 12, '#ffd166'); for (let i = 0; i < 4; i++) { line(ctx, 3); rr(ctx, 670 + (i % 2) * 32, ey + 4 - Math.floor(i / 2) * 32, 28, 28, 6, '#b8c4d6'); } txt(ctx, '4', 700, ey + 88, 34);
+      if (R && R.why === 'empate' && tt >= 5.5) txt(ctx, '🛑', 500, 150, 54);
+    }
+  });
+  STAGES.sort((a, b) => a.n - b.n);
 
   /* ---------- montaje ---------- */
   function mount(api, hooks) {

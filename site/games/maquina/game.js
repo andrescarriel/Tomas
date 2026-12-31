@@ -226,6 +226,7 @@
         let inner = null, gone = false;
         const won = id => {
           if (id === 'rebote') api.discover('limites', '📏', 'Entre dos límites', 'A veces no sirve lo más fuerte ni lo más suave: hay que caer justo entre dos límites.');
+          if (id === 'corcho' || id === 'balde') api.discover('contar', '🧮', 'Contar antes de arrancar', 'Litros y pesos se pueden sumar antes de soltar nada. Si la cuenta no da, la máquina tampoco.');
           if (id === 'aduana' || id === 'puerta') api.discover('tiempo', '⏱️', 'Todo a su tiempo', 'En una máquina no basta la pieza correcta: también importa en qué segundo pasa cada cosa.');
         };
         WE.need('games/maquina/taller.js').then(() => { if (!gone && api.alive()) inner = WE.taller.mount(api, { won }); });
