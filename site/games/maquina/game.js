@@ -221,6 +221,16 @@
   /*MIS*/
   WE.register('maquina', {
     mount(api) {
+      /* nivel 5 · Taller de reacciones: etapas con elementos nuevos, en su propio archivo (taller.js) */
+      if (api.level === 5) {
+        let inner = null, gone = false;
+        const won = id => {
+          if (id === 'rebote') api.discover('limites', '📏', 'Entre dos límites', 'A veces no sirve lo más fuerte ni lo más suave: hay que caer justo entre dos límites.');
+          if (id === 'aduana' || id === 'puerta') api.discover('tiempo', '⏱️', 'Todo a su tiempo', 'En una máquina no basta la pieza correcta: también importa en qué segundo pasa cada cosa.');
+        };
+        WE.need('games/maquina/taller.js').then(() => { if (!gone && api.alive()) inner = WE.taller.mount(api, { won }); });
+        return { destroy() { gone = true; if (inner) inner.destroy(); } };
+      }
       const SET = LEVELS[api.level], A = api.art, INK = '#16264a', CS = 80, X0 = 20, Y0 = 20;
       const st = { idx: Math.min(api.mark(), SET.length - 1), lv: null, picks: {}, run: null, t: 0, fails: 0, ways: [], state: 'edit', flash: 0, told: 0, t0: 0, rewound: false, hand: '', tl: null, ei: 0 };
       const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;

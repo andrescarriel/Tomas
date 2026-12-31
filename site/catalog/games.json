@@ -206,7 +206,7 @@
     "question": "¿Qué pieza falta para que la máquina funcione?",
     "concept": "Causa y efecto en cadena: cada pieza mueve a la siguiente; probar, observar dónde falla y cambiar una pieza",
     "ages": "5-9",
-    "discoveries": 13,
+    "discoveries": 15,
     "status": "live",
     "mission": {
       "title": "Una máquina loca en casa",
@@ -232,6 +232,10 @@
       [
         "🏟️",
         "Estadio"
+      ],
+      [
+        "🧪",
+        "Taller"
       ]
     ],
     "parents": {

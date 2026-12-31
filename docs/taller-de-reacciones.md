@@ -1,6 +1,10 @@
 # «Taller de reacciones» · 12 etapas para La máquina loca (diseño del adulto, transcrito del PDF de 16 páginas)
 
-**No construir en otro modelo que Fable** (pedido en `docs/pedidos.md`). Sin construir a 2026-12-31.
+**No construir en otro modelo que Fable** (pedido en `docs/pedidos.md`). Comprobar el modelo con `get_session` antes de seguir.
+
+**Estado (2026-12-31, sesión en Fable):** tanda 1 construida: etapas 1, 4, 5 y 10. Faltan 2, 11 (agua), 3 (fuego), 6 (luz), 7 (giro), 8 (hielo), 9 (aire) y 12.
+
+**Cómo está hecho:** nivel 6 de La máquina loca («🧪 Taller»), en `site/games/maquina/taller.js` (`WE.taller`). Cada etapa = `{ id, icon, name, n, secs, say, picks, sim(p), draw(ctx, t, p, R) }`; `sim` es puro y devuelve `{ ok, why, hint, at }`. El menú «Etapas» deja entrar a cualquiera ya construida, en el orden del diseño; el avance va por id en `we.keep.maquina` → `taller.done` (agregar etapas no lo rompe). Adaptación para 5–7 años: alturas en bloques (muro 3, vidrio a 5, bases 2/4/6 = el doble de los metros del diseño), tiempo en una regla de segundos con marcas, opciones con dibujo y número. Los descubrimientos se declaran en `game.js` (`limites`, `tiempo`). Prueba: `tests/taller.mjs` (puerto 8171) con la tabla `WANT` de soluciones y razones: ampliarla con cada etapa nueva.
 Original: https://claude.ai/artifact/7LJvzfD5KexoPzc7AVZt34. Niveles 1–4 iniciales, 5–8 intermedios, 9–12 avanzados.
 
 | # | Etapa · idea | Al arrancar | Piezas | Solución (y por qué fallan las otras) |

@@ -47,6 +47,10 @@ Clasificación: caída y salto = modelo simplificado; "apagar la gravedad" = **e
 - **Cierto:** sumar reúne cantidades, restar separa, multiplicar repite grupos iguales, dividir reparte por igual o cuenta grupos; puede sobrar un resto.
 - **Simplificado:** solo enteros pequeños y objetos sueltos; sin fracciones ni negativos. La duración por lugar es una estimación por número de toques, no una medida con un niño.
 
+## maquina · Taller de reacciones, tanda 1 (2026-12-31)
+- **Cierto:** un globo de helio sube al soltarlo; un rebote más fuerte llega más alto; un electroimán solo atrae mientras pasa corriente y atrae acero pero no madera; el orden de llegada depende del tiempo de recorrido.
+- **Simplificado:** tiempos enteros en una regla de segundos, alturas en bloques, trayectorias dibujadas (no calculadas con física), la tijera se cierra con un golpe en el mango.
+
 ## Estado de verificación
 Salvo `arena`, los hechos anteriores son física y ciencias de la Tierra de nivel escolar, redactados desde el conocimiento del modelo; **no se contrastaron con fuentes externas en la sesión de creación**. Antes de añadir afirmaciones menos básicas, usar la skill `game-science-validation` y anotar aquí la fuente consultada (NASA Climate Kids, USGS Water Science School, NOAA SciJinks, Exploratorium, libros de texto).
 
